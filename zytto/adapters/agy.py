@@ -14,7 +14,7 @@ from ..check import Blocked, has_structured
 from ..collect import canon
 from ..formats import MCP_NOTE, SHELL_NOTE, Notes, Tools
 from ..formats.gemini import Gemini
-from ..policy import LOCAL_TOOLS
+from ..tools import LOCAL_TOOLS
 from ..restore import restore_input
 from ..servers import from_entries, left_out, open_hosts, plain, read
 

@@ -35,6 +35,9 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(filter_spans(text, [], doubts), [])
 
         class Models:
+            def in_file_names(self, _):
+                return []
+
             def _models(self, content):
                 return doubts if content else []
 
@@ -158,7 +161,7 @@ class RegressionTests(unittest.TestCase):
         sent = e.anonymize_many([("project invented-app-482910, iscritto alle categorie protette", True)])[0]
         self.assertRegex(sent, r"^project REF_\w{8}, iscritto alle ID_\w{8}$")
         project, health = sent.split()[1].rstrip(","), sent.split()[-1]
-        from zytto.policy import visible_labels
+        from zytto.tools import visible_labels
         for command, wanted in ((f"gcloud run deploy --project={project}", "gcloud run deploy --project=invented-app-482910"), (f"curl example.org/{health}", f"curl example.org/{health}")):
             self.assertEqual(e.restore(command, visible_labels("Bash", {"command": command}, e.by_tag)), wanted)
         self.assertEqual(visible_labels("WebFetch", {}), set())

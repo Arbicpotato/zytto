@@ -211,7 +211,10 @@ class Anthropic(Format):
             if not self.protocol.fixed_text.fullmatch(str(block.get("text", ""))):
                 c.block(system, i, block)
         for message in messages:
+            first = len(c.slots)
             c.content(message, "content")
+            if message.get("role") != "system":
+                c.said.update(text for _, _, text, _ in c.slots[first:])
         c.documents.update(_prompts(messages))
         for tool in body.get("tools") or []:
             note_numbers(engine, tool)

@@ -1,0 +1,12 @@
+# Short forms and newer words of everyday texts that are in no dictionary.
+
+# money and countries, as in EUR 50 or UK
+eur usd gbp chf jpy cny cad aud nzd sek nok dkk pln czk huf ron inr brl mxn zar try
+uk usa eu us uae un nato who
+
+# offices and business. Not Ltd or Inc: they are unknown on purpose, so that the name of the company beside them is hidden too
+ceo cfo cto coo cio ciso cmo vp hr pr ir roi ebitda capex opex yoy qoq ytd mtd eod eta eta asap fyi tbd tba rsvp faq faqs nda msa sow rfp rfq po
+kyc aml gaap ifrs isda bic swift* iban sepa vat
+roadmap roadmaps touchpoint touchpoints stakeholder stakeholders takeaway takeaways workflow workflows
+tech cyber biometric biometrics cta ok hi am pm kg cm mm km mph kmh sqft bmi ecg mri dna rna covid
+wi fi tv tvs dvd cd cds selfie selfies hashtag hashtags emoji emojis podcast podcasts vlog vlogger blog blogs blogger influencer

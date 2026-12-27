@@ -81,6 +81,7 @@ class EngineTests(unittest.TestCase):
                 i = t.find("Elena Bertolazzi")
                 return [Span(i, i + 16, "PERSON", "gliner")] if i >= 0 else []
         e = Engine([Spaced()], b"k" * 32)
+        e.name_score |= {"cover": -9, "letter": -9}
         path = "/home/demo/Documents/CV/Elena_Bertolazzi_Cover_Letter_EN.pdf"
         out = e.anonymize_many([(path + " read it", True)])[0]
         self.assertNotIn("Bertolazzi", out)

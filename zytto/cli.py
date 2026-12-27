@@ -7,6 +7,8 @@ Runs one session of Claude Code, Antigravity CLI or Codex CLI through the local 
   --no-review      never ask, only hide
   --zytto-strict   also mask dates, locations, institutions and partial names in prompts and documents;
                    not with --no-review or --zytto-images
+  --zytto-code     ALPHA, for source code: hide every word that is in no dictionary and every long number, without AI.
+                   Claude only, not with --zytto-strict, --zytto-images or --zytto-scan. See zytto config
   --zytto-scan[=FOLDER]
                    first check the documents in the folder (default: this one) and pick the values to hide
   --zytto-images   send images and PDFs as they are, unchecked (normally only their masked text is sent);
@@ -21,6 +23,7 @@ zytto setup [--documents | --no-documents | --ocr-only]
                    --ocr-only: only what the unit tests need, without the models
 zytto mail         Set up your mail for the clients: only for reading, and anonymized.
 zytto mcp          Choose the MCP servers to use. All are on and anonymized until you untick them.
+zytto config       Choose what --zytto-code hides, such as dates, and which files with rules and words it uses.
 zytto update       Install the newest version. Sessions only tell you when there is one (ZYTTO_NO_UPDATE_CHECK=1 turns that off).
 zytto forget [--all]: remove one saved decision interactively or reset all decisions
 zytto clear [--yes]  Delete everything saved on this computer: key, choices, scan history, cache, logs and leftover
@@ -46,7 +49,7 @@ from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
 
-from . import MODELS, STATE, WINDOWS, adapters, adopt_old_data, system
+from . import MODELS, STATE, WINDOWS, adapters, adopt_old_data, code as code_mode, system
 from .clear import running
 from .engine import Engine, SpanCache, load_key
 
@@ -60,6 +63,7 @@ def say(text: str) -> None:
 # Every option of a session, with what it does beyond masking in the words of the line shown at the start.
 IN_USE = {"--zytto-images": "images and PDFs are sent UNCHECKED", "--zytto-log": "requests are saved here in plain text",
           "--zytto-type": "real values can be typed into windows", "--no-review": "no questions about doubtful values", "--zytto-strict": "strict masking",
+          code_mode.OPTION: code_mode.IN_USE,
           "--zytto-preview": "every request waits for your approval"}
 
 
@@ -69,9 +73,14 @@ def summary(options: set[str]) -> str:
     return (f"local source in {folder}, " if folder else f"version {version('zytto')}, ") + ("; ".join(text for flag, text in IN_USE.items() if flag in options) or "standard masking with questions")
 
 
-def load_engine() -> tuple[Engine, bytes]:
-    if not all((MODELS / f).exists() for f in ("rizzo/model.onnx", "gliner/model.safetensors", "ocr/osd.traineddata", "fzf.exe" if WINDOWS else "fzf")):
+def load_engine(models: bool = True) -> tuple[Engine, bytes]:
+    """models: False for a mode that works without AI."""
+    needed = ("rizzo/model.onnx", "gliner/model.safetensors") if models else ()
+    if not all((MODELS / f).exists() for f in (*needed, "ocr/osd.traineddata", "fzf.exe" if WINDOWS else "fzf")):
         raise SystemExit("[zytto] setup is not complete. Run: zytto setup")
+    if not models:
+        key = load_key(STATE)
+        return Engine([], key), key
     say("loading Rizzo and GLiNER2...")
     import logging
     logging.getLogger("transformers").setLevel(logging.ERROR)
@@ -98,7 +107,7 @@ COMMANDS = {
     "setup": lambda args: import_module(".setup", __package__).main(args),
     "mail": lambda args: import_module(".mail", __package__).main(args),
     "mcp": lambda args: import_module(".mcp", __package__).main(args),
-    "config": lambda args: import_module(".mcp", __package__).main(args),  # its name up to 0.3.0b19
+    "config": lambda args: import_module(".code.config", __package__).main(args),
     "update": lambda args: import_module(".update", __package__).main(args),
     "check": lambda args: import_module(".leaks", __package__).main(args),
     "watch": lambda args: import_module(".watch", __package__).main(args),
@@ -151,6 +160,8 @@ def check_options(options: set[str], adapter: adapters.Adapter) -> None:
         raise SystemExit("[zytto] strict mode needs the review, so it cannot be combined with --no-review")
     if strict and images:
         raise SystemExit("[zytto] strict mode cannot send unchecked attachments")
+    if code_mode.OPTION in options:
+        code_mode.check(adapter.name, options)
     if review or "--zytto-preview" in options:
         if problem := system.window_problem():
             raise SystemExit(f"[zytto] {problem}. Use --no-review to mask automatically without questions")
@@ -161,6 +172,8 @@ def check_options(options: set[str], adapter: adapters.Adapter) -> None:
 def prepare(engine: Engine, key: bytes, options: set[str], to_scan: list[str], env: dict[str, str]) -> bool:
     """Everything the engine must know before the first request. False if the user cancelled the scan."""
     from . import scan
+    if to_scan and code_mode.OPTION in options:
+        raise SystemExit(f"[zytto] --zytto-scan needs the AI, so it cannot be combined with {code_mode.OPTION}")
     engine.strict = "--zytto-strict" in options
     if engine.strict:
         say("strict privacy enabled")
@@ -173,7 +186,9 @@ def prepare(engine: Engine, key: bytes, options: set[str], to_scan: list[str], e
         engine.hide_always(hide)
         say(f"{len(hide)} saved choices loaded for this session")
     engine.anonymize_many([("Prova di avvio del controllo locale.", True)])
-    if "--no-review" not in options:
+    if code_mode.OPTION in options:
+        say(code_mode.start(engine))
+    if "--no-review" not in options and not engine.code:  # there nothing is doubtful
         engine.ask = scan.asker(env)
         say("private values are hidden by themselves, and a window asks if one is unclear")
     if "--zytto-type" in options:
@@ -187,7 +202,7 @@ def session(adapter: adapters.Adapter, binary: str, args: list[str], options: se
     from . import scan, update
     from .proxy import Proxy
     newer = update.check()
-    engine, key = load_engine()
+    engine, key = load_engine(models=False) if code_mode.OPTION in options else load_engine()
     if not prepare(engine, key, options, to_scan, env):
         return 1
     bodies = None

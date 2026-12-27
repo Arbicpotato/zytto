@@ -1,0 +1,8 @@
+# Words of erlang: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+absname acc3 acc4 appname2 aterm autoredirect badkey badmatch badrequest bws childspec commands2 config0 config3 cspan dec1 droplast dropwhile dtl
+eaccess etag1 eunit export2 fake1 fake2 fields0 filelib files1 files2 filtermap forms0 from0 headers1 headers3 hexstr host0 httph iolist jpl keydelete
+keypos keyreplace keysearch keysort keytake kvs1 longnames mods2 mpi mref nasa ninenines noproc nosuspend nthtail nxdomain opts0 opts1 opts2 opts3
+opts4 opts5 opts6 orddict otptbs parse1 path0 patha pathsz pathtype peername prettypr proplist proplists prv reason0 reason1 reason2 rebar3 recbuf relx
+respheaders0 respheaders1 rest0 rest3 rules2 scheme0 setelement setopts socket1 sockname st2 state3 state4 state5 state6 state7 state8 statem systools
+teletex timetrap topsort type0 ukeymerge ukeysort umerge universaltime unstick vsn0 vsn1 wordsize ws0 yecc

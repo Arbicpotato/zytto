@@ -1,0 +1,13 @@
+# Words of infrastructure: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+admissionregistration alertmanagers alltrue alpine3 anytrue augeas autobuild backendtlspolicy bitnami borland* buildplatform cadvisor chunklist
+clusterrole coalescelist contactgroup containerfile crds csvdecode datadoghq datasources datastax depguard dropequal emerg envsubst ephemeralasnull
+extlookup filebase filebase64 filebucket fileexists filemd filemd5 fileset filesha filesha1 filesha256 filesha512 formatdate formatlist gmsa gofumpt
+gomod goreleaser govet groupadd hashmod hostdependency hostescalation hostextinfo hostgroup hostpath http01 inetd initdb isready issensitive
+jaegertracing jsondecode jsonencode jsonnet keda keepequal kubebuilder kubelets kustomization labeldrop labelkeep labelmap linux64 loong64
+macauthorization mailalias maillist matchkeys mcx msvc60 msvc70 msvc71 msvc80 msvc90 nindent oan ossf parseint pathexpand perfsprint
+persistentvolumeclaim plantimestamp podsecuritypolicies productonly provisioner psp querier regexall regsubst rsadecrypt sast sbom selboolean selmodule
+servicedependency serviceescalation serviceextinfo servicegroup servicemonitor setintersection setproduct setsubtract setunion shellquote sigstore
+sshkey statefulsets stedolan stopsignal strcontains subnets supersecret sysctls targetplatform templatefile templatestring testifylint textdecodebase
+textdecodebase64 textencodebase textencodebase64 timeadd timecmp timeperiod tobool tomap toset trimprefix trimspace trimsuffix tsdb umakefile useradd
+uuidv5 versioncmp yamldecode yamlencode yumrepo zfs zpool

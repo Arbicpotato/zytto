@@ -7,14 +7,16 @@ from __future__ import annotations
 import json
 import re
 
+from . import code as code_mode
+from .patternfiles import PATTERNS
 from .policy import PLACEHOLDER
 
-LABELS = ("PERSON_", "ORG_", "EMAIL_", "PHONE_", "USERNAME_")
+LABELS = ("PERSON_", "ORG_", "EMAIL_", "PHONE_", "USERNAME_", *(f"{name}_" for name in code_mode.WORDS))
 _REQUEST = re.compile(r"\s*<(user_(?:request|query|input|message|prompt))>(.*?)</\1>", re.S | re.I)  # some clients do the opposite and mark the words of the user
 _OPEN = re.compile(r"<([A-Za-z][\w-]{0,60})(?:\s[^<>]{0,300})?>")
 _SUMMARY = re.compile(r"\s*(?:This session is being continued from a previous conversation|Another language model started to solve this problem)")
 _CODES = re.compile(r"\\\\|(?:\\u[0-9a-fA-F]{4})+")
-_SEARCH = re.compile(r"(?i)(?:.*_)?(?:q|query|search|filter|searchQuery|search_?text)")
+_SEARCH = PATTERNS.regex("(?i)(?:.*_)?{search_field}")
 
 
 def words(text: str) -> str:

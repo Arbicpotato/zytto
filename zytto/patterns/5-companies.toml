@@ -1,0 +1,20 @@
+# Company names: words with a capital before the form of a company. Without the form only a model can tell.
+
+[words]
+firm = '''[A-ZÀ-Þ][\w'’.-]{1,30}(?:(?:,? (?:e|&|and|und|et|y|di|de|del|della))? [A-ZÀ-Þ][\w'’.-]{0,30}){0,4}'''
+family = ["e [Ff]igli", "et [Ff]ils", "y [Aa]sociados", "(?:&|and) Sons", "(?:&|und) Söhne"]
+form = ['[sS]\.? ?[rR]\.? ?[lL]\.?(?:[sS]\b\.?)?', 'S\.? ?p\.? ?[aA]\.?', 's\.? ?n\.? ?c\.', 's\.? ?a\.? ?s\.', '(?:GmbH|AG|SE)(?: & Co\.? ?(?:KGaA|KG|OHG))?', "KGaA", "OHG", 'e\. ?[GVK]\.',
+        'S\. ?[AL]\.(?:U\.)?', 'S\.? ?C\.? ?P\.?', 'S\. ?Coop\.?', 'S\.A\.T\.', "SARL", 'S\.A\.R\.L\.?', '[BN]\.V\.', 'Ltd\.?', "LLC", "LLP", 'Inc\b\.?', 'Corp\b\.?', "PLC", "Limited"]
+# A model found the name and is not sure: with one of these words in it, it is a company.
+company_word = ["inc", "llc", 'l\.l\.c', "ltd", "limited", "corp", "corporation", "co", "company", "companies", "plc", "llp", "gmbh", "ag", "bv", 'b\.v', "nv", "sarl", "sas", "ab", "oy", "kg", "ohg", "spa", "srl", "srls", "snc",
+                'holdings?', "group", "gruppo", "partners", "associates", "associati", "studio", "bank", "banca", "banque", "banco", "insurance", "assicurazioni", "trust", "fund", "fondazione", "foundation", "associazione", "association",
+                'societ[aà]', "society", "cooperativa", "university", 'universit[aà]', "college", "school", "scuola", "liceo", "istituto", "institute", "hospital", "ospedale", "clinic", "clinica", "agency", "agenzia", 'law\s+firm',
+                "consulting", 'consultants?', "solutions", "services", "servizi", "industries", 'enterprises?', "ventures", "capital", "advisors", "logistics", "electronics", 'pharma\w*', "motors", "supermercato", "store",
+                "jewelers", "farmacia", "hotel", "restaurant", "ristorante", "azienda", "ditta"]
+form_alone = ["ltd", "limited", "inc", "llc", "corp", "plc", "llp", "gmbh", "ag", "kg", 'srls?', 's\.r\.l(?:\.s)?', "spa", 's\.p\.a', "sas", 's\.a\.s', "sa", 's\.a', 's\.l(?:\.n\.e)?', "bv", 'b\.v', "ab", "oy", "as", "aps",
+              "sp", "z", 'o\.o', 's\.r\.o', "kft", "lda", "ltda", "pty", "pvt"]  # says nothing without a name
+
+[[rule]]
+label = "ORG"
+pattern = '(?<![\w.]){firm}(?: {family}(?!\w)(?!,? (?:[sS]\.|S[AL]|[A-Z]\.|GmbH|Ltd|LLC))|(?: {family}(?!\w))?,? {form}(?!\w))'
+unless = '(?i)^(?:google|microsoft|amazon|apple|openai|anthropic|the|copyright)\b'

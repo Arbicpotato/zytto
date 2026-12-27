@@ -1,0 +1,5 @@
+# Words of fsharp: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+antiforgery ccont ctok defaultof deps2 downto econt eprintfn exiter failwithf fantomas fcs fsi fsproj fsprojects fsx langversion mscorlib mutliple
+nativeint net5 net7 netcore netfx netstandard20 noframework nologo paket pown printfn programfilesx86 proj1 project3 runtimeconfig stderror tailcall
+tfm touint64 typedefof typelib unativeint win7 yobj

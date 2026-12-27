@@ -1,7 +1,8 @@
 """zytto clear [--yes]
 
 Deletes everything Zytto has saved about you on this computer: the key of the placeholders, saved choices,
-scan history, the detection cache, logs and temporary files left by a crash. The models stay.
+scan history, the detection cache, logs and temporary files left by a crash. The models, the choices of
+zytto config and your own files with rules and words stay.
 --yes  Do not ask first.
 """
 from __future__ import annotations

@@ -9,10 +9,14 @@ from .approve import FIELDS, SERVER, WINDOW_KEYS
 from .check import has_structured, mask_leaks
 from .collect import canon, texts
 from .engine import Engine
+from .patternfiles import PATTERNS
+from .policy import LABELS, PLACEHOLDER
 from .servers import plain
-from .typed import in_search, quote_in_search
-from .policy import LABELS, LOCAL_TOOLS, PLACEHOLDER, SHELL_TOOLS, visible_labels
 from .shell import powershell_quote, quote as shell_quote, script_for
+from .tools import LOCAL_TOOLS, SHELL_TOOLS, visible_labels
+from .typed import in_search, quote_in_search
+
+_HANDLE = PATTERNS.regex("(?i){handle_field}$")
 
 
 def server_of(tool: str) -> str | None:
@@ -53,7 +57,7 @@ def restore_input(engine: Engine, tool: str, original, declared: str | None = No
                 return number
             whole = (declared or tool, path) in engine.int_args and PLACEHOLDER.fullmatch(value)
             quote = word or (powershell_quote if tool == "PowerShell" else _in_shell) if tool in SHELL_TOOLS and key in _COMMAND else _in_regex if tool == "Grep" and (key == "pattern" or key == "Query" and original.get("IsRegex")) else None
-            handle = isinstance(key, str) and bool(re.search(r"(?i)(id|ids|token|cursor)$", key))  # nextPageToken and the like
+            handle = isinstance(key, str) and bool(_HANDLE.search(key))
             if server_of(tool) and in_search(key):
                 quote = quote_in_search
             if tool in LOCAL_TOOLS and key in ("file_path", "path", "notebook_path") and (tag := PLACEHOLDER.search(value)) \

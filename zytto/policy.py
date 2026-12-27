@@ -1,4 +1,4 @@
-"""Which model findings to believe, and what each tool may see restored."""
+"""Which findings to believe, and how a value can be written."""
 from __future__ import annotations
 
 import re
@@ -6,6 +6,8 @@ import unicodedata
 from array import array
 from functools import lru_cache
 
+from . import code as code_mode
+from .patternfiles import PATTERNS
 from .rules import DUMMY, PUBLIC_EMAILS, _TYPES, _public_ip, secret_value
 from .spans import Span, grow_to_word
 
@@ -14,15 +16,12 @@ CANON = {"FULLNAME": "PERSON", "TELEPHONENUM": "PHONE", "CREDITCARDNUMBER": "CAR
          "PASSPORT": "ID", "LICENSE": "ID", "CATASTO": "CADASTRE"}
 LABELS = ["PERSON", "PHONE", "CARD", "ID", "ADDRESS", "PLATE", "CADASTRE", "EMAIL", "IBAN", "CF", "PIVA", "ORG",
           "BIRTHDATE", "ACCOUNT", "USERNAME", "IP", "SECRET", "REF"]  # REF: names of projects and reports, which lead to somebody but are needed by commands
+LABELS += [name for name in code_mode.labels() if name not in LABELS]
 PLACEHOLDER = re.compile(rf"(?:{'|'.join(LABELS)})_[0-9a-f]{{8}}")
 
 # A place name alone identifies nobody, and hiding it breaks ordinary text.
 IGNORED = {"CITY", "PROVINCE", "ZIPCODE"}
-COMMON = set("""admin administrator root user username users test guest ubuntu debian daemon nobody www-data postgres mysql
-claude claude-code anthropic openai codex agy antigravity github gitlab google microsoft amazon apple linux docker python node npm
-opus sonnet haiku localhost example none null true false password secret token assistant human system
-agent subagent client customer developer engineer owner reviewer author cliente utente sviluppatore""".split())
-COMMON |= {"claude code", "visual studio code", "github actions", "john doe", "jane doe", "google deepmind", "deepmind", "gemini", "nano banana", "antigravity cli", "zytto", "apache license", "mit license"}
+COMMON = PATTERNS.set("common")
 
 
 _ESCAPES = re.compile(r"(?:%[0-9A-Fa-f]{2})+")
@@ -128,7 +127,7 @@ def outside(text: str, s: Span, tags: list[tuple[int, int]]) -> list[Span]:
 
 
 _JOINED = re.compile(r"(?<=[a-zà-ÿ])[_-](?=[A-ZÀ-Þ])")
-_DOCUMENT = re.compile(r"(?i)(?<![\w-])[\w-]{1,200}(?=\.(?:pdf|docx?|odt|rtf|txt|xlsx?|ods|pptx?|csv|eml|jpe?g|png|heic|zip)\b)")
+_DOCUMENT = PATTERNS.regex(r"(?i)(?<![\w\u0300-\u036f-])[\w\u0300-\u036f-]{1,200}(?=\.{file_with_a_title}\b)")
 
 
 def as_read(text: str) -> str:
@@ -163,8 +162,7 @@ def name_forms(value: str) -> str | None:
     return orders and "(?i:" + "|".join(NAME_GAP.join(map(re.escape, o.split(" "))) for o in orders) + ")"
 
 
-_ROLES = set("""support contact contatti noreply no-reply hello sales marketing amministrazione assistenza office press
-privacy security billing service servizi webmaster postmaster newsletter segreteria""".split())
+_ROLES = PATTERNS.set("role")
 
 
 def handle_of(email: str) -> str | None:
@@ -173,10 +171,10 @@ def handle_of(email: str) -> str | None:
     return name if "@" in email and len(name) >= 5 and name.lower() not in _ROLES | COMMON else None
 
 
-_BIRTH = re.compile(r"(?i)\bnat[oaie]\b|nascita|\bborn\b|birth|\bdob\b")
+_BIRTH = PATTERNS.regex("(?i){birth}")
 
 
-_NAMED = re.compile(r"(?i)(?:password|passwd|pwd|parola d'ordine|passphrase|api[_-]?key)\b[\"']?\s*(?::|=|è|e'?|is)\s*[\"']?$")
+_NAMED = PATTERNS.regex(r"""(?i){password_is}\b["']?\s*(?::|=|è|e'?|is)\s*["']?$""")
 
 
 # Temporary folders have random names that look like passwords, and a shell never gets those: `ls $TMPDIR` would fail.
@@ -226,7 +224,7 @@ def filter_spans(text: str, rule_spans: list[Span], model_spans: list[Span], kno
             return False
         if s.label == "BIRTHDATE" and not _BIRTH.search(text[max(0, s.start - 60):s.end + 30]):
             return False
-        if s.label in ("FULLNAME", "PERSON") and re.search(r"[\d_/@:]|\w[.-][a-z]", plain[s.start:s.end].strip()):
+        if s.label in ("FULLNAME", "PERSON") and re.search(r"[\d_/@:]|\w[.-][a-z]", TITLE.sub("", plain[s.start:s.end].strip())):
             return False
         if value.isdigit() and len(value) < 5 or re.fullmatch(r"\d{1,4}[A-Za-z]{0,2}", value):
             return s.label in ("BUILDINGNUM", "ADDRESS") and _near(s, streets)
@@ -240,58 +238,16 @@ def _near(s: Span, streets: list[Span]) -> bool:
     return any(x is not s and s.start - x.end <= 3 and x.start - s.end <= 3 for x in streets)
 
 
+# Dr.ssa Verdi, Sig.ra Verdi: a short word with a dot in it before a name, by its shape and not by a list. app.py Verdi is none.
+TITLE = re.compile(r"(?<![\w.])(?:[A-ZÀ-Þ][a-zà-ÿ]{0,4}\.[a-zà-ÿ]{1,3}\.?[ \t]+)+(?=[A-ZÀ-Þ][^\W\d_])")
+
+
 def is_weak(span: Span, value: str) -> bool:
     """One plain word found only by a model: hide it there, but not all over the session."""
-    if span.source == "here":  # see privacy.unsure
+    if span.source in ("here", "file"):  # see privacy.unsure and in_file_names
         return True
     if span.label == "PERSON" and span.score >= .9 and value[:1].isupper() and value[1:].islower() and len(value) >= 4 and span.source in ("rizzo", "gliner"):
         return False  # a surname alone, and the models are sure
+    if span.source == "column" and re.search("[a-zß-ÿ][A-ZÀ-Þ]", value):
+        return False  # BlueRiver, in the column of the names, is no plain word
     return (span.source != "rules" or span.label == "USERNAME") and value.isalpha()
-
-
-# -- tools ---------------------------------------------------------------
-LOCAL_TOOLS = {"Read", "Edit", "MultiEdit", "Write", "NotebookEdit", "Glob", "Grep", "LSP", "TodoWrite", "TaskCreate",
-               "TaskUpdate", "TaskGet", "TaskList", "TaskStop", "Agent", "Task", "AskUserQuestion", "ExitPlanMode",
-               "EnterWorktree", "ExitWorktree", "Skill", "StructuredOutput", "SubagentHandback", "ReportFindings"}
-SHELL_TOOLS = {"Bash", "Monitor", "PowerShell"}
-_NETWORK = re.compile(
-    r"\b(?:smtplib|ftplib|poplib|imaplib|telnetlib|paramiko|asyncssh|websockets?|http\.client|send-email|lftp|mosh|whois|ngrok|axios|curl|wget|aria2c|nc|ncat|netcat|socat|telnet|ssh|scp|sftp|ftp|rsync|rclone|https?|xh|gh|glab|dig|nslookup|host|"
-    r"ping|mail|mutt|sendmail|msmtp|aws|gcloud|gsutil|az|requests|urllib|httpx|aiohttp|socket|fetch|push|publish|upload)\b"
-    r"(?!\.(?:txt|md|pdf|csv|tsv|log|docx?|odt|xlsx?|ods|eml|html?|json(?!\()|xml|ya?ml|toml|ini|db|sqlite3?)\b|/\w)"  # a document's or folder's name; upload.py may well upload
-    r"|://|/dev/(?:tcp|udp)/|\bopenssl\s+s_client"
-    # PowerShell, .NET and a file on another Windows computer
-    r"|(?i:\b(?:iwr|irm|invoke-(?:webrequest|restmethod|command)|start-bitstransfer|bitsadmin|certutil|send-mailmessage|test-(?:net)?connection|resolve-dnsname|osascript|"
-    r"(?:new|enter)-pssession|new-psdrive|net\s+use|webclient|httpclient|tcpclient|udpclient|smtpclient|net\.(?:web|http|sockets|mail|ftp)\w*)\b"
-    r"|(?<![\w\\])\\\\[\w.-]+\\[\w$]|\bmailto:|\s-(?:computername|cimsession)\b)")
-
-
-def _strings(node) -> str:
-    """All text of a tool call, with real line breaks: in repr() the "n" of \\n would hide the word after it."""
-    if isinstance(node, str):
-        return node
-    if isinstance(node, (dict, list, tuple)):
-        return "\n".join(_strings(x) for x in (node.values() if isinstance(node, dict) else node))
-    return ""
-
-
-_START = r"(?:^|[;&|(`{\n]|\b(?:sudo|exec|env|time|nohup|xargs)\s)[^\S\n]*[\"']?"  # where a shell expects the name of a program
-_RUN = re.compile(rf"{_START}({PLACEHOLDER.pattern})")
-# Programs that send what they are given. Only as a command: their names are also ordinary words and folders, as in ls ~/.claude
-_SENDER = re.compile(
-    _START + r"(?:[\w.~-]*/)*(?:(?:claude|codex|agy|gemini|opencode|wget2|w3m|lynx|elinks|smbclient|mosquitto_pub|yt-dlp|croc|(?:magic-)?wormhole|kdeconnect-cli|"
-    r"hf|huggingface-cli|vercel|netlify|wrangler|heroku|fly(?:ctl)?|tailscale|twine)(?![\w./-])"
-    r"|(?:psql|pg_dump|mysql|mariadb|mongosh?|redis-cli)\b[^\n;&|]{0,500}?\s(?:-h|--host)\b)")
-
-
-def visible_labels(tool: str, tool_input, by_tag=None) -> set[str]:
-    """Labels whose real value this tool call may receive."""
-    if tool in LOCAL_TOOLS:
-        return set(LABELS)
-    if tool in SHELL_TOOLS:
-        # What the command is said to do is not run.
-        text = _strings({k: v for k, v in tool_input.items() if k not in ("description", "toolAction", "toolSummary")} if isinstance(tool_input, dict) else tool_input)
-        programs = " ".join((by_tag or {}).get(tag, "") for tag in _RUN.findall(text))  # /usr/bin/curl as a placeholder
-        if any(rx.search(x) for rx in (_NETWORK, _SENDER) for x in (text, programs)):
-            return {"USERNAME", "REF"}  # needed for paths such as /home/<name>, and for gcloud --project
-        return set(LABELS) - {"SECRET"}
-    return set()  # web, MCP and unknown tools can send data anywhere

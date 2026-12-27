@@ -1,0 +1,48 @@
+# Names and file endings of programming languages, from github-linguist. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+aace aace60 abapcds abl abnf abuild acemodes acfm ackrc aconf actionscript actionscript3 adblock adml admx adp advpl afdko afm agc agignore ags ah1 ah2
+ahkl aidl aiexclude aiignore algol algol60 altium amfm ampl amusewiki angelscript answersetprogramming apacheconf apib apkbuild aplx applescript
+arcconfig arexx armasm as3 asax asciiarmor ascx asddls asl asmx aspectj astylerc atomignore ats ats2 au3 autohotkey autoit autoit3 autorc avdl avisynth
+avisynthplus avs avsc avsi avsplus axaml axd axi axs babelignore baml batchfile bbappend bbcbasic bbclass bbcode bbx bend2 berksfile bibtex bicepparam
+bigloo bikeshed bird2 bird3 blitzmax blitzplus blp bluespec bmax bmx boolector bpl bplus bqn brd brewfile brightscript browserslist browserslistrc brs
+bsdmake bst bsv buckconfig buildozer byond bzl bzlmod bzrignore cabbff caff42 cairo0 cakefile cakescript cangjie capfile capnp cbx cca760 ccccee ccccff
+ccce ccce35 cce ccproj ccxml cdc cdd cecfcb cfml cfscript cginc chakra chpl circom cjsx ckignore cksums cl2 clike clingo clisp clixml cljscm cljx clle
+clp clw cnc coccinelle codemirror codeowners codespellrc coffeelintignore commonlisp conll conllu contributorsrc cooklang coveragerc cpanfile cperl
+cppm cppobjdump cproject cscfg csd csdef cshrc cshtml csl cson csound csswg csx cuesheet curlrc cursorignore cvc cvc4 cvsignore cwl cycript cylc cyp
+dafny dangerfile darcs darcspatch daslang dataflex dats dbb dbb284 dbca dbca00 dce dce200 dea584 deliverfile denizenscript depproj descrip dfa535
+dfafff dfm dfy ditamap ditaval djs dlang dmakefile dockerignore dogescript dosbatch dosini dotsettings dpatch dpr druby dsr dtx dwl dyalog dyalogscript
+dzn earthfile easignore eask easybuild easycrypt ecdebe ece ecere ecl eclass eclxml ecmarkdown ecmarkup edgeql editmsg editorconfig edje eeeebb
+eeschema eiffel eleventyignore eliom eliomi elisp elpaignore emakefile emberscript envrc epj epsi eqnrc esdl eslintignore eui euiw fab738 fakefile
+fancypack fastfile fba fbb fbbd fbbd16 fbee fbee96 fdc fdc700 fed659 fede06 fedf fefe fefe00 ffa000 ffaff ffaff3 ffb ffc200 ffc766 ffcc ffcc33 ffcc99
+ffcfab ffd ffd343 ffd539 ffdab ffdab3 ffddbb ffec ffec25 ffefaf fffaa fffaa0 figfont filebench filterscript firestore firrtl flaskenv flatbuffers flix
+fnl fontdir fontlog foxpro fpp fppi frege frg frt fsh fshader fstar fsti fth ftlh futhark fxh fxml gaml gbl gbo gbs gclient gcode gdbinit gdnlib gdns
+gdresource gdscript gdshader gdshaderinc gedcom gemrc gemtext genfs gerbv gerbview gfont gitattributes gitmessage gitmodules gitreview gjs gko glet
+glslf glslv gltf gmi gms gmx gni gno gnolang gohtml gojq gotmpl gpb gpx gql graphqls graphqlschema graphviz grt grxml gsc gsh gshader gsp gsx gtkrc gtl
+gto gtp gtpl guardfile gvy gypi hashbang haxe hexpat hhi hic hlasm hlean hlsli hocon hqf hql hsc hta htaccess htmlbars htmldjango htmlembedded
+htmlhintrc htmlmixed httpspec hujson hxml hxsl hylang hzp icl icls idc igorpro ihlp ijm ijs ilasm ily imba imgbotconfig imhexpl iml inform7 inputrc
+installscript instantfpc iol ipf irbrc irclog isl iuml ixx jac jakefile jaq jarfile jass2 jav jbuilder jconsole jenkinsfile jflex jison jisonlex jqjq
+jqq jsb jscad jsconfig jscsrc jsfl jsh jshintrc jslib jslintrc jsm jsoniq jsonld jspre jsproj jss jte justfile kaitai kakoune kakrc kakscript kbuild
+kcl kdl kerboscript kerml keyvalues kicad kivy krl ksy ktm kusto kvlang lagda lambdapi langium lasso8 lasso9 lassoscript latexmkrc lbasic lbx lean4
+leex lektorproject lfe lhaskell libsonnet lidr linx liq liquidsoap litcoffee livecodescript livemd livescript lkml lmafia lmi logtalk lolcode lookml
+loomscript lpg lslp ltspice luacheckrc lumerical lumscript lvclass lvlib lvproj macaulay2 macruby markdownlintignore markojs matah mathsat mathsat5
+mavenfile mawk maxhelp maxmsp maxpat maxproj maxscript mbt mbti mcfunction mch mcmeta mcmod mdown mdpolicy mdsvex mdwn mediawiki meta4 metafont
+metapost minised miniyaml mirah mirc mjml mkdn mkdown mkii mkiv mksh mkvi ml4 mligo mlir mll mllike mly mmi mmk mmn mms mmt modula modula2 modulefile
+monkey2 moocode moonbit moonscript motoko mousemap mqh mrc msil msl mspec mss mtml muf mupad mvnw mxt myt mzn nanorc nargo nasl natvis nawk nbp ndproj
+nearley nesc netlinx newlisp nginxconf niq njk njs nll nlogo nmodl nodemonignore noir npmignore nproj nqp nroff nsh nukefile numpyw numsc nunjucks
+nvimrc nwscript nxignore nycrc oasv oasv2 oasv3 ob2 oberon objectivec objectivej objectpascal objectscript objj ocamlrun ocamlscript odinlang omgrofl
+omnetpp oncrpc ooc openedge opensmt opy overpassql owh oxh oxlintrc oxo oxygene pacscript parindent pasm pbi pbt pbtxt pcb pcbnew pck pcss pddl pde
+pdksh pdm pegjs perl6 perlcriticrc perltidyrc pfa pfm phakefile php3 php4 phps phtml picolisp pikchr pir pkb pkgconf pkgproj pl1 pl6 plb pluginspec
+plutus plx pm6 pml pmod pod6 podfile podsl podspec pogo pogoscript portugol postscr powerbuilder powerquery pprx prettierignore prover prw pryrc psc
+psc1 pubxml puppetfile purescript purs pycon pyde pyp pyret pyrex pyt pytb pyw qasm qb64 qbasic qbs qhelp qjs qll qmd qnt qsharp quakec quartus
+quickbasic rakudo rakumod rascript rbbas rbfrm rbi rbmnu rbres rbs rbtbar rbuild rbuistate rbxmx rbxs rchit redscript releaserc religo renpy rescript
+restructuredtext revlist rexfile rez rgignore rhai rhistory rktd rktl rmiss rnh rno rnw robotx rocq rosmsg rpcgen rpg rpgle rprofile rpy rsx runghc
+runhugs rusthon rustsrc rviz sagews saltstack saltstate sats sclang scrbl scsynth seperated sepolicy sfd sfproj shaderlab shellcheckrc shproj
+silverstripe sjs skript skyrim slakefile slint slnlaunch smali smk smtinterpol snakemake snapfile sourcemod sourcepawn spacemacs sparql specfile
+spicedb splus sqf sqlpl sqlrpgle srdf sru ssed sshconfig sshdconfig ssjs statamic steepfile stex sthlp stla stp stsrc stylelintignore subtag sugarss
+supercollider surql surrealql survex svx sweave swg sysml sysml2 sysmlv sysmlv2 systemverilog tablegen tclsh tesc tese textgrid tftpl tgitconfig
+thorfile tiltfile tla tlverilog tmac tmdl tml tmlanguage toit topojson torrc trg troffrc tscn tspice tsplib tsrx ttcn turing txi txl txtpb txx
+typescriptreact ucode uiua ulti upc uplc urdf vapi vark vb6 vbhtml vbproj vcxproj vdf vercelignore verit veryl vhf vhi vho vht vhw vim9 vimhelp viml
+vimscript viw vlang vlcrc vmb vmf vpy vrx vscodeignore vsh vshader vsixmanifest vssettings vstemplate vtl vto vxml vyper warcraft watchmanconfig watchr
+wdl webidl webmanifest weechatlog wesl wgetrc wgsl winbatch witcherscript wixproj wlk wls wlt wlua wolframscript wollok wrenlang wsb wsd wsf wxi wxl
+wxs xacro xcompose xdc xdr xht xib xinitrc xliff xmp xojo xpl xproc xproj xpy xrl xsession xsjs xsjslib xspec xten xzap yas yasnippet yices yices2 yrl
+yul yyp zcml zenscript zep zil zimpl zlogin zlogout zmodel zmpl zpl zshenv

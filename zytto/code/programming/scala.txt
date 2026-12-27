@@ -1,0 +1,3 @@
+# Words of scala: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+eed epfl lightbend sbtdynver scala2 scala3 scalacheck scaladoc scalafix scalajs semanticdb tupled ywarn

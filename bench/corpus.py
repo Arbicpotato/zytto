@@ -11,7 +11,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from zytto.rules import cf_check_char, luhn
+try:
+    from zytto.checksums import cf_check_char, luhn
+except ImportError:  # up to 0.3.0b27, which bench.compare still runs
+    from zytto.rules import cf_check_char, luhn
 
 MARK = re.compile(r"«(\w+)\|(.*?)»", re.S)
 

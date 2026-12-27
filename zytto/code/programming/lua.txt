@@ -1,0 +1,7 @@
+# Words of lua: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+arshift bit32 btest charpattern collectgarbage color3 currentdir deepcompare difftime dofile errorlevel getfenv gethook getlocal getregistry getupvalue
+getuservalue gmatch isarray isyieldable keypoint lfs linedefined loadlib loadstring lrotate luacheck luacov luajit luarocks luassert lyaml maxinteger
+metatables mininteger modf netstat packsize pargs randomseed rawequal rawlen raycast rbw rbx region3 rockspec rrotate rwx schreijer searchpath setfenv
+sethook setlocal setupvalue setuservalue sortedpairs testrun tmpname tno tointeger tpb udim2 ult upvalueid upvaluejoin upvalues vector2 vector3
+waypoint xpcall

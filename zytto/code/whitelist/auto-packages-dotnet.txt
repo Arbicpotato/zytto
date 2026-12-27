@@ -1,0 +1,6 @@
+# The most used public packages of dotnet. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+antlr3 ardalis autofac awssdk certificateless cronos crossgen crossgen2 demystifier donut duende dynamodbv2 ecng edm enrichers flurl fody globaltool
+hangfire harf iddict iesi inproc itext7 jmes libmongocrypt librdkafka mapster markdig modernizr morelinq namotion nerdbank ninject npg npoi nrbf oop
+owin parcelable parlot pcl perfolizer pomelo redist remotion reportgenerator roslynator scriban scrutor sitecore skippable sonarscanner summarization
+swashbuckle syncfusion webview2 xeger xpo xunit2 yarp

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import bisect
+import copy
 import hashlib
 import hmac
 import json
@@ -16,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import MODELS, check, privacy, rules
+from .detectors import SMALL, WORD
 from .policy import (IGNORED, LABELS, NAME_GAP, PLACEHOLDER, as_read, filter_spans, handle_of, is_weak, name_forms, name_orders, readings, spaced, standalone_tags,
                      unescaped)
 from .spans import Span, merge
@@ -50,6 +52,8 @@ def load_key(folder: Path) -> bytes:
     if len(key) != 32:
         raise SystemExit(f"[zytto] {path} is damaged; restore the original key to read saved choices")
     return key
+
+JUDGED = 300  # new words of file names in one text that GLiNER looks at, about a tenth of a second each
 
 
 class SpanCache:
@@ -223,6 +227,7 @@ class Engine:
     def __init__(self, detectors, key: bytes, cache: SpanCache | None = None):
         self.detectors, self.key, self.cache = detectors, key, cache
         self.strict = False
+        self.code = None                      # --zytto-code: the Mode of code/mode.py, which decides in the conversation instead of models and rules
         self.scan_lock = threading.Lock()    # one scan at a time; replies never wait for it
         self.lock = threading.RLock()        # guards the tables below, held only briefly
         self.pool = ThreadPoolExecutor(max(1, len(detectors)))
@@ -253,6 +258,7 @@ class Engine:
         self.given_by: dict[str, set[str]] = {}  # MCP server -> placeholders of values it gave us itself
         self.scanned_chars = 0
         self._recent_models = {}
+        self.name_score: dict[str, float] = {}  # word of a file name -> how much it looks like a name
 
     # -- real -> placeholder ------------------------------------------------
     def tag_field(self, label: str, value: str) -> str:
@@ -267,6 +273,8 @@ class Engine:
             return tag
 
     def _tag(self, label: str, value: str) -> str:
+        if value in self.only_there and label != "REF" and self.by_value.get(value, "").startswith("REF_"):
+            del self.by_value[value]  # a word of a file name turns out to be a name: it gets the placeholder of one. The old one is still restored
         self.only_there.discard(value)  # found as a value of its own
         if label == "SECRET" and value and value not in self.secrets and (_tells(value) or value.casefold() in self.chosen):
             self.secrets |= {value, _normal(value)}  # the same secret, however its accents are written
@@ -283,6 +291,14 @@ class Engine:
                 raise RuntimeError("no free placeholder")
             self.by_value[value], self.by_tag[tag] = tag, value
         return self.by_value[value]
+
+    def _tag_span(self, s: Span, value: str) -> str:
+        """A word that only a file name holds, such as Visentin or Allergology, must not be hidden everywhere once the file was opened."""
+        only_there = s.source in ("file", "word") and (value not in self.by_value or value in self.only_there)
+        tag = self._tag(s.label, value)
+        if only_there:
+            self.only_there.add(value)
+        return tag
 
     def hide_always(self, values: dict[str, str]) -> None:
         """Values the user picked in `zytto scan`: hidden from the first request, whatever the models say."""
@@ -459,7 +475,32 @@ class Engine:
                 if self.strong:
                     known, _, picked = self._known(text)
                     spans = [*spans, *(Span(s.start, s.end, self.by_value.get(text[s.start:s.end], s.label + "_").rsplit("_", 1)[0], "known") for s in [*known, *picked])]
-        return privacy.unsure(text, models, spans, shown, self.by_value)
+        # Milano in Referto_Milano.pdf says nothing about the town in a text.
+        return privacy.unsure(text, models, spans, shown, self.by_value.keys() - self.only_there if self.only_there else self.by_value)
+
+    def in_file_names(self, text: str) -> list[Span]:
+        """A name can be in small letters too. Outside of documents it must look more like one, or hero_banner.png would be hidden."""
+        if self.code:  # no model there
+            return self.code.in_file_names(text, self.shown)
+        found_words = {word.casefold(): word.capitalize() for word, _ in privacy.filename_words(text, True)}
+        likely = {word.casefold() for found in (privacy.filename_words(text), privacy.filename_words(text, True, True)) for word, _ in found}
+        new = [w for w in found_words if w not in self.shown and w not in self.name_score]
+        for w in new if self.cache else ():
+            if found := self.cache.get(f"word\0{w}"):
+                self.name_score[w] = found[0].score
+        new = [w for w in new if w not in self.name_score]
+        self.name_score.update(dict.fromkeys(new[JUDGED:], WORD))  # it would take minutes. In documents and with a capital they are hidden
+        del new[JUDGED:]
+        if new and (judge := next((d for d in self.detectors if hasattr(d, "name_scores")), None)):
+            for w, score in zip(new, judge.name_scores([unicodedata.normalize("NFC", found_words[w]) for w in new])):
+                self.name_score[w] = score
+                if self.cache:
+                    self.cache.put(f"word\0{w}", [Span(0, len(w), "REF", "file", score)])
+        return privacy.in_file_names(text, self.shown | {w for w in found_words if self.is_word(w) or w not in likely and self.name_score.get(w, WORD) < SMALL})
+
+    def is_word(self, word: str) -> bool:
+        """An ordinary word and no name, as the model says about a word in a file name."""
+        return self.name_score.get(word, WORD) < WORD
 
     def _models(self, text: str) -> list[Span]:
         # Interactive review asks for the same detections as the masking pass.
@@ -484,9 +525,11 @@ class Engine:
             self._recent_models[text] = out
         return out
 
-    def anonymize_many(self, items: list[tuple[str, bool]], secrets_: list[str] = (), documents=frozenset()) -> list[str]:
+    def anonymize_many(self, items: list[tuple[str, bool]], secrets_: list[str] = (), documents=frozenset(), said=frozenset()) -> list[str]:
         """items: (text, use_models). Every new text is scanned before any is rewritten,
-        so a value found in one of them is hidden in all. secrets_: values known to be secret. documents: texts the user may be asked about."""
+        so a value found in one of them is hidden in all. secrets_: values known to be secret. documents: texts the user may be asked about.
+        said: texts of the conversation, not the instructions of the client. With --zytto-code only the words of its dictionaries stay readable there."""
+        said = said if self.code else frozenset()
         with self.scan_lock:
             fresh: dict[str, tuple[bool, list[Span]]] = {}
             secrets_ = list(secrets_)
@@ -499,10 +542,16 @@ class Engine:
                     found_by_models = self._models(text) if models else []
                     with self.lock:
                         known = set(self.by_tag)
+                    if text in said:  # there the Mode decides: what its files describe is hidden everywhere, the rest only there, see _replace
+                        spans = self.code.described(text, known)
+                        secrets_ += [v for s in spans if s.label == "SECRET" and _tells(v := text[s.start:s.end])]
+                        fresh[text] = (models, spans)
+                        continue
                     by_rules = rules.detect(text)
                     spans = filter_spans(text, by_rules, found_by_models, known)
                     spans += privacy.also(text, spans)
                     spans += self.unsure(text, found_by_models, spans)
+                    spans += self.in_file_names(text)
                     if self.strict and text in documents:
                         spans.extend(privacy.strict_spans(text, found_by_models))
                     # Noted before merging, where a wider finding could take over the label.
@@ -517,7 +566,7 @@ class Engine:
                     for span in (fresh.get(t) or self.scans[t])[1]:
                         if span.label == "PERSON":
                             for word in re.findall(r"[^\W\d_]{3,}", t[span.start:span.end]):
-                                if word.casefold() not in ("dott", "ssa", "prof", "avv"):
+                                if word.casefold() not in privacy.TITLES:
                                     inferred[word] = "PERSON"
             if inferred:
                 self.hide_always(inferred)
@@ -536,7 +585,7 @@ class Engine:
                     self.sent.pop(text, None)
                     for s in spans:
                         value = text[s.start:s.end]
-                        self._tag(s.label, value)
+                        self._tag_span(s, value)
                         handle = handle_of(value) if s.label == "EMAIL" else None
                         if handle and handle not in self.handles:
                             self.handles.add(handle)
@@ -546,13 +595,13 @@ class Engine:
                             self._promote(value)
                 for text in want:
                     if text not in self.sent:
-                        self.sent[text] = self._replace(text, self.scans[text][1])
+                        self.sent[text] = self._replace(text, self.scans[text][1], text in said)
                 for text, _ in items:  # a reply holding a value learned after it was written
                     if text in self.replies and text not in documents and check.leaks(self, self.replies[text]):
                         del self.replies[text]
                 for text, _ in items:
                     if text.strip() and text not in self.replies and text not in self.sent:
-                        self.sent[text] = self._replace(text, self.scans.get(text, (False, []))[1])
+                        self.sent[text] = self._replace(text, self.scans.get(text, (False, []))[1], text in said)
                 result = [self.sent.get(text, text) if text in documents else self.replies.get(text) or self.sent.get(text, text) for text, _ in items]
                 # Drop derived data together. Keep the session-wide placeholder mapping.
                 if len(self.scans) > 2048:
@@ -570,7 +619,22 @@ class Engine:
                             del cache[key]
                 return result
 
-    def _replace(self, text: str, spans: list[Span]) -> str:
+    def trial(self, texts: list[str], hide: dict[str, str], shown: set[str]) -> list[str]:
+        """The texts as they would be sent if the user hid the values in hide and none of those in shown. Changes nothing here."""
+        other = copy.copy(self)
+        with self.lock:
+            for name, value in vars(self).items():
+                if isinstance(value, (dict, set)) and name not in ("name_score", "_recent_models"):
+                    setattr(other, name, value.copy())
+        other.scan_lock, other.lock, other.ask = threading.Lock(), threading.RLock(), None
+        other.shown |= shown
+        for text in texts:
+            for known in (other.scans, other.sent, other.replies):
+                known.pop(text, None)
+        other.hide_always(hide)
+        return other.anonymize_many([(text, True) for text in texts], documents=set(texts), said=set(texts))
+
+    def _replace(self, text: str, spans: list[Span], said: bool = False) -> str:
         if self.strong and self._strong_rx is None:
             self._strong_rx = self._patterns()
         if self.strong:
@@ -583,9 +647,11 @@ class Engine:
             known = _apart([p for s in known for p in _cut(s, holes)], tags)
             spans = self._absorb(spans, _beyond(known, spans))
             spans += _apart(known, [(s.start, s.end) for s in spans])
+        if said:
+            spans = self.code.spans(text, spans, self.by_tag, self.by_value)
         parts, pos = [], 0
         for s in sorted(spans, key=lambda s: s.start):
-            parts += [text[pos:s.start], self._tag(s.label, text[s.start:s.end])]
+            parts += [text[pos:s.start], self._tag_span(s, text[s.start:s.end])]
             pos = s.end
         return "".join(parts) + text[pos:]
 

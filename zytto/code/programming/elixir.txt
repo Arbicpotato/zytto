@@ -1,0 +1,6 @@
+# Words of elixir: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+accs barebones bignum binstream bitstrings cacertfile chardata charlist cheatmd cheatsheets defcallback defdelegate defexception defimpl defmacrop
+defmodule defoverridable defp defrecordp defstruct demonitor describetag ecto elixirc encode16 erts fullsweep graphemes heex hexpm inets loadpaths
+macrocallback mixfile moduledoc moduletag ms2 myxql nilify pdict phash phash2 pid1 pid2 pid3 postgrex shortdoc sigil sigils subl typedoc typep
+typespecs xql

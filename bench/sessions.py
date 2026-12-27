@@ -410,15 +410,15 @@ def offered(text, engine):
 def fresh(shared):
     """An engine that knows nothing yet, with the models that are already in memory."""
     engine = Engine([], b"x" * 32, shared.cache)
-    engine.detectors, engine.pool = shared.detectors, shared.pool
+    engine.detectors, engine.pool, engine.code = shared.detectors, shared.pool, getattr(shared, "code", None)  # older versions have no other mode
     return engine
 
 
-def run(shared, sessions, seed):
-    """Everything counted in these sessions, as plain lists and numbers. shared: an engine with the models."""
+def run(shared, sessions, seed, clients=("claude", "agy")):
+    """Everything counted in these sessions, as plain lists and numbers. shared: an engine with the models. clients: they take turns."""
     out = {"values": [], "times": [], "again": [], "refused": [], "extra": []}
     for n, docs in enumerate(make(sessions, seed)):
-        build, send, read = CLIENTS["claude" if n % 2 == 0 else "agy"]
+        build, send, read = CLIENTS[clients[n % len(clients)]]
         engine = fresh(shared)
         for turn, doc in enumerate(docs, 1):
             body, start = build(docs[:turn]), time.perf_counter()

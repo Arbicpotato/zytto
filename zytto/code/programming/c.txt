@@ -1,0 +1,22 @@
+# Words of c: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+absl accelerometer addrlen addrstrlen alignas alignof apientry arch64 armcc astr atfork autoreleasing autoscroll aux1 aux2 aux3 badflags bitand
+bitcount bitor bitscanforward64 bitscanreverse64 blen blocklen boringssl bssid bswap64 bugprone cbegin cdecl ceilf cend cfloat char16 clocale clockid
+clzll constcond constinit constness countof cppunwind cpuid cpumask crtdbg csignal ctzll cvt cwchar datalen dbuf decimal128 decimal32 decimal64 declval
+demangle denormal dlclose dlopen dma doxygen dp1 eafnosupport eeprom efault eisconn embedders emsgsize endptr enodev eob epi epi16 epi32 epi64 epi8 epu
+epu16 errbuf errc es1 es2 esplora eventfd evp externs failbit failcriticalerrors fast16 fast32 fast64 fast8 fastcall fgetc fionbio firmata floorf fmul
+forceinline fpos freeable freeaddrinfo freelist gctx getpagesize getpeername getspecific glibcxx gprs gsmpin gxx hadamard hbm hmodule hppa htons
+hugepage hwnd ia32 ibmcpp ifdefs ifmt ifreg imei immintrin inaddr instancetype ioctlsocket ionbf iosfwd irgrp iroth irusr isprint istreambuf iwgrp
+iwoth iwusr ix86 jend jmp jobject khr kmax largefile lcc ldiv least16 least32 least64 least8 lflag libcpp libressl light1 light2 light3 light4 light5
+llong loadu localeconv loongarch lparam lpcstr lpdword lpfn lpstr lpsz lpwstr lresult lval madv makelangid makeword man3 mapvk mask0 maxfd mbstate mcst
+mgk mgk25 movemask msglen mutexattr nanosleep nelts netinet newptr newsize nfds nmemb noerror nogpfaulterrorbox nolintnextline nominmax nonconst
+nonstdc nosigpipe notequal nothrow notreached nprocessors nslots ntohs numpad0 numpad1 numpad2 numpad3 numpad4 numpad5 numpad6 numpad7 numpad8 numpad9
+nvcompiler nwritten ofstream onln optstring outbuf overlappedwindow pathlen pbuf pfds pfn popcount popcountll prctl prid64 priu64 progmem puk* pullup
+putchar qbuf rbegin rctx regcomp regfree regmatch reserved2 rotl roundoff rread rssi rtti saddr schar* seekg setfill setjmp setmode setprecision
+setspecific settype setvbuf setw setzero sfinae shellapi si128 sigaddset sighandler signo sigset sigval sint16 sint32 sint8 slli sparc64 src0 srli srw
+srwlock ssid ssse ssse3 startf startupinfo statbuf stb stbi storeu strcat streambuf streamsize stricmp strnicmp strtoll sublang subnormals svr4
+sysctlbyname sysex tcgetattr tcsanow tcsetattr tellg tft tga tids timeb timebase tinyc tiocgwinsz tmp6 tmpbuf tpp trylock ttype tweakable typeid
+uintmax ull ullong unadjusted undefines unichar unqual unretained unshare unshuffle usedefault user32 userptr ushrt uuidof vaddq vax vbuf vcombine
+vcreate vdir vdupq vfprintf vget vgetq vld vmaxvq vorrq vqtbl vreinterpret vreinterpretq vscprintf wce wcha wcscmp wcsncmp wctrans wctype wexitstatus
+wfopen wifexited wifsignaled win8 wincrypt winsock2 wint* wmain wmaybe wmismatched wname wnd wndproc wparam wsaeaddrinuse wsaeaddrnotavail
+wsaeafnosupport wsaeconnrefused wsaeconnreset wsaeinval wsaeisconn wsaemsgsize wsaetimedout wsaewouldblock wsign wtermsig wuseless xa3 xtensa yun* zlen

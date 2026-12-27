@@ -1,7 +1,8 @@
 """Checks that need no model: python -m unittest"""
+import random
 import unittest
 
-from zytto import rules
+from zytto import checksums, rules
 from zytto.detectors import decode_bio
 from zytto.engine import Engine
 from zytto.spans import Span, mask, merge
@@ -26,12 +27,31 @@ def values(text):
 
 
 class Tests(unittest.TestCase):
+    def test_a_key_whatever_it_is_for(self):
+        for text in ("MAIL_SIGNING_KEY=blue-river-42-stone", "signingKey: 'Zk93hdUq71LmPp02'", 'encryption_key = "Zk93hdUq71LmPp02"', "const p = env.DB_PASSWORD || 'Tulip77river'",
+                     "os.getenv('DB_PASSWORD', 'Tulip77river')", "DB_PASSWORD: ${DB_PASSWORD:-Tulip77river}"):
+            self.assertEqual([s.label for s in rules.detect(text)], ["SECRET"], text)
+        for text in ("CACHE_KEY=user_list", "PRIMARY_KEY=id", "key: name", "sortKey: 'created_at'", "fields = ('password', 'email')", "const token = req.token || 'anonymous'", "DB_PASSWORD=${DB_PASSWORD}"):
+            self.assertEqual(rules.detect(text), [], text)
+
+    def test_bytes_that_are_no_text(self):
+        """A key file that somebody printed, as a client shows it."""
+        for seed in range(20):
+            key = random.Random(seed).randbytes(32).decode("utf-8", "replace")
+            left = f"$ cat server.key\n{key}\nnext line"
+            for s in sorted(rules.detect(left), key=lambda s: -s.start):
+                left = left[:s.start] + left[s.end:]
+            shown = left.removeprefix("$ cat server.key\n").removesuffix("\nnext line")
+            self.assertLess(len(shown), 12, (seed, shown))
+        for text in ("perch\ufffd la citt\ufffd \ufffd pi\ufffd bella e non c'\ufffd traffico", "\x1b[32mok\x1b[0m \x1b[31mfailed\x1b[0m \x1b[1m3 tests\x1b[0m \x1b[2m1 s\x1b[0m", "N\x08NA\x08AM\x08ME\x08E\n  ls - list"):
+            self.assertEqual(rules.detect(text), [], text)
+
     def test_checksums(self):
-        self.assertTrue(rules.valid_cf("RSSMRA85M01H501Q"))
-        self.assertFalse(rules.valid_cf("RSSMRA85M01H501A"))
-        self.assertTrue(rules.valid_iban("IT60X0542811101000000123456"))
-        self.assertFalse(rules.valid_iban("IT61X0542811101000000123456"))
-        self.assertTrue(rules.luhn("4111111111111111"))
+        self.assertTrue(checksums.valid_cf("RSSMRA85M01H501Q"))
+        self.assertFalse(checksums.valid_cf("RSSMRA85M01H501A"))
+        self.assertTrue(checksums.valid_iban("IT60X0542811101000000123456"))
+        self.assertFalse(checksums.valid_iban("IT61X0542811101000000123456"))
+        self.assertTrue(checksums.luhn("4111111111111111"))
 
     def test_corpus_offsets(self):
         docs = corpus.load()

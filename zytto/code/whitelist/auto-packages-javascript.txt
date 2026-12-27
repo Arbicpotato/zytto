@@ -1,0 +1,47 @@
+# The most used public packages of javascript. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+aashutoshrathi abab abitype abtesting acemir adraffy agentclientprotocol agentkeepalive ajv alcalzone ampproject amqplib anser antfu anymatch anynum
+apideck apidevtools appsec aproba arborist archy ardatan arrayish arrify asamuzakjp aspromise asteasolutions astring astrojs asynckit autolink
+autolinking autosize avvio aws4 axobject badgin bcoe bcryptjs bigmap bignumber bilkent bintrees biomejs bip32 bip39 birpc blazediff boolbase borewit
+boxen bplist bramus brocli brorand bs58 bser bufbuild bufferutil buildcheck bvh bytestokey bytestreamjs cac cacache callsites canvg capcut capsizecss
+ccount cfb cfworker charenc chevrotain chokidar chownr ckeditor ckeditor5 classcat clipboardy cliui clonedeep clsx cmdk codepointat collab colord
+colordx colorette colorjs colormin columnify commitlint commondir confbox configstore conventionalcommits corejs corejs2 corejs3 cosmiconfig crc64
+crelt crossws csf cspotcode csprng cssdb cssesc cssnano csso cssom cssstyle csstools csstree csstype cytoscape dabh dagre dagrejs damerau dargs
+dashdash dayjs db0 decamelize defu degenerator delaunator denque depd dequal destr devcert devlop dezalgo dijkstrajs dimforge discarder discoveryjs
+dismissable disposablestack dnssd docblock docgen dockerode domelementtype domexception domhandler dompurify domutils draco drbg dropcursor dropzone
+dsv duplexer duplexer2 duplexify earendil eas eastasianwidth echarts ecies eciesjs ecma402 edsdk egjs elkjs emittery emnapi emojilib empathic envify
+envinfo errx esast escalade escaperegexp escodegen esniff esquery esrap esrecurse estraverse estree esutils eventemitter eventemitter2 eventemitter3
+eventstream exceljs execa exsolve extsprintf farmhash fastdom fbjs fcose fdir fecha fetchdts fflate filenamify finalhandler finalizationregistry
+findlastindex findup flattendeep flattie flmngr flru fontace fontfaceobserver fontkit fontkitten fontsource formatjs formatly from2 fromentries fsm
+fuzzysort gapcursor gax gaxios gensync getprototypeof giget globalthis globby globjoin globrex gopd grammex graphemer graphlib graphmatch gsap gtoken
+hachure hammerjs hapi hashery hasown hastscript headlessui highlightjs hono hookable hookform hookified hpagent htmlparser htmlparser2 httpxy humanfs
+humanwhocodes hyperdyperid iarna iast icann icss ieee754 ify imds imurmurhash indexeddb indexof inputrules instrumentations internmap iobuffer ioredis
+isarguments isbinaryfile isboolean isbot isexe isnil isows isplainobject isstream istanbuljs iterare jackspeak jianying jiti jju joshwooding jotai
+joycon jridgewell jsbi jsbn jsc jsdevtools jsdoccomment jsep jsesc jsi jsonfile jsonjoy jsonlint jsonparse jsonwebtoken jspdf jsprim jszip jwa jwks
+kafkajs katex kdbush kebabcase keygrip keyv keyval khroma klaw kleur klona knex knip kolorist kuler kurkle kwsites kysely languagedetector
+languageservice lazystream leac lefthook leichtgewicht levischuck levn lib0 libbase libbase64 libdatadog libmime libphonenumber libqp libsodium libvips
+lilconfig linkedom linkifyjs linuxmusl listr listr2 localematcher localforage logform lro lucide lukeed lunr magicast mailparser mailsplit makeerror
+manypkg maplibre matchall mdast mdxjs mediabunny memfs memoizer memoizerific memorystream merge2 mergewith meriyah meros meshoptimizer messageformat
+metavuln micromark micromatch minifier miniflare minimatch minimist minimizer minipass minizlib mixmark mkdirp mlly mnemonist modelcontextprotocol
+mquery mrmime msgpackr msw mswjs multimatch multipasta multitars mysql2 nanomatch nanostores neondatabase neotraverse nextick nf3 nise nlcst nodable
+node10 node14 nodelib nodemailer nodeshim nolyfill nopt nostics npmcli npmlog nullthrows nuqs nwsapi nypm ob1 obliterator obuf obug oclif octokit
+ofetch offscreencanvas ohash oniguruma oozcitak openapi3 opencollective openharmony opn optionator orderedmap oslojs outvariant packlist pacote pako
+panva papaparse paralleldrive parse5 parseargs parseley parseurl pascalcase pathdata pathe pathval pdfjs peberminta personalization pglite pgpass
+phenomnomnominal piccolore picomatch pidtree pify pinia pinojs piscina pkcs8 pkcs9 pkgjs pkgr pkijs pluginutils pmmmwh pngjs popperjs poppinss
+portfinder potpack precaching prefixer presigner prismjs processinfo proggy projectify prosemirror protobufjs prr pseudomap pumpify pvtsutils pvutils
+qified quansync querystringify quickselect radix3 rafz ramda randexp randombytes randomfill rbush rc9 readdirp rechoir recma reconciler redent redeyed
+redocly reduxjs refa refractor regenerator regexpp regexpu regjsgen regjsparser rehype relateurl remeda remend remirror renderkid repeaterjs
+requireindex resedit reselect responselike restify retext rettime reusify rfdc rgbcolor roarr rou3 roughjs rrweb rspack rtsao rushstack samsam saslprep
+satteri schd schummar scmp scslre scule scure sdsl seedrandom selderee semifies seroval setimmediate setprototypeof shadcn shallowequal shelljs shiki
+shikijs shuding sideway sign2 simplewebauthn sinonjs sirv sisteransi smol sockjs spdy split2 sqlstring srvx ssec sshpk ssri stablelib stackback
+stackblur stackframe startcase streamdown streamroller streamsearch streamx strictdom strnum strtok3 stylehacks stylelint styleq stylis subtokenize
+sucrase sumchecker supercluster superjson superstruct sveltejs symbolicate synckit systeminformation systemjs szmarczak tabbable table3 tagfilter
+tapable tarbz tarbz2 targz tdigest teex tempy textdocument textkit textmate thenify throttleit through2 thunky timsort tinybench tinyclip tinycolor
+tinycolor2 tinyexec tinypool tinyps tinyqueue tinyrainbow tinyspy tiptap tlds tldts toidentifier tootallnate toqr tosorted tostringtag totalist tr46
+treeify trimend trimstart trpc trysound tsconfck tsdoc tsgolint tslib tsrs tsscmp tsup tsutils tsyringe ttlcache tufjs turndown tweenjs tweetnacl tybys
+typeahead typebox typedarray typescript6 typespec ufo uglify uhyphen ultrahtml unbash unbzip unbzip2 unconfig uncrypto unctx undefsafe unenv unfetch
+ungap unhead unifont unimport uniqby unist unitbezier universalify unixify unparser unpdf unpipe unplugin unrs unstorage untildify unzipper upath upng
+upsetjs uqr urijs urix urlpattern urql usehooks utila utrie vaul verkit verror vfile vibing viem virtualized visx vitefu vlq volar vueuse watchpack
+wbuf weakmap weakset webassemblyjs webchannel webcodecs webcontainer webcrypto webxr winstaller wordwrapjs workbox workerpool worklets wrappy xcpretty
+xhmikosr xmlbuilder xmlbuilder2 xmlchars xmldom xmlserializer xstate xtuc xyflow yallist yargs yarnpkg yauzl yjs yocto yoctocolors youch yuku zalgo
+zeptomatch zimmerframe zkochan zrender zustand zwitch

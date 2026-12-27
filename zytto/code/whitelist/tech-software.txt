@@ -1,0 +1,39 @@
+# Languages, programs, libraries and tools.
+
+# languages
+python java javascript typescript ecmascript coffeescript golang rust kotlin swift* scala* clojure erlang elixir* haskell* ocaml fsharp csharp vb vba
+php perl ruby* lua julia* matlab octave* fortran cobol pascal* delphi ada* lisp scheme racket prolog groovy dart zig nim solidity vhdl verilog
+html xhtml css scss sass sql plsql tsql graphql bash zsh ksh powershell awk sed latex tex markdown asciidoc wasm webassembly cuda opencl glsl hlsl
+
+# systems
+linux unix windows macos ios ipados watchos tvos android chromeos ubuntu debian fedora centos rhel archlinux manjaro cachyos opensuse alpine gentoo
+nixos kali* freebsd openbsd netbsd solaris aix msdos wsl gnome kde plasma xfce wayland xorg hyprland systemd grub busybox symbian darwin* posix
+
+# web and app frameworks
+react reactjs redux nextjs vuejs vue nuxt angular angularjs svelte sveltekit solidjs jquery bootstrap tailwind tailwindcss webpack vite rollup esbuild
+babel eslint prettier nodejs node deno bun npm pnpm yarn npx expressjs nestjs fastify electron tauri ionic cordova flutter xamarin qt gtk
+django* flask fastapi aiohttp uvicorn gunicorn celery sqlalchemy pydantic rails sinatra* laravel symfony codeigniter drupal joomla magento prestashop
+spring springboot hibernate jakarta quarkus micronaut dotnet aspnet blazor maui wpf winforms unity* unreal godot blender opengl vulkan directx
+
+# data and ai
+postgres postgresql mysql mariadb sqlite mssql nosql redis memcached dynamodb cassandra* couchdb couchbase neo4j influxdb clickhouse bigquery redshift
+elasticsearch opensearch kibana logstash solr lucene hadoop spark hive hbase flink kafka* rabbitmq zeromq nats activemq airflow dbt dagster prefect
+tableau powerbi looker grafana superset metabase pandas numpy scipy matplotlib seaborn plotly jupyter anaconda conda mamba polars dask
+pytorch tensorflow keras sklearn xgboost lightgbm huggingface onnx onnxruntime langchain llama mistral gemini copilot opus sonnet haiku gpt bert
+opencv ffmpeg imagemagick tesseract gliner ollama vllm
+
+# operations and tools
+kubernetes k8s k3s kubectl helm istio envoy traefik nginx apache tomcat haproxy caddy varnish podman containerd dockerfile compose terraform opentofu
+pulumi ansible puppet chef vagrant packer vault consul nomad argo argocd fluxcd jenkins* circleci travis* teamcity gitops prometheus nagios zabbix
+opentelemetry jaeger* zipkin loki fluentd graylog sonarqube artifactory nexus maven gradle ant cmake makefile ninja bazel gcc clang llvm gdb valgrind
+git svn mercurial subversion gitignore gitea vim neovim nvim emacs nano vscode vscodium intellij pycharm webstorm phpstorm rider xcode eclipse netbeans
+notepad tmux wezterm alacritty kitty* putty openssh openssl gnupg gpg curl wget rsync ripgrep grep fzf jq yq htop strace tcpdump wireshark nmap
+pytest unittest junit testng mockito selenium cypress playwright puppeteer jest mocha postman insomnia swagger openapi jira confluence
+pip* pipx pipenv poetry uv ruff mypy pylint flake8 virtualenv venv cargo rustc rustup homebrew brew apt dpkg yum dnf rpm pacman yay flatpak snapd
+ec2 s3 rds iam vpc eks ecs ecr sqs sns ses kms cloudfront cloudwatch cloudformation lambda fargate athena* aks gke
+
+# desktop programs
+office excel word powerpoint outlook onedrive onenote sharepoint teams access visio exchange libreoffice openoffice thunderbird firefox chrome chromium
+safari edge photoshop illustrator indesign lightroom premiere autocad solidworks sketchup gimp inkscape krita* audacity vlc obs steam virtualbox
+qemu kvm hyperv proxmox wireguard openvpn teamviewer anydesk rdp vnc gmail icloud facetime siri* alexa* cortana* chromecast airpods iphone ipad imac macbook
+airdrop kindle xbox playstation nintendo thinkpad ideapad inspiron latitude optiplex elitebook probook zenbook vivobook galaxy

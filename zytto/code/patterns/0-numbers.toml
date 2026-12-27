@@ -1,0 +1,4 @@
+# Numbers of up to 6 digits stay readable: ports, years, prices, lines of code. Unticked: only up to 2
+# The AI must be able to compare and sort numbers. Longer ones are hidden, because they can be somebody's: a phone, an account, a customer.
+# The digits of a row count together: 0425 555 018 has ten.
+hide_from_digits = 7

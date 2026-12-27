@@ -1,0 +1,22 @@
+# The most used public packages of php. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+activitylog amphp anourvalar apiclient archtechx asm89 azuyalabs bamarni barryvdh beberlei brianium browserkit browsershot bugsnag cakephp carbonphp
+caseyamcl chillerlan cocur codeception codesniffer colinmollenhour colinodell commerceguys conditionable credis cssinliner cssmin cuyz cweagans
+danharrin danog darkaonline dasprid datadogstatsd datatables daverandom dbal dealerdirect debugbar dedoc deepclone deployer deptrac devizzent dflydev
+diactoros dnoegel doctrineextensions dompdf dragonmantank driftingly duoclock egulias emogrifier endroid ergebnis errorhandler erusev evenement
+eventmanager ezimuel ezyang fakerphp felixfbecker fidry filp flysystem fpdi friendsofphp friendsofsymfony fzaninotto gedmo getid3 giggsey goetas
+grasmash guzzle7 guzzlehttp guzzlestreams halaxa haydenpierce heroicons hollodotme horstoeko htmlpurifier httphandlerrunner httplug iamcal inertiajs
+infolists innerbrowser instantiator itsgoingd jaybizzle jean85 jenssegers jeremykendall jetstream jms jobpipeline jshrink jsonmapper jsrouting
+justinrainbow kelunik kevinrob knp knplabs knpuniversity knuckleswtf kreait lab404 laminas laragraph larastan lbuchs lcobucci lexik libdns lody
+longrunning lorisleiva lullabot maatwebsite macroable maennchen maglnet markbaker matomo matthiasmullie maxmind mbstring mck mck89 medialibrary meyfa
+mglaman michelf mikehaertl mikey mikey179 minishlink mobiledetect mobiledetectlib modulemanager moneyphp mpdf mpociot mtdowling mustangostang myclabs
+namshi nelmio nesbot netresearch nicmart nightwatch nunomaduro nwidart omnipay ondram onelogin opcodesio openspout opis otphp paragonie paratest
+parsedown pda pdepend pdfparser peast pelago pentatrion pestphp pheanstalk phenx phinx phootwork php56 php72 php73 php80 php81 php82 php83 php84 php85
+php86 phpat phpbench phpbrowser phpcodesniffer phpcompatibility phpcov phpcsextra phpcsstandards phpcsutils phpdoc phpdocumentor phpdotenv phpmailer
+phpmyadmin phpoffice phpoption phpowermove phpseclib phpspreadsheet phpword phrity picqer pokio pragmarx predis promphp propaganistas psr7 psy radebatz
+ralouphie ringphp riverline rize rlanvin rmccue robmorgan robrichards robthree rrule rsa15 ryangjchandler sabberworm saloonphp sanmai scheb scssphp
+seld selenium2 sensio servicemanager setasign shalvah shellcommand shipmonk simplesoftwareio sirbrillig slevomat sluggable smalot socialiteproviders
+softcreatr soundasleep spatie spaze spomky spyc squizlabs staabm stancl staudenmeir stringmanagement swiftmailer symplify szepeviktor tbachert tcpdf
+tecnickcom tedivm termwind testbench testframework testlogger tfpdf thecodingmachine theseer tightenco tijsverkoyen tikoma tomasvotruba transliterator
+tubalmartin twofactorauth uap ueberdosis valinor varexporter vfsstream vimeo vincentlanglet virtualcolumn vlucas voku wayfinder webflo webimpress
+webklex webmozart webonyx webpush webservices weirdan wikimedia willdurand wpcs xmlseclibs yajra yasumi yii2 yiisoft zbateson zenstruck zircote zugferd

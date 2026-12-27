@@ -1,0 +1,7 @@
+# Words of go: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+addint32 apierrors apiextensionsv apimachinery appsv appsv1 batchv batchv1 clientcmd clientset cmpopts cncf compareandswapint32 containsf discoveryv
+discoveryv1 endpointslice equalf extendee fakediscovery falsef goarch gocritic godoc goleak gosched gosec gvk gvr httptrace intstr is4 jsoniter klog
+loadint32 logrus lstd mattn maxint32 maxuint32 metav metav1 minint32 mldsa mldsa65 muxer netip networkingv1 ngot nmetadata nosec promhttp proto3
+protoimpl protoreflect putuint32 roundtripper sdktrace sirupsen sprintln storeint32 sum64 temporality textproto truef unmarshaled unmarshaling
+unmarshalled versiontls10 versiontls12 warnf warningf web2

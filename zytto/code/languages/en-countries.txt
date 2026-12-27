@@ -1,0 +1,19 @@
+# English: languages, peoples, countries, months and days. They always have a capital, so en.txt does not have them.
+# What is a common first name or surname too, such as Jordan, Chad or April, is left out on purpose.
+
+afrikaans albanian amharic arabic armenian azerbaijani basque bengali bosnian bulgarian cantonese catalan croatian czech danish dutch esperanto estonian
+filipino finnish french galician georgian german greek gujarati hausa hebrew hindi hungarian icelandic indonesian irish italian japanese kazakh korean kurdish
+latin latvian lithuanian macedonian malay maltese mandarin marathi mongolian nepali norwegian persian polish portuguese punjabi romanian russian scottish
+serbian sinhala slovak slovenian somali spanish swahili swedish tagalog tamil telugu thai turkish ukrainian urdu uzbek vietnamese welsh yoruba zulu
+
+african american argentinian asian australian austrian belgian brazilian british canadian chilean chinese colombian egyptian ethiopian european indian iranian
+iraqi israeli kenyan lebanese mexican moroccan nigerian pakistani peruvian saudi swiss syrian taiwanese tunisian algerian
+
+africa albania algeria america angola argentina armenia asia australia austria azerbaijan bangladesh belgium bolivia bosnia brazil britain bulgaria cambodia
+cameroon canada chile china colombia croatia cuba cyprus czechia denmark ecuador egypt england estonia ethiopia europe finland france germany ghana greece
+hungary iceland india indonesia iran iraq ireland italy jamaica japan kazakhstan korea kuwait latvia lebanon libya lithuania luxembourg macedonia madagascar
+malaysia malta mexico moldova monaco mongolia morocco mozambique nepal netherlands nigeria norway pakistan panama paraguay peru philippines poland portugal
+qatar romania russia rwanda scotland senegal serbia singapore slovakia slovenia somalia spain sudan sweden switzerland syria taiwan tanzania thailand tunisia
+turkey uganda ukraine uruguay uzbekistan venezuela vietnam wales yemen zambia zealand zimbabwe
+
+january february march july september october november december sept nov dec aug monday tuesday wednesday thursday friday saturday sunday mon tue wed thu fri

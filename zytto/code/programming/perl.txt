@@ -1,0 +1,7 @@
+# Words of perl: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+bareword bazz bperl canonpath catfile cpan cpanel cpanm dbmclose dbmopen endgrent endhostent endnetent endprotoent endpwent endservent exitval
+filehandle filehandles formline getgrent gethostent getnetbyaddr getnetbyname getnetent getprotoent getpwent getservent grinnz hashref head3 head4
+ignoreme installdeps invocant karelas mcpan metacpan msgctl msgget msgrcv msgsnd mswin32 nonref perldoc perlpath postmatch psgi readpipe refaddr
+seekdir semctl semget semop setgrent sethostent setnetent setpgrp setprotoent setpwent setservent shmctl shmget shmread shmwrite sortkeys splitdir
+splitpath svref sysopen sysread sysseek syswrite tatsuhiko telldir tt2 wantarray

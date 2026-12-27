@@ -1,0 +1,4 @@
+# Words of csharp: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+appsettings lobas* mediat moq net472 net6 netcoreapp3 nint npgsql nuint oobas serilog shouldly sng sobas stackalloc thenby typeparamref vbnet
+visualbasic

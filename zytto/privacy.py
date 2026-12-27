@@ -3,25 +3,51 @@ import re
 import unicodedata
 from datetime import date
 
-from .policy import _BIRTH, _DOCUMENT, CANON, COMMON, IGNORED, PLACEHOLDER
+from .patternfiles import PATTERNS
+from .policy import _BIRTH, _DOCUMENT, CANON, COMMON, IGNORED, PLACEHOLDER, TITLE
 from .rules import _FILE
 from .spans import Span, grow_to_word
 from .text import trie_regex
 
 _WORD = r"[A-ZÀ-Þ][^\W\d_]{2,}(?:['’-][^\W\d_]+)*"
-_TITLE = re.compile(r"\b(?i:dr|dott|prof|avv)\.?(?i:ssa\.?)?[ \t]+(" + _WORD + r")(?:[ ](" + _WORD + r"))?")
-_TOKEN = re.compile(r"[A-ZÀ-Þ][a-zà-ÿ]{2,}|[A-ZÀ-Þ]{3,}(?![a-zà-ÿ])")
+_TITLE = PATTERNS.regex(r"\b(?i:{title})\.?(?i:{title_end}\.?)?[ \t]+(" + _WORD + r")(?:[ ](" + _WORD + r"))?")
+TITLES = PATTERNS.set("title") | {PATTERNS.words["title_end"]}
+_LETTERS = re.compile(r"(?:[^\W\d_][\u0300-\u036f]*)+")  # with the accents that a Mac writes on their own
 
 
-def filename_words(text):
-    """Include standalone stems and words before page numbers, even without model hits."""
+def _pieces(run):
+    """(start, end) of each word in MarioRossi, PDFRossi or ROSSI, in any alphabet."""
+    start = 0
+    for i in range(1, len(run)):
+        if run[i].isupper() and (not run[i - 1].isupper() or run[i + 1:i + 2].islower()):
+            yield start, i
+            start = i
+    yield start, len(run)
+
+
+_PAPER = PATTERNS.regex(r"(?i)\.{paper}\b")
+
+
+def filename_words(text, small=False, paper=False):
+    """Include standalone stems and words before page numbers, even without model hits. small: also those without a capital.
+    paper: only in the names of documents, not of pictures and plain text."""
     for match in _DOCUMENT.finditer(text):
+        if paper and not _PAPER.match(text, match.end()):
+            continue
         stem = match[0]
         if PLACEHOLDER.search(stem):
             stem = PLACEHOLDER.sub(lambda m: '_' * len(m[0]), stem)
-        for word in _TOKEN.finditer(stem):
-            if word[0].lower() not in COMMON:
-                yield word[0], match.start() + word.start()
+        for run in _LETTERS.finditer(stem):
+            for a, b in _pieces(run[0]):
+                word = run[0][a:b]
+                if len(word) >= 3 and (small or word[0].isupper()) and word.lower() not in COMMON:
+                    yield word, match.start() + run.start() + a
+
+
+def in_file_names(text, shown=()):
+    """Every word there that can be a name, hidden only where it stands: Visentin in Referto_Visentin.pdf.
+    shown: words that may stay, in small letters."""
+    return [Span(at, at + len(word), "REF", "file") for word, at in filename_words(text, True) if word.casefold() not in shown]
 
 
 def surnames(text, spans):
@@ -30,7 +56,7 @@ def surnames(text, spans):
         names.add(match[2] or match[1])
     filenames = {word.casefold() for word, _ in filename_words(text)}
     for span in spans:
-        if span.label != "PERSON" or span.source == "here":  # a doubtful James May must not hide every "may"
+        if span.label != "PERSON" or span.source in ("here", "file"):  # a doubtful James May must not hide every "may"
             continue
         words = text[span.start:span.end].strip().split()
         if words and re.fullmatch(_WORD, words[-1]) and (
@@ -41,7 +67,7 @@ def surnames(text, spans):
 
 
 _FULL = re.compile(rf"{_WORD}(?:[ ]{_WORD}){{1,3}}")
-_LIST = re.compile(rf"{_WORD}(?:[ -]{_WORD}){{0,2}}(?:, {_WORD}(?:[ -]{_WORD}){{0,2}}){{1,4}},? (?:e|ed|&|and|und|et|y) {_WORD}")
+_LIST = PATTERNS.regex(rf"{_WORD}(?:[ -]{_WORD}){{0,2}}(?:, {_WORD}(?:[ -]{_WORD}){{0,2}}){{1,4}},? {{and}} {_WORD}")
 
 
 def also(text, spans):
@@ -67,9 +93,9 @@ def also(text, spans):
             yield Span(m.start(), m.end(), "PERSON", "column")
 
 
-_WHEN = re.compile(r"(?i)\s+(?:oggi|domani|dopodomani|ieri|stasera|stamattina|adesso|ora|today|tomorrow|tonight|yesterday|now)\s*$")  # "cantù domani" is not a town
+_WHEN = PATTERNS.regex(r"(?i)\s+{when}\s*$")
 _BESIDE = re.compile(r"[\s,;()/|-]{0,4}")  # between the parts of an address, also in a table
-_MONEY = re.compile(r"[$€£]|(?i:\b(?:eur|euro|usd|gbp|chf)\b)|^\s*\d{1,3}(?:[.,' ]?\d{3})*[.,]\d\d\s*$")
+_MONEY = PATTERNS.regex(r"[$€£]|(?i:\b{currency}\b)|^\s*\d{1,3}(?:[.,' ]?\d{3})*[.,]\d\d\s*$")
 _NAMED = re.compile(r"[A-ZÀ-Þ][^\n()\[\]{}<>=;$]{2,60}")
 _PRIVATE = {"PERSON", "EMAIL", "PHONE", "ADDRESS", "CF", "IBAN", "ID", "CARD", "ACCOUNT", "PLATE", "BIRTHDATE"}
 
@@ -102,7 +128,7 @@ def logins(text, models, spans):
     # A model may see only the first half of Oderwald-Nerger.
     ends = {b for _, b in people}
     yield from (Span(m.start(), m.end(), "PERSON", "here") for m in _DOUBLE.finditer(text) if any(b in ends for b in range(m.start() + 1, m.end())))
-    tokens = [m for m in _LOGIN.finditer(text) if not _DOUBLE.fullmatch(m[0]) and not _FILE.search(m[0]) and not _DOCUMENT.match(m[0]) and m[0].lower() not in COMMON and not PLACEHOLDER.search(m[0]) and not _CALL.search(text, max(0, m.start() - 2), m.start())]
+    tokens = [m for m in _LOGIN.finditer(text) if not TITLE.match(text, m.start()) and not _DOUBLE.fullmatch(m[0]) and not _FILE.search(m[0]) and not _DOCUMENT.match(m[0]) and m[0].lower() not in COMMON and not PLACEHOLDER.search(m[0]) and not _CALL.search(text, max(0, m.start() - 2), m.start())]
     for m in tokens:
         while at < len(people) and people[at][1] <= m.start():
             at += 1
@@ -253,12 +279,7 @@ def mask_typed(text, engine):
     return new
 
 
-_DATE = re.compile(
-    r"(?i)(?<!\d)(?:(?:19|20)\d\d[-/.]\d{1,2}[-/.]\d{1,2}|"
-    r"\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2})|"
-    r"(?:\d{1,2}\s+)?(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|"
-    r"january|february|march|april|may|june|july|august|september|october|november|december)\s+(?:\d{1,2},?\s+)?\d{4})(?!\d)"
-)
+_DATE = PATTERNS.regex(r"(?i)(?<!\d)(?:{year}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{4}|\d{2})|(?:\d{1,2}\s+)?{month_name}\s+(?:\d{1,2},?\s+)?\d{4})(?!\d)")
 
 
 def strict_spans(text, models):

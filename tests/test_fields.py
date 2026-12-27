@@ -135,6 +135,33 @@ class FalseAlarms(unittest.TestCase):
         self.assertEqual(ruled("code=21211\n2026-12-03T10:14:26.090Z INFO", "CARD"), set())
 
 
+class Records(unittest.TestCase):
+    """{name: …, phone: …}: a name counts beside what only somebody has."""
+
+    def test_in_every_notation(self):
+        for text in ('{ id: 1, name: "BlueRiver", tags: ["a"], phone: "059 1234567" }', '{\\"name\\":\\"BlueRiver\\",\\"phone\\":\\"059 1234567\\"}', "['name' => 'BlueRiver', 'phone' => '059 1234567']",
+                     'Club(name="BlueRiver", phone="059 1234567")', "- name: BlueRiver\n  phone: 059 1234567\n- name: Gold", "Name: BlueRiver\nPhone: 059 1234567", 'name = "BlueRiver"\nphone = "059 1234567"',
+                     '12\t"name": "BlueRiver",\n13\t"phone": "059 1234567",'):
+            with self.subTest(text):
+                self.assertEqual(found(text), {("PERSON", "BlueRiver"), ("PHONE", "059 1234567")})
+
+    def test_what_is_inside_of_it(self):
+        self.assertEqual(found('{"name": "BlueRiver", "address": {"street": "Via dei Mulini 88", "city": "Modena"}, "plan": {"name": "Gold"}}'), {("PERSON", "BlueRiver"), ("ADDRESS", "Via dei Mulini 88")})
+        self.assertEqual(found("{ name: 'L\\'Orto Blu', address: 'Via dell\\'Orto 4' }"), {("PERSON", "L\\'Orto Blu"), ("ADDRESS", "Via dell\\'Orto 4")})
+
+    def test_the_name_of_a_table_or_list_says_it_too(self):
+        self.assertEqual(found("INSERT INTO companies (id, name) VALUES (1, 'BlueRiver'), (2, 'Active');"), {("PERSON", "BlueRiver"), ("PERSON", "Active")})
+        self.assertEqual(found('const customers = [{ name: "Blue River", plan: "Gold" }]'), {("PERSON", "Blue River")})
+        self.assertEqual(found("INSERT INTO colors (id, name) VALUES (1, 'BlueRiver');"), set())
+
+    def test_code_and_captions_are_no_data(self):
+        for text in ('{"name": "Main Office", "address": "tcp://0.0.0.0:26657"}', '{ name: "Email", type: "email", email: "E-mail address" }', "interface Club {\n  name: string;\n  address: string;\n  phone: string;\n}",
+                     '"firstName": "First name",\n"name": "Name",\n"address": "Street address",\n"phone": "Phone number"', "  name: Component,\n  address: formatAddress(row, 2),\n  phone: row.phone,",
+                     "name: Build and test\non:\n  push:\n    branches: [main]", '{"name": "Zytto", "version": "1.0.0", "description": "Hides 1234567 names"}'):
+            with self.subTest(text):
+                self.assertEqual(found(text), set())
+
+
 class Sessions(unittest.TestCase):
     def test_claude_and_agy_hide_the_same(self):
         try:

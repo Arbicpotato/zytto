@@ -1,0 +1,54 @@
+# HTML, CSS, JavaScript and HTTP as browsers know them, from MDN. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+abegede abortpayment accentcolor accentcolortext accentunder actiontype add128 addsourcebuffer addstream addtrack advertisementreceived afterprint
+afterscriptexecute alink allowfullscreen allowpaymentrequest altgraph andnot animationcancel animationend animationiteration animationstart anisotropic
+appinstalled assamese* astc atob attributionsourceid attributionsrc audioend audioprocess audiostart autocapitalize autocorrect autolocate auxclick
+avgr backgroundfetchabort backgroundfetchclick backgroundfetchfail backgroundfetchsuccess backreference beforeinput beforeinstallprompt beforematch
+beforeprint beforescriptexecute beforetoggle beforexrselect belarusian* biquad bitmaprenderer bitness blendable blockable bottommargin bptc
+browsingtopics bufferedamountlow bufferedchange bufferfi bufferfv bufferiv bufferuiv buttonborder byob cambodian canmakepayment canplay canplaythrough
+capslock capturehandlechange cbdt cblc characterboundsupdate chargingchange chargingtimechange charoff clipboardchange clonable closedby clz32 coep
+colno colrv0 colrv1 columnalign columnlines columnspacing columnspan commandfor compositionend compositionstart compositionupdate configurationchange
+connectionavailable connectionstatechange constructable containertiming containertimingignore contentdelete contentful contextlost contextmenu
+contextoverflow contextrestored controllerchange controlslist convolver cookiechange credentialless csshsl csshwb cssrgb cuechange currentcolor
+currententrychange currentscreenchange dataavailable datachannel dcb dcz decapsulate denomalign depthcompare depthwriteenabled dequantize
+desynchronized detune devicechange devicemotion deviceorientation dirxml disablei disablepictureinpicture disableremoteplayback dischargingtimechange
+displaystyle dommatrix doubleposition downdiagonalstrike downlink downloadprogress dpcm dppx dragend dragenter dragexit dragleave dragover dragstart
+dtls durationchange dweb ecdh ech eddsa elementgeometryupdate elementtiming elu enablei endstreaming enterkeyhint enterpictureinpicture equationi
+equirect eqz es256 eszett etc1 etc2 ethiopic exportparts extadd extend16 extend32 extend8 extmul extractable fbo fencedframe fetchpriority fmtp
+focusgroup focusgroupstart focusout fontcolor fontfaces fontstyle fontweight formaction formenctype formnovalidate formtarget foveate foveation
+frameborder frameratechange frameset framespacing frombase64 fullscreenchange fullscreenerror funci gamepadconnected gamepaddisconnected gamepads
+gatheringstatechange gatt* gattserverdisconnected gemm geometrychange gesturechange gestureend gesturestart getbigint64 getbiguint64 getfloat16
+getfloat32 getfloat64 getint16 getint32 getint8 getmatchedrules getuint16 getuint8 gez gotpointercapture gru gurmukhi halehame hanja* hashchange
+headingfunction headingoffset headingreset hmdvr horizontalstrike hostfunction hreftranslate htmlbr htmld htmlhr htmli htmlimageelement htmlli htmlo
+htmlu icecandidate icecandidateerror iceconnectionstatechange icegatheringstatechange idb imagedata imageset imagesizes imagesrcset immediates
+importmap indeterm indic inputmode inputreport inputsourceschange installresult interestfor interlingua* internalformat ipns ircs isochronous jis04
+jis78 jis83 jis90 jspi kannada* kea* keystatuseschange khmer* kurmanji languagechange lao* largeop lch leavepictureinpicture levelchange linethickness
+load16 load32 load64 load8 loadeddata loadedmetadata loadend loadingdone loadingerror loadstart locationbar lod longdesc longdiv loseinterest
+lostpointercapture lowsrc maction madruwb malayalam* marginheight marginwidth marktext maski mathbackground mathcolor mathsize mathvariant mediatypes
+memory64 menclose menulist merchantvalidation messageerror mfenced mfrac midimessage mipmap mmultiscripts mouseover mousewheel movablelimits mpadded
+mphantom mprescripts mroot mspace msqrt mstyle msubsup msup mtable multisample multiview multiview2 munder* munderover myanmar nacl navigateerror
+navigatesuccess negotiationneeded nextslide nexttrack nobr noembed noframes nohref nomemory noresize norm16 noshade notificationclick notificationclose
+numalign oculus oldstyle omnibox ondata onstart onstop orientationchange oriya* oromo* oscpu overconstrained oversample overscrolling pagereveal
+pageshow pageswap panner* parameterf payerdetailchange paymentmethodchange paymentrequest performancemark performancemeasure periodicsync personalbar
+phasorangle playout playsinline pointercancel pointerdown pointerenter pointerevent pointerleave pointerlockchange pointerlockerror pointermove
+pointerrawupdate pointerup popcnt popovertarget popovertargetaction popstate precommit preconnect preconnected prelu premultiply prepopulated
+prerenderingchange preventdefault previousslide previoustrack prioritychange processorerror promptaction promptdismiss pushsubscriptionchange pvrtc
+radiogroup ratechange readablestream readingerror readwriteflush readystatechange rects reducel1 reducel2 referrerpolicy reflectionchange
+rejectionhandled removesourcebuffer removestream removetrack renderbuffer renotify resizer resourcetimingbufferfull retransmits retransmitted
+returnvalue rexexp rfcomm rgtc rightmargin rolloff* roundedbox rowalign rowlines rowspacing rspace rtcdtmf rtcip rtcp rtctransform rtp rulesets
+runscripts safelist samsunginternet sbix schemeful screencast screenschange screenshare scriptlevel scrollamount scrollbars scrolldelay scrollend
+scrolllock scrollsnapchange scrollsnapchanging searchfield securitypolicyviolation seekbackward seekforward seekto segmenter selectedcontent selectend
+selectionchange selectstart separatei sessons setbigint64 setbiguint64 setfloat16 setfloat32 setfloat64 setfrombase64 setint16 setint32 setint8
+setuint32 setuint8 shadowrootclonable shadowrootdelegatesfocus shadowrootmode shadowrootserializable shadowrootslotassignment shaper* sharedarraybuffer
+shippingaddresschange shippingoptionchange sidama signalingstatechange sinkchange skipad slavonic slotchange smsto softsign sorbian* soundend
+soundstart sourceclose sourceended sourceopen speculationrules speechend speechstart squeezeend squeezestart squircle srcdoc srclang srtp ssb ssrc
+stagemode statechange statusbar stencil8 store16 store32 store64 store8 storei styleset sub128 subframe subgrid subminor suboptimum subpixel subrequest
+subscriptshift summarizer superellipse superscriptshift svga svgfe svgg svgimageelement svgm svgsvg svgt tablist textformatupdate textupdate tibetan*
+tier1 tier2 tigre* tigrinya* timecode timeupdate tobase64 tofrom togglecamera toggleevent togglemicrophone tonechange topologies transitionable
+transitioncancel transitionend transitionrun transitionstart truespeed turkic turkmen* typechange uncaptured uncapturederror unconfigure underrun
+unfenced unhandledrejection unitless unorm10 unpartitioned unsanitized unscopables unsuspend updateend updatefound updatestart updiagonalarrow
+updiagonalstrike upgradeneeded urlbar usermedia validationstatuschange valuefv valueiv valueuiv varyings versionchange verticalstrike videoframe
+virtualkeyboardpolicy visibilitychange visibilitymaskchange vlink voffset voiceschanged volumechange vrdisplayactivate vrdisplayconnect
+vrdisplaydeactivate vrdisplaydisconnect vrdisplaypresentchange waitingforkey webbundle webcal webextensions webgl webgl2 webglcontextlost
+webglcontextrestored webgpu webkitdirectory webkitmouseforcechanged webkitmouseforcedown webkitmouseforceup webrtc webtransport workgroups worklet
+wow64 writingsuggestions wtai xlink xmlhttprequest xrcpu xrgpu xywh zoomlevelchange

@@ -1,0 +1,13 @@
+# Words of python: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+addfinalizer addinivalue addoption admindocs allclose annotationlib asarray asyncpg autoescape autospec backrefs backslashreplace basestring bint*
+blabla cachedir caplog capsys chainmap chunksize colorama contenttypes copytree cppclass ctypedef dateutil deco deindent delenv delslice detroit
+djangoproject execfile executemany fetchall fetchone fixturenames forkserver fp1 fromlist frozendict getcontext getdefaultencoding getfixturevalue
+getfullargspec getlist getmembers getmro getpreferredencoding getrecursionlimit getslice getsource gettempdir greenlet heapq htmlhelp iadd iand
+icontains idfn idiv idx3 ifloordiv ilshift imatmul imod importerror initargs instancecheck interpretable intersphinx iop ipow irshift isabs isclose
+ismethod isub itervalues itruediv ixor keyerror kwdefaults kwonly levelno methodcaller minversion modifyitems modindex monkeypatched monkeypatches
+monkeypatching multicol multiprocess myfunc noargs nodelist nogil nonascii notset nulled objclass onetoone parametrizations parametrizing pep8
+picklable pluginmanager poolclass posixpath postprocessing psycopg2 py2 py313 py314 pydoc pyformat pymysql pyodide pypy3 pytz qualnames rcmp rdiv
+rdivmod readouterr recwarn refuri reprlib resetwarnings rfloordiv rlcompleter rlshift rmatmul rmod rolename rop* rpow rrshift rxor secho setslice shlex
+sourcelink starlark strpath subclasscheck subscriptable tb1 tb2 td1 td2 timetuple tofile tomllib tracebackhide tracemalloc tups typehints ufunc unichr
+unpickler urlconf urllib3 urlpatterns usefixtures varkw werkzeug whatsnew xfailed xpass xrange

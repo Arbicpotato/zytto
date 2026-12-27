@@ -30,7 +30,7 @@ def grow_to_word(text: str, start: int, end: int) -> tuple[int, int]:
 
 def merge(text: str, spans: list[Span]) -> list[Span]:
     """Union of all spans. Overlaps fuse; the label comes from the best source."""
-    rank = {"rules": 3, "column": 2, "rizzo": 2, "gliner": 1, "doubt": 0}
+    rank = {"rules": 3, "column": 2, "rizzo": 2, "gliner": 1, "doubt": 0, "file": -1}
     grown = []
     for s in spans:
         a, b = grow_to_word(text, s.start, s.end)
@@ -51,7 +51,7 @@ def merge(text: str, spans: list[Span]) -> list[Span]:
     for s in grown:
         if out and s.start < out[-1].end:
             p = out[-1]
-            best = max(p, s, key=lambda x: (rank.get(x.source, 0), x.score))
+            best = max(p, s, key=lambda x: (rank.get(x.source, 0), x.score))  # "file" says least
             out[-1] = Span(p.start, max(p.end, s.end), best.label, best.source, best.score)
         else:
             out.append(s)

@@ -1,0 +1,4 @@
+# Words of shell: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+bindkey breaksw coproc dpath echotc egrep endlocal endsw equ filetest geq getspath getxvers gtr hashstat inlib kshrc lss mklink newgrp noconfirm nohup
+nvm onintr openrc pkgbuild ren* rootnode setpath settc setty* setxvers subshell telltc unalias uncomplete unhash unlimit watchlog

@@ -20,15 +20,14 @@ import unicodedata
 from pathlib import Path
 
 from . import STATE
+from .patternfiles import PATTERNS
 from .policy import LABELS, PLACEHOLDER
 
 BATCH, BATCHES, OVERLAP = 60_000, 5, 200  # characters for one question, how many questions, and what two of them share
 PATIENCE = 900  # seconds for one answer
 _NOT_TEXT = {"signature", "thoughtSignature", "thought_signature", "encrypted_content", "id", "tool_use_id", "call_id", "type", "role", "model", "tools", "metadata", "cache_control"}
 _BINARY = re.compile(r"[A-Za-z0-9+/_=\r\n-]{200,}")
-# Of companies, and kept in the report behind an invented name.
-_FORMS = {"ltd", "limited", "inc", "llc", "corp", "plc", "llp", "gmbh", "ag", "kg", "srl", "srls", "s.r.l", "s.r.l.s", "spa", "s.p.a", "sas", "s.a.s", "sa", "s.a", "s.l", "s.l.n.e", "bv", "b.v", "ab", "oy", "as", "aps",
-          "sp", "z", "o.o", "s.r.o", "kft", "lda", "ltda", "pty", "pvt"}
+_FORM = PATTERNS.regex("(?i){form_alone}")  # of a company: kept in the report behind an invented name
 QUESTION = """Below, between the two lines of equal signs, is text that you were sent before. A program has replaced private values in it with placeholders such as PERSON_1a2b3c4d. Find what it missed.
 
 List every value that is still readable and belongs to a private person or company, or gives access to something: names of people, of customers and of small companies, user names, addresses, phones, emails, birth dates, numbers of documents, accounts and cards, passwords, keys and codes.
@@ -135,9 +134,9 @@ def invented(value: str, label: str = "", pick=random.SystemRandom()) -> str:
         new = pick.choice([x for x in ("aeiou" if base in "aeiou" else "bcdfglmnprstvz") if x != base])
         return new.upper() if c.isupper() else new
     words = value.split()
-    company = label in ("ORG", "MANUAL") and any(sum(map(str.isalpha, w)) > 2 and w.lower().strip(".,") not in _FORMS for w in words[:1])
+    company = label in ("ORG", "MANUAL") and any(sum(map(str.isalpha, w)) > 2 and not _FORM.fullmatch(w.strip(".,")) for w in words[:1])
     signs = lambda word: "!#$%&*+=?" if any(map(str.isalnum, word)) else string.punctuation  # a word of signs alone can be a password
-    new = " ".join(w if company and i and w.lower().strip(".,") in _FORMS else "".join(one(c, signs(w)) for c in w) for i, w in enumerate(words))
+    new = " ".join(w if company and i and _FORM.fullmatch(w.strip(".,")) else "".join(one(c, signs(w)) for c in w) for i, w in enumerate(words))
     return new if new != " ".join(words) else "(not shown)"
 
 
