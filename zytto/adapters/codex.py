@@ -13,11 +13,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from . import Adapter, Route
-from .. import MACOS, WINDOWS, system
+from .. import MACOS, WINDOWS, mail, system
 from ..formats import MCP_NOTE, SHELL_NOTE, Notes, Tools
 from ..formats.responses import Responses
 from ..restore import restore_input, server_of
-from ..servers import from_entries, open_hosts, read
+from ..servers import from_entries, left_out, open_hosts, plain, read
 
 NOTE = ("Some names, contacts, IDs and secrets in this conversation are replaced by placeholders such as "
         "PERSON_1a2b3c4d or SECRET_5e6f7a8b. Treat each one as the real value and copy it exactly; never invent, "
@@ -173,7 +173,16 @@ class Codex(Adapter):
                     "model_catalog_json": str(_catalog(binary, folder)), "chatgpt_base_url": f"{base}/open/backend-api/", "openai_base_url": DEAD + "/",
                     "analytics.enabled": False, "feedback.enabled": False, "notify": [], "web_search": "disabled", "otel.exporter": "none", "otel.trace_exporter": "none", "otel.metrics_exporter": "none",
                     **{f"features.{name}": False for name in OFF}}
-        settings |= {f"mcp_servers.{s.name}.enabled": False for s in servers if s.level == "off" and not s.unavailable and re.fullmatch(r"[\w-]+", s.name)}
+        first = {s.name: s for s in reversed(servers) if not s.unavailable}  # the settings of the user come before those of a project
+        for s in first.values():
+            if plain(s.name) in left_out(servers) and re.fullmatch(r"[\w-]+", s.name):
+                # Codex leaves out the settings of some projects, and refuses to start if a server has no address or command. Its real address can hold a key.
+                settings |= {f"mcp_servers.{s.name}.enabled": False, f"mcp_servers.{s.name}.{'command' if s.local else 'url'}": "off" if s.local else DEAD}
+        if (ours := first.get(mail.NAME)) and ours.local and "zytto" in ours.target and plain(mail.NAME) not in left_out(servers):
+            # Whole, because Codex may not have loaded it from where it was found. It gives a server only the variables that it names.
+            command, rest = json.loads(ours.target)
+            settings |= {f"mcp_servers.{mail.NAME}.command": command, f"mcp_servers.{mail.NAME}.args": rest or []}
+            settings[f"mcp_servers.{mail.NAME}.env_vars"] = [mail.SESSION, *(["XDG_DATA_HOME"] if os.environ.get("XDG_DATA_HOME") else [])]
         env = {KEY: key}
         # Whatever else Codex tries to reach must fail. Its commands get back the proxy settings of the user.
         for name, value in {"HTTPS_PROXY": DEAD, "HTTP_PROXY": DEAD, "ALL_PROXY": DEAD, "NO_PROXY": ",".join(["localhost", "127.0.0.1", "::1", "auth.openai.com", *open_hosts(servers, CLOSED)])}.items():

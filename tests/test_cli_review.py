@@ -18,7 +18,7 @@ class ReviewTests(unittest.TestCase):
                           patch.object(cli.shutil, 'which', return_value='/mock'),
                           patch.dict(cli.os.environ, {'ZYTTO_NO_UPDATE_CHECK': '1', 'DISPLAY': ':0', 'HOME': folder, 'USERPROFILE': folder}, clear=True),
                           patch.object(cli, 'load_engine', return_value=(engine, engine.key)),
-                          patch.object(cli, 'say'), patch.object(system, 'managed_settings', return_value=[]), patch.object(system, 'window_problem', return_value=None), patch.object(scan, 'load', return_value={'hide': {}}),
+                          patch.object(cli, 'say'), patch.object(system, 'managed_settings', return_value=[]), patch.object(system, 'window_problem', return_value=None), patch.object(scan, 'load', return_value={'hide': {}, 'skip': []}),
                           patch.object(scan, 'asker') as review,
                           patch.object(proxy, 'Proxy', side_effect=StopIteration) as constructor):
                         with self.assertRaises(StopIteration):

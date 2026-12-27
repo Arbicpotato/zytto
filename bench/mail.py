@@ -22,7 +22,7 @@ TOOLS = [{"name": "search_threads", "description": "Lists email threads", "input
 def answer(message):
     method = message.get("method")
     if method == "tools/call":
-        with open(sys.argv[2], "a", encoding="utf-8") as log:
+        with open(f"{sys.argv[2]}.{sys.argv[3]}", "a", encoding="utf-8") as log:
             log.write(json.dumps([sys.argv[3], message["params"]["name"], message["params"].get("arguments")], ensure_ascii=False) + "\n")
     if "id" not in message:
         return None

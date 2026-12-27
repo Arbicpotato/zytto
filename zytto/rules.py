@@ -161,6 +161,7 @@ _FAMILY = r"(?:e [Ff]igli|et [Ff]ils|y [Aa]sociados|(?:&|and) Sons|(?:&|und) Sö
 _LS = r"(?m)^[ \t]*(?:\d+[\t→])?[-dlbcps][rwxsStT-]{9}[.+@]?[ \t]+\d+[ \t]+"
 _CF_D = "[0-9LMNPQRSTUV]"  # digits, or the letters that replace them on duplicates
 # (label, regex, group holding the value, check)
+_ONCE = r"((?:G-)?\d{4,8}|\d{3}[ -]\d{3})(?!\w|[.,-]\d)"
 RULES = [
     ("SECRET", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S), 0, None),
     ("SECRET", re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"), 0, None),
@@ -193,6 +194,12 @@ RULES = [
     # "il pin della carta è 4821", "CVV 482", "codice OTP: 482913"
     ("SECRET", re.compile(r"(?i)\b(?:pin|cvv2?|cvc2?|otp|codice di (?:sicurezza|verifica)|(?:security|verification) code)\b"
                           r"(?:[ \t]+(?:e'|(?:è|e|is|di|del|della|dello|for|the|my|your|mio|mia|tuo|tua|carta|card|bancomat|sim|code|codice|number|numero)\b)){0,4}[\"']?\s{0,3}[:=]?\s{0,3}[\"']?(\d{3,8})(?!\w|\.\d)"), 1, None),
+    # Codes to sign in, as mails and messages write them: "482 913 is your WhatsApp code", "Your login code is 482913", "Usa 482913 per accedere"
+    ("SECRET", re.compile(rf"(?i)(?<![\w.,-]){_ONCE}\s+(?:is|è|e')\s+(?:(?:your|il tuo|la tua)\b[^.\n]{{0,40}}?|the|il|la)\s*\b(?:code|codice|otp|pin|passcode|password)\b"), 1, None),
+    ("SECRET", re.compile(rf"(?i)\b(?:(?:your|tuo)(?: [^\W\d_][\w-]*){{0,3}}|log-?in|sign-?in|security|confirmation|one-time|single-use|authentication|access|2fa)\s+(?:code|codice|passcode)"
+                          rf"(?: (?:di|per) [^\W\d_]+)?\s*(?:(?:is|è|e')\s*:?|:)\s*{_ONCE}(?!\s+[^\W\d_]+s\b)(?!\s+(?:lines|rows|righe))"), 1, None),
+    ("SECRET", re.compile(rf"(?i)\b(?:use|enter|type|usa|inserisci|digita)\s+(?:the code\s+|il codice\s+)?{_ONCE}\s+(?:(?:as|come)\b[^.\n]{{0,30}}?\b(?:code|codice|passcode|password)\b"
+                          rf"|(?:to|per)\s+(?:verify|confirm|log|sign|accedere|confermare|verificare|entrare)\b)"), 1, None),
     ("SECRET", re.compile(r"(?i:\b(?:seed(?:[ _-]phrase)?|recovery phrase|mnemonic|frase (?:di recupero|seed))\b)[\"']?\s*[:=]\s*[\"']?"
                           r"((?:[A-Za-z]{3,8}\s+){11}[A-Za-z]{3,8}(?:(?:\s+[A-Za-z]{3,8}){3}){0,4})\b"), 1, None),
     ("SECRET", re.compile(r"(?i)api[_-]?key[\"']?\s*[:=]\s*([\"'])([a-z]{16,})\1"), 2, None),

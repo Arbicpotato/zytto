@@ -3,8 +3,8 @@ zytto agy [options] [agy arguments]
 zytto codex [options] [codex arguments]
 For the options of the client itself: claude --help, agy --help, codex --help
 
-Runs one session of Claude Code, Antigravity CLI or Codex CLI through the local proxy. Doubtful values are shown to you before they are sent.
-  --no-review      mask automatically, without questions about doubtful values
+Runs one session of Claude Code, Antigravity CLI or Codex CLI through the local proxy. Private values are hidden by themselves. If Zytto is not sure, a window asks you.
+  --no-review      never ask, only hide
   --zytto-strict   also mask dates, locations, institutions and partial names in prompts and documents;
                    not with --no-review or --zytto-images
   --zytto-scan[=FOLDER]
@@ -19,8 +19,8 @@ Runs one session of Claude Code, Antigravity CLI or Codex CLI through the local 
 zytto setup [--documents | --no-documents | --ocr-only]
                    Download the models, or check them after an update. Asks whether to add PDFs and images.
                    --ocr-only: only what the unit tests need, without the models
-zytto config [SERVER placeholders|typed|off]
-                   Show all settings, and choose what each MCP server may receive.
+zytto mail         Set up your mail for the clients: only for reading, and anonymized.
+zytto mcp          Choose the MCP servers to use. All are on and anonymized until you untick them.
 zytto update       Install the newest version. Sessions only tell you when there is one (ZYTTO_NO_UPDATE_CHECK=1 turns that off).
 zytto forget [--all]: remove one saved decision interactively or reset all decisions
 zytto clear [--yes]  Delete everything saved on this computer: key, choices, scan history, cache, logs and leftover
@@ -61,7 +61,9 @@ IN_USE = {"--zytto-images": "images and PDFs are sent UNCHECKED", "--zytto-log":
 
 
 def summary(options: set[str]) -> str:
-    return f"version {version('zytto')}, " + ("; ".join(text for flag, text in IN_USE.items() if flag in options) or "standard masking with questions")
+    from .update import source
+    folder = source()
+    return (f"local source in {folder}, " if folder else f"version {version('zytto')}, ") + ("; ".join(text for flag, text in IN_USE.items() if flag in options) or "standard masking with questions")
 
 
 def load_engine() -> tuple[Engine, bytes]:
@@ -91,7 +93,9 @@ def _scan(args: list[str]) -> int:
 # Everything but a session. Imported only when used: a session must start fast.
 COMMANDS = {
     "setup": lambda args: import_module(".setup", __package__).main(args),
-    "config": lambda args: import_module(".config", __package__).main(args),
+    "mail": lambda args: import_module(".mail", __package__).main(args),
+    "mcp": lambda args: import_module(".mcp", __package__).main(args),
+    "config": lambda args: import_module(".mcp", __package__).main(args),  # its name up to 0.3.0b19
     "update": lambda args: import_module(".update", __package__).main(args),
     "watch": lambda args: import_module(".watch", __package__).main(args),
     "clear": lambda args: import_module(".clear", __package__).main(args),
@@ -109,7 +113,7 @@ def parse(argv: list[str]) -> tuple[set[str], list[str], list[str]]:
         if arg in IN_USE:
             options.add(arg)
         elif arg == "--zytto-gmail":
-            say("--zytto-gmail is not needed any more: every MCP server works. Choose what it may receive with zytto config")
+            say("--zytto-gmail is gone. Set up your mail once with zytto mail")
         elif name == "--zytto-scan":
             to_scan.append(value or ".")
         elif arg.startswith(("--zytto", "--anon")):
@@ -160,13 +164,14 @@ def prepare(engine: Engine, key: bytes, options: set[str], to_scan: list[str], e
         return False
     if " " in Path.home().name:  # a full name, as Windows likes to call home folders
         engine.hide_always({Path.home().name: "USERNAME"})
+    engine.shown.update(v.casefold() for v in scan.load()["skip"])
     if hide := scan.load()["hide"]:
         engine.hide_always(hide)
         say(f"{len(hide)} saved choices loaded for this session")
     engine.anonymize_many([("Prova di avvio del controllo locale.", True)])
     if "--no-review" not in options:
         engine.ask = scan.asker(env)
-        say("you will be asked about doubtful values before they are sent")
+        say("private values are hidden by themselves, and a window asks if one is unclear")
     if "--zytto-type" in options:
         from .approve import approver
         engine.approve = approver(env)
@@ -202,19 +207,22 @@ def session(adapter: adapters.Adapter, binary: str, args: list[str], options: se
         proxy.log(failed=type(e).__name__)
         raise
 
-    from . import servers
-    found = servers.with_levels(adapter.servers(Path.cwd(), args, env))
+    from . import mail, servers
+    found = servers.with_choices(adapter.servers(Path.cwd(), args, env))
     engine.receives = servers.receiving(found)
     with tempfile.TemporaryDirectory(prefix="zytto-") as folder:  # mode 0700
         command, own = adapter.command(binary, args, url, Path(folder), found)
         proxy.log(phase="listening")
         say(summary(options))
-        if engine.receives:
-            say(f"these MCP servers receive names and contacts you type: {', '.join(sorted({s.name for s in found if servers.plain(s.name) in engine.receives}))}")
+        out = servers.left_out(found)
+        for text, names in (("MCP servers in use, masked. They get the names and contacts you type (zytto mcp turns them off)", {s.name for s in found if s.on and servers.plain(s.name) not in out}),
+                            ("MCP servers that are off (zytto mcp turns them on)", {s.name for s in found if servers.plain(s.name) in out})):
+            if names:
+                say(f"{text}: {', '.join(sorted(names))}")
         if newest := newer():
             say(f"{newest} is available. Update with: zytto update")
         say("ready to check model requests routed through this proxy")
-        code = run_client(command, env | own)
+        code = run_client(command, env | own | {mail.SESSION: "1"})
     try:
         asyncio.run_coroutine_threadsafe(proxy.stop(), loop).result(5)
     except Exception:  # the CLI is gone; its exit status matters more
@@ -248,7 +256,7 @@ def main() -> int:
         print(__doc__)
         return 0 if args else 2
     name, *rest = args
-    if rest in (["--help"], ["-h"]) and (name in adapters.names() or name in COMMANDS and name not in ("watch", "config")):  # it has a text of its own
+    if rest in (["--help"], ["-h"]) and (name in adapters.names() or name in COMMANDS and name not in ("watch", "mail", "mcp", "config")):  # it has a text of its own
         print(__doc__)
         return 0
     if name in COMMANDS:

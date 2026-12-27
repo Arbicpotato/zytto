@@ -21,7 +21,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from zytto.engine import Engine
-from zytto.scan import candidates
+from zytto.scan import _to_ask, candidates
 
 from bench.corpus import cf, iban_it, luhn_number, parse
 from bench.public import covered, replaced
@@ -403,7 +403,7 @@ def visible(doc, spans):
 
 def offered(text, engine):
     """The places that the review window would offer to hide."""
-    values = [c["value"] for c in candidates(engine, [text], []) if not c["sure"]]
+    values = [c["value"] for c in candidates(engine, [text], []) if _to_ask(c)]
     return [x.span() for v in values for x in re.finditer(rf"(?<![^\W_]){r'\s+'.join(map(re.escape, v.split()))}(?![^\W_])", text, re.I)]
 
 

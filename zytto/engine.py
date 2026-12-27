@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import MODELS, check, privacy, rules
-from .policy import (LABELS, NAME_GAP, PLACEHOLDER, as_read, filter_spans, handle_of, is_weak, name_forms, name_orders, readings, spaced, standalone_tags,
+from .policy import (IGNORED, LABELS, NAME_GAP, PLACEHOLDER, as_read, filter_spans, handle_of, is_weak, name_forms, name_orders, readings, spaced, standalone_tags,
                      unescaped)
 from .spans import Span, merge
 from .text import normal_view, normalize, trie_regex, words_regex
@@ -232,6 +232,8 @@ class Engine:
         self.secrets: set[str] = set()       # values seen as a secret anywhere, whatever their label says
         self.strong: set[str] = set()        # values replaced wherever they appear
         self.chosen: dict[str, str] = {}     # values the user picked, in any capitals -> label
+        self.shown: set[str] = set()         # values that the user does not want hidden, in small letters
+        self._request = threading.local()    # each request is masked in a thread of its own
         self.ask = None                      # ask(engine, new prompts and tool results) -> values to hide, before anything is sent
         self.approve = None                  # approve(call) -> may computer use type real values there?
         self.int_args: set[tuple[str, tuple]] = set()  # (tool, path of the parameter) declared as a whole number
@@ -295,12 +297,14 @@ class Engine:
         for word, label in list(values.items()):
             for form in ("NFKC", "NFD"):
                 values.setdefault(" ".join(unicodedata.normalize(form, word).split()), label)
+            for other in (word.replace("ß", "ss"), re.sub(r"(?i)(?<=stra)ss(?=e)|(?<=\w)ss\b", "ß", word)):  # Weiss and Weiß count as the same value
+                values.setdefault(other, label)
         with self.lock:
             added = []
             for value, label in values.items():
                 if not value or not value.strip():
                     continue
-                is_new = value.casefold() not in self.chosen
+                is_new = value.casefold() not in self.chosen or "ß" in value and value not in self.strong
                 # Network commands may get user names back, but nothing the user picked.
                 label = label if label in LABELS and label != "USERNAME" else "ID"
                 self.chosen[value.casefold()] = label
@@ -426,6 +430,37 @@ class Engine:
             for text in [t for t in cache if any(value in v or normal in v or forms and re.search(forms, v) for v in readings(t))]:
                 del cache[text]
 
+    @property
+    def prompted(self) -> dict[str, str]:
+        """Messages of the user in this request -> what they typed in it, in small letters."""
+        return getattr(self._request, "prompted", {})
+
+    @prompted.setter
+    def prompted(self, messages: dict[str, str]) -> None:
+        self._request.prompted = messages
+
+    def unsure(self, text: str, models: list[Span], spans: list[Span]) -> list[Span]:
+        """A place that the user typed is no secret any more, and the AI must find it in what it reads. One that was hidden before is hidden in messages too."""
+        if not models:
+            return []
+        typed = None
+
+        def shown(value, label):
+            nonlocal typed
+            word = " ".join(value.split()).casefold()
+            if typed is None and label == "ADDRESS":  # beside a street it is hidden also in the message itself
+                own = not any(s.label == "ADDRESS" for s in spans)
+                typed = "\n".join(words for message, words in self.prompted.items() if own or message != text)
+            return word in self.shown or label == "ADDRESS" and value not in self.by_value and bool(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", typed))
+        if any(s.label in IGNORED or s.label == "BIRTHDATE" for s in models):  # what is known from before makes a text private too
+            with self.lock:
+                if self.strong and self._strong_rx is None:
+                    self._strong_rx = self._patterns()
+                if self.strong:
+                    known, _, picked = self._known(text)
+                    spans = [*spans, *(Span(s.start, s.end, self.by_value.get(text[s.start:s.end], s.label + "_").rsplit("_", 1)[0], "known") for s in [*known, *picked])]
+        return privacy.unsure(text, models, spans, shown, self.by_value)
+
     def _models(self, text: str) -> list[Span]:
         # Interactive review asks for the same detections as the masking pass.
         if text in self._recent_models:
@@ -467,6 +502,7 @@ class Engine:
                     by_rules = rules.detect(text)
                     spans = filter_spans(text, by_rules, found_by_models, known)
                     spans += privacy.also(text, spans)
+                    spans += self.unsure(text, found_by_models, spans)
                     if self.strict and text in documents:
                         spans.extend(privacy.strict_spans(text, found_by_models))
                     # Noted before merging, where a wider finding could take over the label.
@@ -506,7 +542,7 @@ class Engine:
                             self.handles.add(handle)
                             self._strong_rx = None
                             self._forget(handle)
-                        if not is_weak(s, value) and len(value) >= 3:
+                        if not is_weak(s, value) and len(value) >= 3 and (s.source == "rules" or value.casefold() not in self.shown):
                             self._promote(value)
                 for text in want:
                     if text not in self.sent:

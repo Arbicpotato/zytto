@@ -224,8 +224,11 @@ def _restore(obj, engine, tools, tails=None, replies=None, as_json=False):
             else:
                 ordered.append(part)
             call = part.get("functionCall") or part.get("function_call")
-            if call and "args" in call:
-                call["args"] = tools.restore(engine, call.get("name") or "", call["args"])
+            if call:
+                if "args" in call:
+                    call["args"] = tools.restore(engine, call.get("name") or "", call["args"])
+                if call.get("name"):
+                    call["name"] = tools.callable(call["name"])
         if tails is not None and (candidate.get("finishReason") or candidate.get("finish_reason")):
             flush()
             if replies is not None and idx in replies:

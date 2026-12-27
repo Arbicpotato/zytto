@@ -179,9 +179,11 @@ def read(path: Path, data: bytes) -> str:
     return text
 
 
-def candidates(engine: Engine, texts: list[str], names: list[str]) -> list[dict]:
-    """Everything the models noticed. sure: they would hide it anyway; the rest is for the user to judge."""
+def candidates(engine: Engine, texts: list[str], names: list[str], live: bool = True) -> list[dict]:
+    """Everything the models noticed. sure: they would hide it anyway; the rest is for the user to judge.
+    masked, only if live: every place of it in the texts is hidden already, as a part of something longer or on its own."""
     out: dict[str, dict] = {}
+    hidden: list[tuple[str, bytearray]] = []  # each text and which of its characters are hidden
 
     def add(value: str, label: str, sure: bool, text: str, at: int) -> None:
         for piece in value.splitlines():
@@ -191,9 +193,10 @@ def candidates(engine: Engine, texts: list[str], names: list[str]) -> list[dict]
             old = out.get(v.casefold())
             if old:
                 old["sure"] |= sure
+                old["labels"] += [label] * (label not in old["labels"])
                 continue
             around = " ".join(text[max(0, at - 35):at + len(value) + 35].split())
-            out[v.casefold()] = {"value": v, "label": label, "sure": sure, "around": around}
+            out[v.casefold()] = {"value": v, "label": label, "sure": sure, "around": around, "labels": [label]}  # the window gets it as JSON
 
     for text in [*texts, "\n".join(names)]:
         by_rules, by_models = rules.detect(text), engine._models(text)
@@ -202,10 +205,14 @@ def candidates(engine: Engine, texts: list[str], names: list[str]) -> list[dict]
         # Standalone surnames after a title can escape both models.
         for match in re.finditer(r"\b(?i:dr|dott|prof)\.?(?:[sS]sa\.?)?\s+([A-ZÀ-Þ][^\W\d_]{2,})\b", text):
             add(match[1], "PERSON", False, text, match.start(1))
-        for s in merge(text, filter_spans(text, by_rules, by_models)):
+        hidden.append((text, bytearray(len(text))))
+        spans = filter_spans(text, by_rules, by_models)
+        for s in merge(text, spans + engine.unsure(text, by_models, spans)):
             value = text[s.start:s.end]
+            hidden[-1][1][s.start:s.end] = b"\1" * (s.end - s.start)
             if s.label != "SECRET":  # always hidden in sessions, and better not kept in a file
-                add(value, s.label, not is_weak(s, value), text, s.start)
+                # What is found in the list of file names alone is not hidden in the text yet.
+                add(value, s.label, not is_weak(s, value) and not (live and len(hidden) > len(texts)), text, s.start)
         secrets = {text[s.start:s.end] for s in by_rules if s.label == "SECRET"}
         for s in by_models:  # noticed, but not believed: towns, lone words
             a, b = grow_to_word(text, s.start, s.end)
@@ -217,8 +224,21 @@ def candidates(engine: Engine, texts: list[str], names: list[str]) -> list[dict]
         for word in re.findall(r"[A-ZÀ-Þ][a-zà-ÿ]{3,}", Path(name).stem):
             add(word, "FILE NAME", False, name, name.find(word))
     everything = re.sub(r"\s+", " ", "\n".join([*texts, *names])).casefold()
+    exact = "\n".join(" ".join(text.split()) for text in texts) if live else ""
+    folded = exact.casefold()
     for key, c in out.items():
         c["count"] = max(1, everything.count(key))
+        written = folded.count(key)  # WEISS is Weiß too, which the pattern below does not know
+        # What is sure is hidden everywhere, but only full names also in capitals: BIANCHI GMBH.
+        same = exact.count(c["value"]) == written
+        if same and c["value"].isalpha():  # Rossi2024.pdf
+            same = len(re.findall(rf"(?<![^\W_]){c['value']}(?![^\W_])", exact)) == written
+        c["masked"] = c["sure"] and (c["label"] == "PERSON" and " " in c["value"] or same)
+        if c["masked"] or not live:
+            continue
+        places = re.compile(r"\s+".join(map(re.escape, c["value"].split())), re.I)
+        found = [(m.span(), text, mask) for text, mask in hidden[:len(texts)] for m in places.finditer(text)]
+        c["masked"] = len(found) >= max(1, written) and all(mask[i] for (a, b), text, mask in found for i in range(a, b) if text[i].isalnum())
     return sorted(out.values(), key=lambda c: (c["sure"], -c["count"], c["value"]))
 
 
@@ -251,10 +271,17 @@ def _fzf_env():
 
 def _pick_once(items, note):
     lines = []
-    for i, c in enumerate(items):
+    for c in items:
         clean = [re.sub(r"[\x00-\x1f\x7f]", " ", str(x)) for x in (c["value"], c["label"], c["count"], c["around"])]
-        lines.append(f"{i}\t{clean[0][:44]:<44}  \033[36m{clean[1]:<10}\033[0m {clean[2] + 'x':>5}  \033[2m{clean[3]}\033[0m")
-    ticked = "+".join(f"pos({i + 1})+select" for i, c in enumerate(items) if c["sure"])
+        lines.append(f"{clean[0][:44]:<44}  \033[36m{clean[1]:<10}\033[0m {clean[2] + 'x':>5}  \033[2m{clean[3]}\033[0m")
+    result = tick(lines, [i for i, c in enumerate(items) if c["sure"]], f"{note}\nClick (or Space) = hide everywhere   "
+                  "Ctrl-A = all   Ctrl-D = none\nAlt-Space types a space. Ctrl-Y adds the typed value. Enter saves choices locally.")
+    return result and (result[0] == "add", *result[1:])
+
+
+def tick(lines: list[str], on: list[int], header: str, add: bool = True) -> tuple[str, str, list[int]] | None:
+    """Lines to tick, those in on already are. Returns the key (save, or add for Ctrl-Y), what was typed and the ticked lines. None after Esc."""
+    ticked = "+".join(f"pos({i + 1})+select" for i in on)
     # Enter must not count before the ticks are in place: everything would be saved as not to hide.
     start = f"start:unbind(enter,ctrl-y)' --bind='load:{ticked + '+' if ticked else ''}first+rebind(enter,ctrl-y)"
     # On Windows a file that is still open cannot be read by fzf, so it is closed first.
@@ -266,10 +293,9 @@ def _pick_once(items, note):
         options.close()
         r = subprocess.run(
             [str(FZF), "--print-query", "--multi", "--ansi", "--sync", "--no-sort", "--layout=reverse", "--delimiter=\t", "--with-nth=2..", "--marker=✔ ",
-             "--prompt=search> ", f"--with-shell={shell}", "--bind", f"enter:transform:{say('save')}", "--bind", f"ctrl-y:transform:{say('add')}", "--bind", "left-click:toggle,right-click:toggle,double-click:toggle,space:toggle,alt-space:put( ),ctrl-a:select-all,ctrl-d:deselect-all",
-             "--header", f"{note}\nClick (or Space) = hide everywhere   "
-                         "Ctrl-A = all   Ctrl-D = none\nAlt-Space types a space. Ctrl-Y adds the typed value. Enter saves choices locally."],
-            input="\n".join(lines).encode("utf-8", "replace"), stdout=subprocess.PIPE, env=_fzf_env() | {"FZF_DEFAULT_OPTS_FILE": options.name})
+             "--prompt=search> ", f"--with-shell={shell}", "--bind", f"enter:transform:{say('save')}", "--bind", f"ctrl-y:transform:{say('add')}" if add else "ctrl-y:ignore", "--bind", "left-click:toggle,right-click:toggle,double-click:toggle,space:toggle,alt-space:put( ),ctrl-a:select-all,ctrl-d:deselect-all",
+             "--header", header],
+            input="\n".join(f"{i}\t{line}" for i, line in enumerate(lines)).encode("utf-8", "replace"), stdout=subprocess.PIPE, env=_fzf_env() | {"FZF_DEFAULT_OPTS_FILE": options.name})
     if r.returncode == 130:
         return None
     if r.returncode not in (0, 1):
@@ -283,7 +309,7 @@ def _pick_once(items, note):
     selected = [int(line.split("\t")[0]) for line in picked if line] if count != "0" else []
     if len(selected) != int(count):
         return None
-    return mode == "add", query, selected
+    return mode, query, selected
 
 
 def decide(items: list[dict], chosen: list[dict], hashes: list[str] = ()) -> dict[str, str]:
@@ -305,7 +331,7 @@ def window(items: list[dict] | dict, env: dict[str, str]) -> list[dict] | None:
     with tempfile.TemporaryDirectory(prefix="zytto-", dir=system.MEMORY) as d:
         path = Path(d, "ask.json")
         path.write_text(json.dumps(items))
-        end = system.run_in_window([sys.executable, "-I", "-m", "zytto.cli", "pick", str(path)], env, Path(d))
+        end = system.run_in_window([sys.executable, "-P", "-m", "zytto.cli", "pick", str(path)], env, Path(d))
         answer = Path(d, "answer.json")
         if not answer.exists():
             raise RuntimeError(f"review window failed or closed ({end})")
@@ -348,6 +374,33 @@ def answer_window(path: Path) -> int:
     return 0
 
 
+# Its own clients, which stand in the instructions of every session.
+_CLIENT = re.compile(r"(?i)claude (?:code(?:/agy|/codex)?|(?:opus|sonnet|haiku|fable) \d[\d.]*)")
+
+
+_FORM = re.compile(r"(?i)(?:ltd|limited|inc|llc|corp|plc|llp|gmbh|srls?|s\.r\.l|spa|s\.p\.a)\.?")  # of a company, without its name
+
+
+def _part(c: dict) -> bool:
+    """Part of something that is masked, such as a street without its number. The asker hides it where it stands alone too, without a question.
+    Not a name or one word: these can be ordinary words elsewhere, so the user decides."""
+    value, label = c["value"], c["label"]
+    if c["sure"] or not c["masked"] or value.casefold() != value.lower() or {*c["labels"]} & {"PERSON", "USERNAME", "FILE NAME", "CITY", "PROVINCE"}:
+        return False
+    if label == "ORG":  # not Law Firm, a part of Smith Law Firm LLP
+        return " " in value and bool(_FORM.fullmatch(value.split()[-1]))
+    return " " in value if label == "ADDRESS" else sum(x.isdigit() for x in value) >= 6
+
+
+def _to_ask(c: dict) -> bool:
+    """Places and dates alone tell nothing, and beside private data they are hidden already."""
+    if c["label"] in ("CITY", "PROVINCE", "ZIPCODE", "BIRTHDATE"):
+        return False
+    if c["label"] in ("ID", "ACCOUNT") and privacy._MONEY.search(c["value"]):
+        return False
+    return not (c["masked"] or _CLIENT.fullmatch(c["value"]) or c["label"] == "ORG" and _FORM.fullmatch(c["value"]))
+
+
 def asker(env: dict[str, str]):
     """For Engine.ask: shows what is doubtful in new tool results, before they are sent."""
     closed: dict[tuple, float] = {}
@@ -360,16 +413,19 @@ def asker(env: dict[str, str]):
         store = load()
         decided = reviewed | {v.casefold() for v in [*store["hide"], *store["skip"]]}
         names = sorted({m[0] for t in texts for m in _DOCUMENT.finditer(t)})
-        items = [c for c in candidates(engine, texts, names) if not c["sure"] and c["value"].casefold() not in engine.chosen and c["value"].casefold() not in decided and not PLACEHOLDER.search(c["value"])]
+        found = candidates(engine, texts, names)
+        parts = {c["value"]: c["label"] for c in found if _part(c) and c["value"].casefold() not in decided}  # not saved
+        items = [c for c in found if _to_ask(c) and c["value"].casefold() not in engine.chosen and c["value"].casefold() not in decided and not PLACEHOLDER.search(c["value"])]
         if not items:
-            return store["hide"]
+            return parts | store["hide"]
         got = window(items, env)
         if got is None:
             closed[tuple(texts)] = time.monotonic()
             raise Refused("you closed the list of doubtful values")
         hidden = decide(items, got)
+        engine.shown.update(v.casefold() for v in load()["skip"])
         reviewed.update(c["value"].casefold() for c in items)
-        return hidden
+        return parts | hidden
     return ask
 
 
@@ -425,7 +481,7 @@ def scan(engine: Engine, targets: list[Path], key: bytes, say, again: bool = Fal
         say(f"nothing new to check; {len(store['hide'])} saved values will be hidden")
         return True
     decided = set() if again else {v.casefold() for v in [*store["hide"], *store["skip"]]}
-    items = [c for c in candidates(engine, texts, names) if c["value"].casefold() not in decided]
+    items = [c for c in candidates(engine, texts, names, live=False) if c["value"].casefold() not in decided]
     if again:
         saved = {v.casefold() for v in store["hide"]}
         skipped = {v.casefold() for v in store["skip"]}

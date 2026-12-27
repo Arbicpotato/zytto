@@ -31,6 +31,12 @@ def latest(timeout: float) -> Version | None:
         return None
 
 
+def source() -> Path | None:
+    """The folder with the source, if zytto runs from there and not from a release."""
+    folder = Path(__file__).resolve().parents[1]
+    return folder if (folder / "pyproject.toml").is_file() else None
+
+
 def current() -> Version:
     return Version(version("zytto"))
 
@@ -45,7 +51,7 @@ def _remembered(path: Path) -> tuple[float, Version | None]:
 
 def check():
     """Asks PyPI at most once a day, while the models load. Returns what gives the newer version, or None: it never waits."""
-    if os.environ.get(OFF, "").lower() not in ("", "0", "false", "no"):
+    if os.environ.get(OFF, "").lower() not in ("", "0", "false", "no") or source():
         return lambda: None
     path = STATE / "update.json"
     when, found = _remembered(path)
@@ -75,6 +81,9 @@ def command(uv: str) -> list[str]:
 def main(args: list[str]) -> int:
     if args:
         raise SystemExit("Usage: zytto update")
+    if folder := source():
+        print(f"zytto runs from the source in {folder}, so every change there counts at once. For the release instead:\n  {' '.join(command('uv'))} --force")
+        return 1
     newest = None
     if not os.environ.get("ZYTTO_PACKAGE"):
         newest = latest(20)

@@ -1,12 +1,10 @@
 """The MCP servers that the clients know, and what each of them may receive. No server has a rule of its own here.
 
-What a server answers is always masked before the AI gets it. The other way there are three levels, chosen in `zytto config`:
+All are on, except those that the user unticks in `zytto mcp`: these are off in sessions of Zytto.
+What a server answers is always masked before the AI gets it. The server gets back the real values that it returned itself, and the
+names, companies, emails, phones and user names that the user typed in a prompt.
 
-    placeholders  the default. The server gets back the real values that it returned itself, and no others
-    typed         also the names, companies, emails, phones and user names that the user typed in a prompt
-    off           its tools are not there in sessions of Zytto
-
-A choice belongs to one server at one address. Another program or link under the same name starts with the default again."""
+A choice belongs to one server at one address, in all clients. Another program or link under the same name is on again."""
 from __future__ import annotations
 
 import hashlib
@@ -21,7 +19,6 @@ from urllib.parse import urlsplit
 
 from . import STATE
 
-LEVELS = {"placeholders": "placeholders only", "typed": "names, companies, emails and phones you type", "off": "nothing, its tools are off"}  # and always the values it returned itself
 FILE = "config.json"
 GOOGLE = ("oauth2.googleapis.com", "accounts.google.com")  # where its servers sign the user in
 _HOST = re.compile(r"[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){0,20}")  # no comma, star or leading dot, which would open more than one host
@@ -34,10 +31,20 @@ class Server:
     where: str  # the file that sets it up
     host: str = ""  # if it is online
     unavailable: str = ""  # why it is off whatever the user chooses
-    level: str = "placeholders"
+    on: bool = False
+
+    @property
+    def local(self) -> bool:
+        return self.target.startswith("[")  # the command, see from_entries
 
     @property
     def key(self) -> str:
+        target = re.sub(r", null\]$", ", []]", self.target) if self.local else self.target  # one client writes no arguments, another an empty list
+        return hashlib.sha256(json.dumps([plain(self.name), target]).encode()).hexdigest()
+
+    @property
+    def old_key(self) -> str:
+        """Up to 0.3.0b19. What was off then stays off."""
         return hashlib.sha256(json.dumps([plain(self.name), self.target, self.where]).encode()).hexdigest()
 
 
@@ -74,30 +81,47 @@ def read(path: Path, parse=json.loads) -> dict:
 
 
 # -- what the user chose ---------------------------------------------------
-def choose(servers: list[Server], level: str, state: Path = STATE) -> None:
+def _chosen(path: Path) -> dict:
+    """Only what is off is saved. If that cannot be read, no session starts: a server that the user turned off would be on."""
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, RecursionError):
+        found = None
+    if not isinstance(found, dict):
+        raise SystemExit(f"[zytto] Your choice of MCP servers in {path} cannot be read. Delete the file, then choose again with zytto mcp")
+    return found
+
+
+def choose(on: Iterable[Server], off: Iterable[Server], state: Path = STATE) -> None:
     from .system import replace as put
-    chosen = read(state / FILE) | {s.key: level for s in servers}
+    chosen = _chosen(state / FILE) | {key: "on" for s in on for key in (s.key, s.old_key)} | {s.key: "off" for s in off}
     state.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd, part = tempfile.mkstemp(prefix="config-", dir=state)  # readable only by the user
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump({key: level for key, level in chosen.items() if level in ("typed", "off")}, f, indent=1)
+        json.dump({key: value for key, value in chosen.items() if value == "off"}, f, indent=1)
     put(part, state / FILE)
 
 
-def with_levels(servers: Iterable[Server], state: Path = STATE) -> list[Server]:
-    chosen = read(state / FILE)
-    return [replace(s, level="off" if s.unavailable else level if (level := chosen.get(s.key)) in ("typed", "off") else "placeholders") for s in servers]
+def with_choices(servers: Iterable[Server], state: Path = STATE) -> list[Server]:
+    chosen = _chosen(state / FILE)
+    return [replace(s, on=not s.unavailable and "off" not in (chosen.get(s.key), chosen.get(s.old_key))) for s in servers]
+
+
+def left_out(servers: Iterable[Server]) -> frozenset[str]:
+    """The names that no call may go to. A call holds only the name, so if two servers share one, both must be on."""
+    return frozenset(plain(s.name) for s in servers if not s.on and not s.unavailable)
 
 
 def receiving(servers: list[Server]) -> frozenset[str]:
-    """The names of the servers that get what the user types. A call holds only the name, so if two share one, both must be allowed."""
-    active = [s for s in servers if not s.unavailable]
-    names = {plain(s.name) for s in active if s.level == "typed"}
-    return frozenset(n for n in names if all(s.level == "typed" for s in active if plain(s.name) == n) and "__" not in n)
+    """The names of the servers that get what the user types. With two underscores in it nobody can tell where a name ends."""
+    return frozenset(n for n in {plain(s.name) for s in servers if s.on} - left_out(servers) if "__" not in n)
 
 
 def open_hosts(servers: list[Server], closed: tuple[str, ...]) -> list[str]:
     """What a client that is cut off from the internet may still reach: its online servers. Most sign the user in at their own address.
     closed: the hosts of the provider, which only this proxy may call. A client lets a name stand for everything below it too."""
-    wanted = dict.fromkeys(s.host for s in servers if s.host and s.level != "off")
+    out = left_out(servers)
+    wanted = dict.fromkeys(s.host for s in servers if s.host and s.on and plain(s.name) not in out)
     return [h for h in (*wanted, *(GOOGLE if any(h.endswith(".googleapis.com") for h in wanted) else ())) if not any(c == h or c.endswith(f".{h}") for c in closed)]

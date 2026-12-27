@@ -43,27 +43,80 @@ Close running sessions before you update.
 
 Zytto never updates itself. When you start a session it asks PyPI for the newest version number, at most once a day, and tells you in one line if there is one. The request holds nothing about you or your files, but like every download it shows PyPI your IP address. `ZYTTO_NO_UPDATE_CHECK=1` in the environment turns it off. On Windows a running program cannot be replaced, so `zytto update` shows the commands to run. Do not use `uv tool upgrade`: it can download several GB of NVIDIA libraries.
 
-Up to 0.3.0b15 Gmail needed the option `--zytto-gmail` and a program that was never published. The option is ignored now: add Google's server, or that program, to your client like any other server.
+Up to 0.3.0b19 `zytto mcp` was called `zytto config`, and a server got the names you type only if you allowed it. Now every server that is on gets them. What was off stays off.
+
+Up to 0.3.0b15 Gmail needed the option `--zytto-gmail` and a program that was never published. The option is ignored now: set up your mail once with [`zytto mail`](#mail).
 
 Up to 0.3.0b2 this program was called `ai-cli-anonymizer` and its command was `anon`. The install command removes the old version and keeps its models. Its saved choices are kept too, unless Zytto already has its own: the two are not merged. Options that began with `--anon-` now begin with `--zytto-`.
 
 ## Try it
 
 ```sh
-zytto claude
-zytto agy
-zytto codex
-zytto claude --zytto-strict --zytto-preview
-zytto scan ./documents
-zytto forget
+zytto claude "Write a reminder to every customer in customers.csv who is 30 days late"
+zytto claude --zytto-scan=./contracts "Compare the contracts and list the deadlines"
+zytto claude --zytto-strict --zytto-preview "Summarize medical-report.pdf"
+zytto agy -p "Why does the import of customers.csv fail?"
+zytto codex exec "Sort customers.csv by city"
 ```
 
-- The launcher always applies automatic masking. A window shows doubtful values before they are sent. Add `--no-review` to skip it. Space toggles a value, Alt-Space enters a space, Ctrl-Y adds typed text, Enter saves, and Esc cancels. Unticked values are remembered. Automatic rules still apply.
+- The launcher always applies automatic masking. Doubtful names, companies and numbers are hidden where they stand. So are the postcode and town beside a street, towns in a text with other private data, and birth dates at least 10 years old. A town that you type yourself stays visible, so that the AI can search for it. A window asks about the few values that are left. Add `--no-review` to skip it. Space toggles a value, Alt-Space enters a space, Ctrl-Y adds typed text, Enter saves, and Esc cancels. Unticked values are remembered. Automatic rules still apply.
 - `--zytto-strict` adds date, partial name and location masking with review. `--zytto-preview` opens the final JSON for each model request, including token counts. Press q to exit the pager, then type SEND to approve.
 - `--zytto-scan=FOLDER` reviews files before starting. Use `zytto scan --all FOLDER` to revisit decisions. It reads `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.html`, `.xml`, `.yaml`, `.log`, `.eml`, `.docx`, `.odt`, PDFs and common images, up to 100 MB each and 100 pages for a PDF. Office files with pictures or embedded objects and emails with attachments cannot be checked this way, and `--zytto-scan` does not start a session while a file of these kinds cannot be read. Other kinds in the folder, such as `.xlsx`, are listed as not checked and do not stop the session, unless there is nothing else to check. It **skips hidden files and folders such as `.env` without a word**. Source code is not scanned in advance, only when the client reads it. OCR and text extraction can omit content.
 - `zytto forget` removes one exact choice. `zytto forget --all` resets decisions. Both reset scan history. Restart active sessions to reload choices.
 - `zytto clear` deletes everything Zytto has saved: the key of the placeholders, saved choices, scan history, the detection cache, all logs and temporary files left by a crash. It lists them and asks first, `--yes` skips the question. It refuses while a session or scan of this version is running, so close sessions of older versions yourself. If a session with another data folder is running, the temporary files stay. The models stay. The next session makes a new key, so the same value gets another placeholder, and a placeholder left in a file can no longer be matched to its value. It cannot be undone. It does not touch the history that the clients keep themselves, which can hold real values, or backups.
 - Claude's `--zytto-images` sends unchecked originals. It cannot be combined with strict mode or desktop typing.
+
+## How it works
+
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/webinadvance/zytto/main/assets/infographic.png" width="820" alt="The way of a request, in nine steps. On your computer: 1. Claude Code or Antigravity CLI sends John Smith. 2. Zytto, a local proxy in Python and aiohttp on 127.0.0.1, catches it. 3. Tesseract OCR and Poppler turn images and PDFs into text. 4. Fixed rules, Rizzo 0.3B on ONNX Runtime and GLiNER2 on PyTorch look for private data. 5. In doubt, a window asks you. 6. John Smith becomes PERSON_5a276416, made with HMAC-SHA256 and a local key. 7. If a known private value is still in there, nothing is sent. Then: 8. The AI sees placeholders. 9. Back on your computer, you see John Smith again.">
+
+</div>
+
+### One real request
+
+You ask why John Smith can't log in, and Claude Code reads `users.csv`. This is what it wanted to send (`-`) and what left the computer (`+`), run with invented data:
+
+```diff
+ {"model": "claude-opus-5-6", "messages": [
+   {"role": "user",
+-   "content": "Why can't John Smith log in?"},
++   "content": "Why can't PERSON_7e4ee2b2 log in?"},
+   {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_01", "name": "Read", "input": {"file_path": "users.csv"}}]},
+   {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_01",
+-   "content": "name,email,phone,password\nJohn Smith,john.smith@example.com,+1 415 555 0132,Blue-Harbor-42"}]}]}
++   "content": "name,email,phone,password\nPERSON_7e4ee2b2,EMAIL_dd7b9fe4,PHONE_5e253848,SECRET_dff878e5"}]}]}
+```
+
+The answer takes the same way back:
+
+```diff
+- PERSON_7e4ee2b2's account uses EMAIL_dd7b9fe4
++ John Smith's account uses john.smith@example.com
+```
+
+- **Placeholder** = kind + the first 8 hex digits of `HMAC-SHA256(key, value)`. The key is random, is made on your computer and stays there. The same value always gets the same placeholder, so the AI can still tell people apart and follow them through files.
+- **Before anything leaves**, a second check reads the finished JSON again. The request is not sent if it still holds a value you chose to hide, a password or key of 8 or more characters that was found before, or something with a fixed form, such as an email, a phone number or an IBAN. It cannot catch everything: a name that only the models found, or a shorter password, would pass it.
+
+Two models look for private data together, both on your computer:
+
+| Model | Good at | Size |
+|---|---|---|
+| [Rizzo](https://huggingface.co/SoldaLabs/rizzo-pii-0.3B-onnx) | Italian data, names, phones, emails, documents | 0.6 GB |
+| [GLiNER2](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi) | Names, companies, addresses, bank data, passwords | 1.2 GB |
+
+### Images and PDFs
+
+By default, the AI never gets the image, screenshot or PDF itself. Zytto reads it **on your computer** and sends only the masked text. If it can't be read, it is held back.
+
+| | Without Zytto | With Zytto |
+|---|---|---|
+| What the AI gets | The whole file | Only its text, masked |
+| Faces, signatures, photos | Visible | Never sent |
+| Layout, colors, charts | Visible | Lost |
+
+Does the AI need to see the picture, such as a design or a chart? `zytto claude --zytto-images` sends images and PDFs **as they are, unchecked**, for that session.
 
 ## What changes in a session
 
@@ -104,41 +157,83 @@ State lives in `zytto/state` in the data folder. Models live beside it in `zytto
 
 ## How much it catches
 
-The results are on the [front page](README.md#how-much-it-catches), and `bench/published` holds them for every version, with a list of what got through. These are the details.
+`bench/published` holds the results of every version, with [a list of what got through](bench/published/leaks.md). "Asked" adds what the review window offers to hide, so it needs your yes.
 
 <!-- results -->
+Version 0.3.0b20, 2026-12-27, on invented people only.
+
+**Working sessions**: 336 requests of Claude Code and agy with prompts, CSV, logs, SQL, `.env`, diffs and mails. 2,015 private values:
+
+| Kind | Values | By itself | Asked | Got through |
+|---|---|---|---|---|
+| Companies | 145 | 98.6% | 98.6% | 2 |
+| Addresses | 163 | 98.7% | 98.7% | 2 |
+| User names | 87 | 98.8% | 98.8% | 1 |
+| Names | 685 | 99.7% | 99.8% | 1 |
+| Cards | 46 | 100% | 100% | 0 |
+| Phones | 200 | 100% | 100% | 0 |
+| Passwords and keys | 178 | 100% | 100% | 0 |
+| Emails | 234 | 100% | 100% | 0 |
+| Birth dates | 83 | 100% | 100% | 0 |
+| Other ID numbers | 33 | 100% | 100% | 0 |
+| VAT numbers | 48 | 100% | 100% | 0 |
+| IBANs | 90 | 100% | 100% | 0 |
+| Italian tax codes | 16 | 100% | 100% | 0 |
+| IP addresses | 7 | 100% | 100% | 0 |
+| **All** | **2,015** | **99.6%** | **99.7%** | **6** |
+
+**Documents written by others**: 300 from public test sets. This is the better guide to what your own documents would give.
+
+| Documents | Values | By itself | Asked |
+|---|---|---|---|
+| Italian, finance | 430 | 92.3% | 94.6% |
+| English, finance | 409 | 97.5% | 97.5% |
+| English, mixed | 382 | 97.6% | 98.6% |
+| **All** | 1,221 | **95.7%** | **96.8%** |
+
+**Speed** (Linux x86_64, 24 threads, no GPU): a turn waits 230 ms more, 95% of them less than 733 ms. A new file of 10,000 characters takes 5.6 s, a request already seen 1.2 ms.
+
+**False alarms**: 47 in 152 KB of ordinary source code. File paths are hidden on purpose and not counted.
+
+| Version | Sessions, by itself | Sessions, got through | Public documents, by itself | False alarms in code |
+|---|---|---|---|---|
+| 0.3.0b20 | 99.6% | 6 of 2,015 | 95.7% | 47 |
+| 0.3.0b16 | 99.5% | 4 of 2,015 | 91.7% | 45 |
+| 0.3.0b8 | 99.7% | 4 of 2,113 | 91.4% | 43 |
+| 0.3.0b7 | 94.1% | 96 of 2,113 | 90.9% | 43 |
+
 Public documents, by kind and by part:
 
 | Kind | Values | Rizzo | GLiNER2 | Rules | All | Asked |
 |---|---|---|---|---|---|---|
-| Names | 438 | 83.3% | 84.7% | 8.9% | 92.9% | 95.8% |
-| Companies | 311 | 38.9% | 72.3% | 12.5% | 83.6% | 96.1% |
-| Addresses | 186 | 87.6% | 90.8% | 1.0% | 96.2% | 98.3% |
+| Names | 438 | 83.3% | 84.9% | 8.9% | 94.2% | 95.8% |
+| Companies | 311 | 38.9% | 71.3% | 12.5% | 95.1% | 96.1% |
+| Addresses | 186 | 87.6% | 90.8% | 1.0% | 98.3% | 98.3% |
 | Phones and emails | 141 | 99.2% | 39.0% | 78.0% | 100% | 100% |
 | Birth dates | 35 | 0.0% | 100% | 0.0% | 100% | 100% |
-| Bank data | 40 | 75.0% | 95.0% | 22.5% | 97.5% | 100% |
-| User names | 18 | 50.0% | 61.1% | 27.7% | 72.2% | 88.8% |
+| Bank data | 40 | 75.0% | 95.0% | 22.5% | 100% | 100% |
+| User names | 18 | 50.0% | 61.1% | 27.7% | 77.7% | 94.4% |
 | Documents | 24 | 75.0% | 66.6% | 37.5% | 83.3% | 87.5% |
-| Passwords and keys | 28 | 3.5% | 71.4% | 50.0% | 92.8% | 96.4% |
-| **Total** | 1221 | 69.3% | 76.9% | 18.5% | 91.7% | 96.8% |
+| Passwords and keys | 28 | 3.5% | 71.4% | 53.5% | 96.4% | 96.4% |
+| **Total** | 1221 | 69.3% | 76.8% | 18.6% | 95.7% | 96.8% |
 
 Working sessions, by what was sent, the worst first:
 
 | Sent | Values | By itself | Asked | Got through |
 |---|---|---|---|---|
-| `file_list` | 72 | 95.8% | 98.6% | 1 |
+| `invoice` | 77 | 97.4% | 97.4% | 2 |
+| `file_list` | 72 | 97.2% | 98.6% | 1 |
 | `git_diff` | 72 | 98.6% | 98.6% | 1 |
-| `invoice` | 77 | 97.4% | 98.7% | 1 |
 | `chat_it` | 201 | 99.5% | 99.5% | 1 |
-| `ticket` | 78 | 98.7% | 100% | 0 |
-| `chat_en` | 207 | 99.5% | 100% | 0 |
+| `chat_en` | 207 | 99.5% | 99.5% | 1 |
+| `ticket` | 78 | 100% | 100% | 0 |
 | `escaped_json` | 99 | 100% | 100% | 0 |
 | `yaml_config` | 36 | 100% | 100% | 0 |
 | `medical` | 66 | 100% | 100% | 0 |
 | `csv_file` | 308 | 100% | 100% | 0 |
 | `env_file` | 112 | 100% | 100% | 0 |
 | `code_fixture` | 64 | 100% | 100% | 0 |
-| `meeting_notes` | 100 | 99.0% | 100% | 0 |
+| `meeting_notes` | 100 | 100% | 100% | 0 |
 | `json_api` | 90 | 100% | 100% | 0 |
 | `traceback` | 35 | 100% | 100% | 0 |
 | `app_log` | 49 | 100% | 100% | 0 |
@@ -152,7 +247,7 @@ Working sessions, by what was sent, the worst first:
 
 Rizzo and GLiNER2 are the two models, each alone. "All" is everything together without questions. "Asked" adds the values that the review window offers to hide, as if you accepted all of them.
 
-A value counts as caught only if every letter and digit of it is hidden. Dates, times, amounts, places on their own and internal customer numbers stay visible on purpose, so they do not count. An address counts up to its first comma, a name without its title. Templates such as `[Recipient Name]` and stand-ins such as John Doe are left out.
+A value counts as caught only if every letter and digit of it is hidden. Dates, times, amounts, places on their own and internal customer numbers can stay visible on purpose, so they do not count. An address counts up to its first comma, a name without its title. Templates such as `[Recipient Name]` and stand-ins such as John Doe are left out.
 
 **Sessions** are whole conversations that `bench/sessions.py` invents: 20 kinds of files and command output, and prompts typed in a hurry, about people from six countries. They are closer to daily work, but the same people wrote them and the tool, so the numbers are higher. Up to 0.3.0b15 every run invented other people, so a few values more or less between those versions say nothing. Since then they are always the same.
 
@@ -170,39 +265,32 @@ uv run --group bench python -m bench.report --print
 
 Without `--print` it writes the results into the README, this guide and `bench/published`. Do that before a push that changes what is masked. The same version gives the same numbers, except for speed. When you improve the detection, look at other people and documents than the published ones: `uv run --group bench python -m bench.sessions --seed 1 --json leaks.json`.
 
+## Mail
+
+`zytto mail` asks for your address, finds the mail server, asks for a password and lets you tick which clients get your mail. Run it again to change anything. With no client ticked it deletes the password.
+
+- **App password.** Gmail, iCloud and Yahoo want one instead of your normal password, and it needs two-step verification. Zytto opens the page. Some work accounts and Google's Advanced Protection do not allow it. Outlook.com, Hotmail and Microsoft 365 do not work: Microsoft takes no passwords from mail programs.
+- **Only for reading.** The AI can search mail and read it as text, with PDFs, scans, pictures and text files that are attached. Their text is taken out on your computer, and the file itself is not sent. It cannot send, delete or mark anything. That limit is in Zytto: the app password itself could do more, so remove it at your provider if you stop using it.
+- **Links are cut** to their site, such as `https://example.com/...`. A link in a mail can sign somebody in or set a new password. Open it in your mail program.
+- **Only in sessions of Zytto.** If you start `claude`, `agy` or `codex` alone, the server is there but offers nothing, because nothing would mask your mail. This keeps you from mistakes. It does not stop a program that wants to get around it.
+- **What is searched.** All mail if the provider has such a folder, as Gmail does. Otherwise only the inbox.
+- **Where the password is.** In Zytto's folder on your computer, encrypted, with its key beside it. Whoever can use your account on this computer can read it. `zytto clear` deletes it.
+- **What goes out.** To find the mail server, the part of your address after the @ is sent to Thunderbird's public list. Everything else goes only to your mail server.
+- Whole sessions are tested in Claude Code and Codex with an invented mail server. For agy only the parts are.
+
 ## MCP servers
 
-Every MCP server that you set up in Claude Code, agy or Codex works in a session, without an option. `zytto config` lists them, with every other setting, and is where you choose what each one may receive:
-
-| Level | The server receives |
-|---|---|
-| `placeholders` | Stand-ins such as `PERSON_1a2b3c4d`, and the real values that it returned itself. This is the default |
-| `typed` | Also the names, companies, emails, phones and user names that **you type** in a prompt |
-| `off` | Nothing: its tools are off in sessions of Zytto. agy cannot do this for one session, so use `agy mcp disable` |
-
-```sh
-zytto config                      # in a terminal it also asks what to change
-zytto config gmail typed
-zytto config notes off
-```
+`zytto mcp` lists the MCP servers of Claude Code, agy and Codex for this folder. All are ticked at first, and so is every new one: they work, and what they answer is anonymized. Untick those that should be off in sessions of Zytto and press Enter.
 
 - **What a server answers is always masked** before the AI gets it. There is no setting to turn that off.
+- **A server receives** the real values that it returned itself, and the names, companies, emails, phones and user names that **you type** in a prompt. For everything else it gets stand-ins such as `PERSON_1a2b3c4d`.
 - **"You type" means your own words.** Clients also put project notes, attached files and summaries into your message. Names in there are not passed on, because whoever wrote the file could otherwise have them looked up or sent somewhere. Text that you paste counts as typed. Passwords, keys and bank data never go to a server that did not return them itself.
-- **An allowed server really gets these values.** If it is online they leave your computer, as they would without Zytto.
+- **It really gets these values.** If it is online they leave your computer, as they would without Zytto. Untick it if you don't want that.
 - **Sending and deleting** is up to your client, which asks before it uses a tool of a server unless you told it not to.
-- A choice belongs to one server at one address. If the address or the command changes, or a project brings another server of the same name, it starts with placeholders again. It counts from the next session.
-- agy and Codex are cut off from the internet in a session. They still reach the online servers you set up, but never the AI provider itself. If one says that your sign-in has expired, sign in again outside Zytto, such as with `codex mcp login`. In agy, a server that runs on your computer and needs the internet itself still fails. Whole sessions with MCP servers are tested in Claude Code and Codex. For agy only the parts are, so tell us if a server does not work there.
+- Your choice belongs to one server at one address, in all clients. If the address or the command changes, it is on again. If two servers share a name and one is off, neither works, because a call does not say which one is meant. A choice counts from the next session.
+- agy starts all its servers. A call to one that is off goes nowhere.
+- agy and Codex are cut off from the internet in a session. They still reach the online servers that are on, but never the AI provider itself. If one says that your sign-in has expired, sign in again outside Zytto, such as with `codex mcp login`. In agy, a server that runs on your computer and needs the internet itself still fails. Whole sessions with MCP servers are tested in Claude Code and Codex. For agy only the parts are, so tell us if a server does not work there.
 - **Connectors added on claude.ai are off.** They run at Anthropic, which would read everything before it is masked. The same service usually works if you add its own server to the client.
-
-**Gmail** has a server of its own by Google. It needs an OAuth client of yours, which [Google explains](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server). In Claude Code, with the redirect address `http://localhost:8765/callback`:
-
-```sh
-claude mcp add --transport http --callback-port 8765 --client-id YOUR_CLIENT_ID --client-secret gmail https://gmailmcp.googleapis.com/mcp/v1
-claude                            # then /mcp, gmail, Authenticate
-zytto config gmail typed
-```
-
-Tested with an invented server that has the same tools, and checked against the public description of Google's. Nobody has tried it with a real mailbox yet.
 
 ## Typing into windows
 
@@ -219,7 +307,8 @@ A request goes through these parts, and all but the first two are the same for e
 | `collect.py` | Gathers the texts of a request and masks them together |
 | `engine.py` | Finds values with `rules.py` and the models in `detectors.py`, and swaps them for placeholders. `policy.py` says which findings to believe and what each tool may see |
 | `check.py` | Looks at the finished request once more, without trusting any of the above |
-| `servers.py`, `typed.py` | Which MCP servers there are, what each may receive, and which words the user typed |
+| `mail.py` | `zytto mail`, and the MCP server that reads the mail |
+| `servers.py`, `typed.py` | Which MCP servers there are, which are on, and which words the user typed |
 | `proxy.py` | The only part that sends anything |
 | `restore.py` | Puts the real values back into replies and tool calls |
 
@@ -240,7 +329,7 @@ uv run python -m bench.mcp
 
 The unit tests also need Poppler and Tesseract, which `zytto setup --documents` can install.
 
-`bench.offline` runs the installed Claude Code (`claude`), Antigravity CLI (`agy`, `agy-key`) or Codex CLI (`codex`, `codex-key`) against an invented provider on your computer, without an account or cost. Add `--review` to include the review windows. `bench.mcp` does the same with four invented MCP servers and shows what each of them really received. With `ZYTTO_TEST_WINDOW=1` the unit suite also opens the real review window and types into it, which needs sudo on Linux and macOS. CI runs the unit suite on all systems. The Models workflow runs the real models, `bench.offline` and `bench.report` for releases and on request.
+`bench.offline` runs the installed Claude Code (`claude`), Antigravity CLI (`agy`, `agy-key`) or Codex CLI (`codex`, `codex-key`) against an invented provider on your computer, without an account or cost. Add `--review` to include the review windows. `bench.mcp` does the same with invented MCP servers and shows what each of them really received. With `ZYTTO_TEST_WINDOW=1` the unit suite also opens the real review window and types into it, which needs sudo on Linux and macOS. CI runs the unit suite on all systems. The Models workflow runs the real models, `bench.offline` and `bench.report` for releases and on request.
 
 Every push to `main` that passes the tests on Linux becomes a release on GitHub and PyPI, so `zytto update` finds it. Pull requests are tested on macOS and Windows too. For a push, start that yourself with `gh workflow run test.yml`. `.github/next_version.py` counts the number up from the last tag. To begin another series, such as 0.4, write its first version in `pyproject.toml`.
 

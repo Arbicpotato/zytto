@@ -22,7 +22,7 @@ COMMON = set("""admin administrator root user username users test guest ubuntu d
 claude claude-code anthropic openai codex agy antigravity github gitlab google microsoft amazon apple linux docker python node npm
 opus sonnet haiku localhost example none null true false password secret token assistant human system
 agent subagent client customer developer engineer owner reviewer author cliente utente sviluppatore""".split())
-COMMON |= {"claude code", "visual studio code", "github actions", "john doe", "jane doe", "google deepmind", "deepmind", "gemini", "nano banana", "antigravity cli", "zytto"}
+COMMON |= {"claude code", "visual studio code", "github actions", "john doe", "jane doe", "google deepmind", "deepmind", "gemini", "nano banana", "antigravity cli", "zytto", "apache license", "mit license"}
 
 
 _ESCAPES = re.compile(r"(?:%[0-9A-Fa-f]{2})+")
@@ -242,6 +242,10 @@ def _near(s: Span, streets: list[Span]) -> bool:
 
 def is_weak(span: Span, value: str) -> bool:
     """One plain word found only by a model: hide it there, but not all over the session."""
+    if span.source == "here":  # see privacy.unsure
+        return True
+    if span.label == "PERSON" and span.score >= .9 and value[:1].isupper() and value[1:].islower() and len(value) >= 4 and span.source in ("rizzo", "gliner"):
+        return False  # a surname alone, and the models are sure
     return (span.source != "rules" or span.label == "USERNAME") and value.isalpha()
 
 

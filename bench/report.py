@@ -122,44 +122,50 @@ def bar(x):
     return "█" * int(x / 5) + "░" * (20 - int(x / 5))
 
 
-def readme(all_results):
-    now = all_results[-1]
-    s, p, f = now["sessions"], now["public"], now["false"]
-    lines = [f"Version {now['version']}, {now['date']}, on invented people only. Repeat it yourself: `uv run --group bench python -m bench.report`", "",
-             f"**Working sessions**: {s['requests']} requests of Claude Code and agy with prompts, CSV, logs, SQL, `.env`, diffs and mails. {s['all'][0]:,} private values{f", and {s['refused']} requests that were not sent" if s['refused'] else ""}:", "",
-             "| Kind | Values | Masked by itself | | Masked or asked | Got through |", "|---|---|---|---|---|---|"]
-    for k, (n, alone, asked, through, _) in s["kinds"].items():
-        lines.append(f"| {KINDS[k]} | {n} | `{bar(alone)}` | {percent(alone)} | {percent(asked)} | {through} |")
-    n, alone, asked, through, _ = s["all"]
-    lines += [f"| **All** | **{n:,}** | `{bar(alone)}` | **{percent(alone)}** | **{percent(asked)}** | **{through}** |", "",
-              f"**Documents written by others**: {p['All']['documents']} from public test sets. This is the better guide to what your own documents would give, because the kinds of files above are ours and the detection was improved on them, with other people:", "",
-              "| Documents | Values | Masked by itself | | Masked or asked |", "|---|---|---|---|---|"]
-    for name, x in p.items():
-        _, n, share = x["table"][-1]
-        b = "**" if name == "All" else ""
-        lines.append(f"| {b}{name}{b} | {n:,} | `{bar(share['all'])}` | {b}{percent(share['all'])}{b} | {b}{percent(share['+asked'])}{b} |")
-    v = now["speed"]
-    lines += ["", f"**Speed** ({now['computer']}): a turn waits {v['turn']} ms more, 95% of them less than {v['slow turn']} ms. A new file of 10,000 characters takes {v['10000'] / 1000:.1f} s, a request already seen {v['again']} ms.", "",
-              f"**False alarms**: {f['in code']} in {f['code characters'] // 1000} KB of ordinary source code. File paths are hidden on purpose and not counted.", ""]
-    if len(all_results) > 1:
-        lines += ["| Version | Sessions, by itself | Sessions, got through | Public documents, by itself | False alarms in code |", "|---|---|---|---|---|"]
-        for r in reversed(all_results[-6:]):
-            _, n, share = r["public"]["All"]["table"][-1]
-            lines.append(f"| {r['version']} | {percent(r['sessions']['all'][1])} | {r['sessions']['all'][3]} of {r['sessions']['all'][0]:,} | {percent(share['all'])} | {r['false']['in code']} |")
-        lines.append("")
-    lines.append("\"Asked\" counts what the review window offers to hide, so it needs your yes. "
-                 "[Every value that got through](https://github.com/webinadvance/zytto/blob/main/bench/published/leaks.md) is listed, and the "
-                 "[guide](https://github.com/webinadvance/zytto/blob/main/GUIDE.md#how-much-it-catches) says how this is counted.")
+def readme(now):
+    s, p, f, v = now["sessions"], now["public"]["All"], now["false"], now["speed"]
+    _, n, share = p["table"][-1]
+    lines = [f"Version {now['version']}, {now['date']}, invented people only.", "",
+             "| Tested on | Private values | Hidden by itself | Hidden, or it asks you |", "|---|---|---|---|",
+             f"| {p['documents']} public documents written by others | {n:,} | **{percent(share['all'])}** | {percent(share['+asked'])} |",
+             f"| {s['requests']} requests of our own test sessions | {s['all'][0]:,} | **{percent(s['all'][1])}** | {percent(s['all'][2])} |", "",
+             "**By kind of data**, in the public documents:", "", "| Kind | Values | Hidden by itself | |", "|---|---|---|---|"]
+    lines += [f"| {name.capitalize()} | {n} | `{bar(share['all'])}` | {percent(share['all'])} |" for name, n, share in p["table"][:-1]]
+    lines += ["", f"**Speed**, {now['computer']}:", "", "| What | Extra time |", "|---|---|",
+              f"| A usual turn | {v['turn'] / 1000:.1f} s |", f"| A slow turn (1 in 20 takes longer) | {v['slow turn'] / 1000:.1f} s |",
+              f"| A new file of 10,000 characters | {v['10000'] / 1000:.1f} s |", f"| Something it has seen before | {v['again'] / 1000:.3f} s |", "",
+              f"**False alarms**: {f['in code']} in {f['code characters'] // 1000} KB of source code.", "",
+              "[All results, and how to repeat them](https://github.com/webinadvance/zytto/blob/main/GUIDE.md#how-much-it-catches)"]
     return "\n".join(lines)
 
 
-def guide(now):
-    lines = ["Public documents, by kind and by part:", "", "| Kind | Values | Rizzo | GLiNER2 | Rules | All | Asked |", "|---|---|---|---|---|---|---|"]
-    for name, n, share in now["public"]["All"]["table"]:
+def guide(all_results):
+    now = all_results[-1]
+    s, p, f, v = now["sessions"], now["public"], now["false"], now["speed"]
+    lines = [f"Version {now['version']}, {now['date']}, on invented people only.", "",
+             f"**Working sessions**: {s['requests']} requests of Claude Code and agy with prompts, CSV, logs, SQL, `.env`, diffs and mails. {s['all'][0]:,} private values{f", and {s['refused']} requests that were not sent" if s['refused'] else ""}:", "",
+             "| Kind | Values | By itself | Asked | Got through |", "|---|---|---|---|---|"]
+    lines += [f"| {KINDS[k]} | {n} | {percent(a)} | {percent(b)} | {through} |" for k, (n, a, b, through, _) in s["kinds"].items()]
+    n, a, b, through, _ = s["all"]
+    lines += [f"| **All** | **{n:,}** | **{percent(a)}** | **{percent(b)}** | **{through}** |", "",
+              f"**Documents written by others**: {p['All']['documents']} from public test sets. This is the better guide to what your own documents would give.", "",
+              "| Documents | Values | By itself | Asked |", "|---|---|---|---|"]
+    for name, x in p.items():
+        _, n, share = x["table"][-1]
+        b = "**" if name == "All" else ""
+        lines.append(f"| {b}{name}{b} | {n:,} | {b}{percent(share['all'])}{b} | {b}{percent(share['+asked'])}{b} |")
+    lines += ["", f"**Speed** ({now['computer']}): a turn waits {v['turn']} ms more, 95% of them less than {v['slow turn']} ms. A new file of 10,000 characters takes {v['10000'] / 1000:.1f} s, a request already seen {v['again']} ms.", "",
+              f"**False alarms**: {f['in code']} in {f['code characters'] // 1000} KB of ordinary source code. File paths are hidden on purpose and not counted.", "",
+              "| Version | Sessions, by itself | Sessions, got through | Public documents, by itself | False alarms in code |", "|---|---|---|---|---|"]
+    for r in reversed(all_results[-6:]):
+        _, n, share = r["public"]["All"]["table"][-1]
+        lines.append(f"| {r['version']} | {percent(r['sessions']['all'][1])} | {r['sessions']['all'][3]} of {r['sessions']['all'][0]:,} | {percent(share['all'])} | {r['false']['in code']} |")
+    lines += ["", "Public documents, by kind and by part:", "", "| Kind | Values | Rizzo | GLiNER2 | Rules | All | Asked |", "|---|---|---|---|---|---|---|"]
+    for name, n, share in p["All"]["table"]:
         b = "**" if name == "TOTAL" else ""
         lines.append(f"| {b}{name.capitalize()}{b} | {n} | " + " | ".join(percent(share[x]) for x in public.PARTS) + " |")
     lines += ["", "Working sessions, by what was sent, the worst first:", "", "| Sent | Values | By itself | Asked | Got through |", "|---|---|---|---|---|"]
-    lines += [f"| `{k}` | {n} | {percent(a)} | {percent(b)} | {through} |" for k, (n, a, b, through, _) in now["sessions"]["places"].items()]
+    lines += [f"| `{k}` | {n} | {percent(a)} | {percent(b)} | {through} |" for k, (n, a, b, through, _) in s["places"].items()]
     return "\n".join(lines)
 
 
@@ -197,15 +203,15 @@ def main():
     now, visible = run(Engine([Rizzo(), Gliner()], b"x" * 32), args.quick)
     now = {"version": version, **now}
     if args.print or args.quick:
-        print(readme([now]), guide(now), leaks(version, visible), sep="\n\n")
+        print(readme(now), guide([now]), leaks(version, visible), sep="\n\n")
         return
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{version}.json").write_text(json.dumps(now, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     number = lambda p: [int(x) for x in re.findall(r"\d+", p.stem)]  # noqa: E731
     every = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"), key=number)]
-    put(ROOT / "README.md", readme(every))
+    put(ROOT / "README.md", readme(every[-1]))
     if every[-1]["version"] == version:
-        put(ROOT / "GUIDE.md", guide(now))
+        put(ROOT / "GUIDE.md", guide(every))
         (RESULTS / "leaks.md").write_text(leaks(version, visible), encoding="utf-8")
 
 

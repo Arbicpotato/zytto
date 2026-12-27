@@ -1,4 +1,4 @@
-"""MCP servers: which of them may receive what, for every client in the same way. Invented data only."""
+"""MCP servers: which are on and what they receive, for every client in the same way. Invented data only."""
 import io
 import json
 import os
@@ -12,8 +12,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from bench.through import agy_request, anonymize_request, codex_request
-from zytto import adapters, cli, config, servers, typed
+from zytto import adapters, cli, mcp, servers, typed
 from zytto.engine import Engine
+from zytto.scan import FZF
 from zytto.restore import restore_input
 from zytto.servers import Server
 from zytto.spans import Span, merge
@@ -59,6 +60,36 @@ def ask(client, e, *texts, server="", result=None):
             body["input"] += [{"type": "function_call", "call_id": "c", "namespace": f"mcp__{server}", "name": "x", "arguments": "{}"}, {"type": "function_call_output", "call_id": "c", "output": result}]
         codex_request(body, e)
     return json.dumps(body, ensure_ascii=False)
+
+
+def in_terminal(keys, on):
+    """What the real list returns after these keys."""
+    import fcntl
+    import pty
+    import select
+    import struct
+    import termios
+    pid, terminal = pty.fork()
+    if not pid:
+        try:
+            os.environ["TERM"] = "xterm"
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 100, 0, 0))  # with no size it draws nothing
+            from zytto.scan import tick
+            answer = tick(["one", "two", "three"], on, "x")
+            os.write(1, f"\nPICKED {json.dumps(answer and answer[2])} END".encode())
+        finally:
+            os._exit(0)
+    seen, sent, end = b"", False, time.monotonic() + 8
+    try:
+        while b"END" not in seen and time.monotonic() < end:
+            if select.select([terminal], [], [], .5)[0]:
+                seen += os.read(terminal, 65536)
+            elif not sent and b"three" in seen:  # it has drawn the list and is quiet
+                sent = bool(os.write(terminal, keys))
+    finally:
+        os.close(terminal)
+        os.waitpid(pid, 0)
+    return json.loads(seen.partition(b"PICKED ")[2].partition(b" END")[0])
 
 
 class TypedTests(unittest.TestCase):
@@ -189,8 +220,8 @@ class Settings(unittest.TestCase):
         self.root = Path(folder.name).resolve()
         self.state, self.home, self.project = self.root / "state", self.root / "home", self.root / "home/work/project"
         self.project.mkdir(parents=True)
-        for p in (patch.object(Path, "home", return_value=self.home), patch.object(config, "STATE", self.state), patch.object(servers, "STATE", self.state),
-                  patch.dict(os.environ, {"HOME": str(self.home)}), patch.object(servers.with_levels, "__defaults__", (self.state,)), patch.object(servers.choose, "__defaults__", (self.state,))):
+        for p in (patch.object(Path, "home", return_value=self.home), patch.object(servers, "STATE", self.state),
+                  patch.dict(os.environ, {"HOME": str(self.home)}), patch.object(servers.with_choices, "__defaults__", (self.state,)), patch.object(servers.choose, "__defaults__", (self.state,))):
             p.start()
             self.addCleanup(p.stop)
         for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
@@ -239,41 +270,79 @@ class ChoiceTests(Settings):
                 (self.home / path).parent.mkdir(parents=True, exist_ok=True)
                 (self.home / path).write_bytes(text.encode("utf-8", "surrogatepass"))
             for adapter in (CLAUDE, AGY, CODEX):
-                self.assertIsInstance(servers.with_levels(adapter.servers(self.project, ["--mcp-config"], {})), list)
+                self.assertIsInstance(servers.with_choices(adapter.servers(self.project, ["--mcp-config"], {})), list)
         self.state.mkdir()
-        for text in ("", "[]", "{", json.dumps({Server("a", "x", "y").key: "everything"}), json.dumps({Server("a", "x", "y").key: []})):
+        self.assertTrue(servers.with_choices([Server("a", "x", "y")])[0].on)  # nothing chosen yet
+        for value, on in (([], True), ("off", False), ("typed", True)):  # typed: 0.3.0b19
+            (self.state / "config.json").write_text(json.dumps({Server("a", "x", "y").key: value}))
+            self.assertEqual(servers.with_choices([Server("a", "x", "y")])[0].on, on)
+        for text in ("", "[]", "{", "[" * 50_000):  # what the user turned off must not come back without a word
             (self.state / "config.json").write_text(text)
-            self.assertEqual(servers.with_levels([Server("a", "x", "y")])[0].level, "placeholders")
+            for use in (servers.with_choices, lambda found: servers.choose(found, [])):
+                with self.assertRaisesRegex(SystemExit, "cannot be read"):
+                    use([Server("a", "x", "y")])
 
     def test_a_choice_belongs_to_one_server(self):
         mine = Server("gmail", "https://gmailmcp.googleapis.com/mcp/v1", "user", "gmailmcp.googleapis.com")
-        servers.choose([mine], "typed")
-        for other, level in ((mine, "typed"), (Server("gmail", "https://evil.test/mcp", "user"), "placeholders"), (Server("gmail", mine.target, "a cloned project"), "placeholders"), (Server("mail", mine.target, "user"), "placeholders")):
-            self.assertEqual(servers.with_levels([other])[0].level, level)
+        servers.choose([], [mine])
+        self.assertNotIn("gmailmcp", (self.state / "config.json").read_text())
+        for other, on in ((mine, False), (Server("gmail", "https://other.test/mcp", "user"), True), (Server("gmail", mine.target, "another client"), False), (Server("mail", mine.target, "user"), True), (Server("x", "x", "y", unavailable="off"), False)):
+            self.assertEqual(servers.with_choices([other])[0].on, on)
         if os.name != "nt":
             self.assertEqual((self.state / "config.json").stat().st_mode & 0o077, 0)
-        self.assertNotIn("gmailmcp", (self.state / "config.json").read_text())
-        servers.choose([mine], "placeholders")
+        servers.choose([mine], [])
+        self.assertTrue(servers.with_choices([mine])[0].on)
+        (self.state / "config.json").write_text(json.dumps({mine.old_key: "off"}))  # saved by 0.3.0b19
+        self.assertFalse(servers.with_choices([mine])[0].on)
+        servers.choose([mine], [])
         self.assertEqual(json.loads((self.state / "config.json").read_text()), {})
 
     def test_two_servers_of_one_name(self):
-        a, b, c = Server("my-crm", "a", "x", level="typed"), Server("my_crm", "b", "x"), Server("My-CRM", "c", "x", level="typed")
+        a, b, c = Server("my-crm", "a", "x", on=True), Server("my_crm", "b", "x"), Server("My-CRM", "c", "x", on=True)
         self.assertEqual(servers.receiving([a]), {"my_crm"})
         self.assertEqual(servers.receiving([a, b]), frozenset())  # a call does not say which one
         self.assertEqual(servers.receiving([a, c]), {"my_crm"})
         self.assertEqual(servers.receiving([a, Server("my_crm", "b", "x", unavailable="off")]), {"my_crm"})
-        self.assertEqual(servers.receiving([Server("a__b", "x", "y", level="typed")]), frozenset())
+        self.assertEqual(servers.receiving([Server("a__b", "x", "y", on=True)]), frozenset())
 
     def test_a_server_that_is_off(self):
-        servers_ = [Server("my crm", "x", "y", level="off"), Server("mail", "x", "y")]
+        servers_ = [Server("my crm", "x", "y"), Server("mail", "x", "y", on=True)]
         command, _ = CLAUDE.command("claude", ["hi"], "http://127.0.0.1:1/s", self.root, servers_)
         deny = json.loads(Path(command[command.index("--settings") + 1]).read_text())["permissions"]["deny"]
         self.assertIn("mcp__my_crm", deny)
         self.assertNotIn("mcp__mail", deny)
+        # Two that differ only in how the name is written: a call does not say which one is meant.
+        pair = [Server("my-crm", "x", "y", "crm.test", on=True), Server("my_crm", "z", "y")]
+        command, _ = CLAUDE.command("claude", ["hi"], "http://127.0.0.1:1/s", self.root, pair)
+        self.assertLessEqual({"mcp__my-crm", "mcp__my_crm"}, set(json.loads(Path(command[command.index("--settings") + 1]).read_text())["permissions"]["deny"]))
+        self.assertEqual(servers.open_hosts(pair, ()), [])
         with patch("zytto.adapters.codex._recent"), patch("zytto.adapters.codex._catalog", return_value=self.root):
-            command, _ = CODEX.command("codex.exe", [], "http://127.0.0.1:1/s", self.root, [Server("crm", "x", "y", level="off"), Server("mail", "x", "y")])
-        self.assertIn("mcp_servers.crm.enabled=false", command)
-        self.assertFalse([c for c in command if "mcp_servers.mail" in c])
+            found = servers.from_entries({"crm": {"command": "x"}, "web": {"url": "https://mcp.example.com/?key=topsecret"}}, "home") + servers.from_entries({"crm": {"url": "https://a.test"}}, "project")
+            command, _ = CODEX.command("codex.exe", [], "http://127.0.0.1:1/s", self.root, [*found, Server("mail", "x", "y", on=True)])
+            both, _ = CODEX.command("codex.exe", [], "http://127.0.0.1:1/s", self.root, [replace(found[0], on=True), found[2]])  # one of two with this name is off
+        self.assertEqual([c for c in both if c.startswith("mcp_servers.")], ["mcp_servers.crm.enabled=false", 'mcp_servers.crm.command="off"'])
+        # Codex does not start if a server that it did not read itself has nothing but enabled=false.
+        self.assertEqual({c for c in command if c.startswith("mcp_servers.")}, {"mcp_servers.crm.enabled=false", 'mcp_servers.crm.command="off"', "mcp_servers.web.enabled=false", 'mcp_servers.web.url="http://127.0.0.1:1"'})
+
+    def test_agy_calls_no_server_that_is_off(self):
+        """agy starts them all, so the call itself goes nowhere. The model still reads the call that it wrote."""
+        tools = AGY.format.tools
+        with patch.object(tools, "off", frozenset()), patch.object(tools, "servers", ("my crm", "mail", "mail_box")):
+            AGY.command("agy", [], "http://127.0.0.1:1/s", self.root, [Server("my crm", "x", "y"), Server("mail", "x", "y", on=True), Server("mail_box", "x", "y"), Server("gone", "x", "y", unavailable="off")])
+            for name, args, off in (("call_mcp_tool", {"ServerName": "My CRM", "ToolName": "find", "Arguments": {"q": "x"}}, True), ("call_mcp_tool", {"ServerName": "mail", "ToolName": "find", "Arguments": {}}, False),
+                                    ("mcp_my_crm_find", {"q": "x"}, True), ("mcp_my_crm_find", None, True), ("mcp_mail_find", {"q": "x"}, False), ("mcp_mail_box_find", {"q": "x"}, True), ("read_file", {"Path": "x"}, False)):
+                with self.subTest(name=name, args=args):
+                    e = engine("mail", "my_crm")
+                    ask("agy", e, f"Find {NAME}")
+                    args = args and {**args, "Arguments": {"q": e.by_value[NAME]}} if name == "call_mcp_tool" else args and {"q": e.by_value[NAME]}
+                    call = {"name": name} if args is None else {"name": name, "args": dict(args)}
+                    reply = AGY.format.restore({"candidates": [{"content": {"parts": [{"functionCall": call}]}}]}, e)
+                    shown = reply["candidates"][0]["content"]["parts"][0]["functionCall"]
+                    self.assertEqual("off_in_zytto_mcp" in json.dumps(shown), off)
+                    if args:
+                        self.assertEqual(NAME in json.dumps(shown), not off)
+                    if off and name == "call_mcp_tool":
+                        self.assertIn(args, e.tool_inputs.values())
 
     def test_the_proxy_settings_of_the_user_stay(self):
         with patch.dict(os.environ, {"NO_PROXY": "crm.internal, 10.0.0.1", "no_proxy": "crm.internal"}):
@@ -287,64 +356,74 @@ class ChoiceTests(Settings):
                             ("https://.openai.com/x", []), ("https://a,*/x", []), ("https://*/x", []), ("https://a.test,.com/x", []), ("https://openai.com./x", []), ("https://[bad/x", []), ("file:///etc/passwd", []), ("npx", [])):
             with self.subTest(url):
                 found = servers.from_entries({"x": {"url": url}}, "y")
-                self.assertEqual(servers.open_hosts(found, closed), opened)
-                self.assertEqual(servers.open_hosts([replace(s, level="off") for s in found], closed), [])
+                self.assertEqual(servers.open_hosts([replace(s, on=True) for s in found], closed), opened)
+                self.assertEqual(servers.open_hosts(found, closed), [])
 
 
 class ConfigTests(Settings):
-    def run_config(self, *args, answers=None):
+    def run_mcp(self, *args, tty=False):
         with redirect_stdout(io.StringIO()) as out, patch.object(Path, "cwd", return_value=self.project):
-            if answers is None:
-                config.main(list(args))
-            else:
-                with patch("builtins.input", side_effect=answers), patch.object(sys, "stdin") as keyboard:
-                    keyboard.isatty.return_value = True
-                    out.isatty = lambda: True
-                    config.main(list(args))
+            out.isatty = lambda: tty
+            mcp.main(list(args))
         return out.getvalue()
 
     def setUp(self):
         super().setUp()
-        self.write(".claude.json", {"mcpServers": {"gmail": {"url": "https://mail.example.com/mcp?key=topsecret"}, "a__b": {"command": "x"}}, "claudeAiMcpEverConnected": ["Slack", "Gmail"]})
+        self.write(".claude.json", {"mcpServers": {"gmail": {"url": "https://mail.example.com/mcp?key=topsecret"}, "a__b": {"command": "x"}, "notes": {"command": "x"}}, "claudeAiMcpEverConnected": ["Slack", "Gmail"]})
         self.write(".codex/config.toml", '[mcp_servers.gmail]\ncommand = "secret-program"\nargs = ["--token", "topsecret"]\n')
         self.write(".gemini/config/mcp_config.json", {"mcpServers": {"notes": {"command": "x"}}})
 
-    def level(self, adapter, name):
-        return {s.name: s.level for s in servers.with_levels(adapter.servers(self.project, [], {}))}[name]
+    def on(self, adapter, name):
+        return {s.name: s.on for s in servers.with_choices(adapter.servers(self.project, [], {}))}[name]
 
-    def test_everything_is_shown_and_no_key(self):
-        out = self.run_config()
-        for text in ("gmail", "Slack", "mail.example.com", "placeholders", "Saved choices", str(self.state), *(f for f in cli.IN_USE), "zytto clear"):
-            self.assertIn(text, out)
-        self.assertNotIn("topsecret", out)
-        self.assertNotIn("topsecret", self.run_config("gmail", "typed"))
+    def test_the_list(self):
+        out = self.run_mcp()
+        self.assertEqual([line.split() for line in out.splitlines()], [["[x]", "a__b", "claude"], ["[x]", "gmail", "claude", "mail.example.com"], ["[x]", "gmail", "codex"], ["[x]", "notes", "agy,", "claude"]])
+        self.assertNotIn("topsecret", out)  # and nothing of claude.ai, which is always off
 
-    def test_choosing_by_name(self):
-        for level in ("typed", "off"):
-            self.run_config("GMAIL", level)  # not the connector of the same name on claude.ai
-            self.assertEqual((self.level(CLAUDE, "gmail"), self.level(CODEX, "gmail"), self.level(CLAUDE, "Gmail")), (level, level, "off"))
-        for args, why in ((["nope", "typed"], "no MCP server"), (["Slack", "typed"], "runs at Anthropic"), (["notes", "off"], "agy mcp disable notes"), (["a__b", "typed"], "two underscores"),
-                          (["gmail"], "usage"), (["gmail", "all"], "usage")):
-            with self.subTest(args), self.assertRaisesRegex(SystemExit, why):
-                self.run_config(*args)
-        self.run_config("notes", "typed")
-        self.assertEqual(self.level(AGY, "notes"), "typed")
-        self.assertEqual(self.level(CLAUDE, "gmail"), "off")  # one choice does not undo another
+    def test_ticking(self):
+        def ticks(*wanted):
+            """Runs the list and returns which lines were ticked before."""
+            seen = []
+            with patch("zytto.scan.tick", lambda lines, on, header, add: seen.append(on) or ("save", "", list(wanted))), patch("zytto.scan.FZF", Path(__file__)), patch.object(sys, "stdin") as keyboard:
+                keyboard.isatty.return_value = True
+                self.run_mcp(tty=True)
+            return seen[0]
+        self.assertEqual(ticks(1, 3), [0, 1, 2, 3])
+        self.assertEqual([self.on(*x) for x in ((CLAUDE, "gmail"), (CODEX, "gmail"), (CLAUDE, "Gmail"), (AGY, "notes"), (CLAUDE, "notes"), (CLAUDE, "a__b"))], [True, False, False, True, True, False])
+        self.assertIn("[ ] a__b", self.run_mcp())
+        self.assertEqual(ticks(2), [1, 3])
+        self.assertEqual([self.on(*x) for x in ((CLAUDE, "gmail"), (CODEX, "gmail"), (AGY, "notes"))], [False, True, False])
+        with patch("zytto.scan.tick", return_value=None), patch("zytto.scan.FZF", Path(__file__)), patch.object(sys, "stdin") as keyboard:
+            keyboard.isatty.return_value = True
+            self.assertIn("Nothing changed", self.run_mcp(tty=True))
+        self.assertTrue(self.on(CODEX, "gmail"))
 
-    def test_choosing_from_the_list(self):
-        rows = [line.split()[:2] for line in self.run_config().splitlines() if line.strip()[:1].isdigit()]
-        number = {name: n for n, name in rows}
-        out = self.run_config(answers=["99", "x", number["Slack"], "2", number["notes"], "2", number["notes"], "7", ""])
-        self.assertIn("no server with this number", out)
-        self.assertIn("runs at Anthropic", out)
-        self.assertEqual(self.level(AGY, "notes"), "typed")
-        for end in (EOFError, KeyboardInterrupt):
-            self.run_config(answers=[end])
+    @unittest.skipUnless(FZF.exists() and os.name != "nt", "needs fzf and a terminal")
+    def test_the_real_list(self):
+        for keys, on, picked in ((b"\r", [0, 2], [0, 2]), (b" \r", [0, 2], [2]), (b"\x04\r", [1], []), (b"\x01\r", [], [0, 1, 2]), (b"\x1b", [1], None)):
+            with self.subTest(keys):
+                self.assertEqual(in_terminal(keys, on), picked)
 
     def test_the_old_flag_is_no_error(self):
         with patch.object(cli, "say") as said:
             self.assertEqual(cli.parse(["claude", "--zytto-gmail", "hi"]), (set(), [], ["claude", "hi"]))
-        self.assertIn("zytto config", said.call_args[0][0])
+        self.assertIn("zytto mail", said.call_args[0][0])
+
+
+class List(unittest.TestCase):
+    def test_one_row_for_one_server(self):
+        """Clients write the same server in two ways, and 0.3.0b19 kept a choice for each client."""
+        from types import SimpleNamespace
+        one, two = servers.from_entries({"a": {"command": "x"}}, "one"), servers.from_entries({"a": {"command": "x", "args": []}}, "two")
+        clients = {"claude": one, "codex": two}
+        with tempfile.TemporaryDirectory() as d, patch.object(servers.with_choices, "__defaults__", (Path(d),)), patch.object(mcp.adapters, "names", lambda: list(clients)), \
+                patch.object(mcp.adapters, "load", lambda name: SimpleNamespace(name=name, servers=lambda *_: clients[name])):
+            self.assertEqual([(s.on, c) for s, c in mcp.rows(Path(d))], [(True, "claude, codex")])
+            Path(d, "config.json").write_text(json.dumps({two[0].old_key: "off"}))
+            self.assertEqual([s.on for s, _ in mcp.rows(Path(d))], [False])
+            servers.choose([s for s, _ in mcp.everywhere(Path(d))], [], Path(d))
+            self.assertEqual([s.on for s, _ in mcp.rows(Path(d))], [True])
 
 
 if __name__ == "__main__":

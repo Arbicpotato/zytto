@@ -48,8 +48,8 @@ class Adapter(ABC):
     headers: re.Pattern  # the request headers that are passed on. Any other stays here
     query: dict[str, str] = {}  # the same for the query: name and the form of its value
     waiting: dict[str, str] = {}  # environment that keeps the client from giving up while the user is choosing
+    for_user: tuple[str, ...] = ()  # what its "mcp add" needs to add a server for every folder
     helper = ""  # the header that marks a request of a helper of the model, whose prompt the model wrote and not the user
-    can_leave_out = True  # can one MCP server be off in a single session?
     public: re.Pattern | None = None  # names in calls without a conversation that may hold a long number, such as those of cloud projects
 
     # -- starting the client
@@ -61,7 +61,7 @@ class Adapter(ABC):
         return shutil.which(self.name)
 
     def servers(self, folder: Path, args: list[str], env: dict[str, str]) -> list[Server]:
-        """The MCP servers that the client would start in this folder. One that is not named here works too, and gets placeholders."""
+        """The MCP servers that the client would start in this folder. One that is not named here works too, and gets only what it returned itself."""
         return []
 
     @abstractmethod

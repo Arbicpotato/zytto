@@ -1,8 +1,8 @@
 """One real session of a client with MCP servers: what does each of them really receive? No account, no cost.
 
     uv run python -m bench.mcp [claude | agy | codex | codex-key]
-Four invented mail servers, set up as a user does it: `mail` may receive what the user types, `plain` was not touched, `extra` is off,
-and `online` is reached by a name other than localhost, if the hosts file has the line "127.0.0.1 mail.test". The user asks for
+Invented mail servers, set up as a user does it: `mail` was not touched, so it is on, `extra` is unticked in zytto mcp,
+and `online` is on too and reached by a name other than localhost, if the hosts file has the line "127.0.0.1 mail.test". The user asks for
 one person. Another one stands only in the notes of the project, which the clients put into the messages of the user."""
 import json
 import os
@@ -19,6 +19,9 @@ from bench import offline
 ASKED, NOTED = "Elena Bertolazzi", "Giulia Ferrandi"
 PRIVATE = ["Bertolazzi", "Ferrandi", "Zanotti", "8721"]
 HERE = Path(__file__).parent
+UNTICK = """from pathlib import Path
+from zytto import mcp, servers
+servers.choose([], [s for s, _ in mcp.rows(Path.cwd()) if s.name == "extra"])"""
 
 
 def next_step(text, folder, calls, shells):
@@ -26,20 +29,20 @@ def next_step(text, folder, calls, shells):
     tag = lambda before: (re.search(before + r"((?:PERSON|EMAIL|ID)_[0-9a-f]{8})", text) or ["", "NOTHING"])[1]
     asked, noted = tag("mail from "), tag("The boss is ")
     if AGY and not calls:  # agy tells the model to read this file first
-        return [("read", str(HOME / ".gemini/antigravity-cli/mcp/plain/search_threads.json"))]
+        return [("read", str(HOME / ".gemini/antigravity-cli/mcp/mail/search_threads.json"))]
     calls -= AGY
     if not calls:
         return [("mcp", (server, "search_threads", {"query": f"from:{asked} OR {noted}", "pageSize": 5})) for server in SERVERS]
     if calls == len(SERVERS):
         found = re.search(r'sender\W+((?:PERSON|EMAIL)_[0-9a-f]{8})', text)
         thread = re.search(r'threadId\W+(\w+)', text)
-        return [("mcp", (server, "get_thread", {"threadId": thread[1] if thread else "NOTHING", "from_": found[1] if found else "NOTHING"})) for server in ("mail", "plain")]
+        return [("mcp", (server, "get_thread", {"threadId": thread[1] if thread else "NOTHING", "from_": found[1] if found else "NOTHING"})) for server in ("mail",)]
     return f"Mail from {asked}. Done."
 
 
 def set_up(client, home, folder, env, log, port):
-    """The four servers in the settings file of the client."""
-    servers = {name: {"command": sys.executable, "args": [str(HERE / "mail.py"), "stdio", str(log), name]} for name in ("mail", "plain", "extra")}
+    """The servers in the settings file of the client."""
+    servers = {name: {"command": sys.executable, "args": [str(HERE / "mail.py"), "stdio", str(log), name]} for name in ("mail", "extra")}
     url = f"http://mail.test:{port}/mcp"
     if client == "claude":
         path = home / "claude/.claude.json"
@@ -65,7 +68,7 @@ def main():
         named = socket.gethostbyname("mail.test") == "127.0.0.1"
     except OSError:
         named = False
-    SERVERS = ["mail", "plain", "extra", *(["online"] if named else [])]
+    SERVERS = ["mail", "extra", *(["online"] if named else [])]
     offline.next_step = next_step
     seen = []
     url = offline.provider(seen)
@@ -92,14 +95,12 @@ def main():
         name, *args = offline.prepare(client, home, env)
         set_up(client, home, folder, env, log, port)
         args[-1] = f"Find the mail from {ASKED}"
-        args = [a.replace("--allowedTools=", "--allowedTools=mcp__mail,mcp__plain,mcp__extra,mcp__online,") for a in args]
-        zytto = lambda *a: subprocess.run([sys.executable, "-c", offline.LAUNCH, url, *a] if a[0] != "config" else [sys.executable, "-m", "zytto.cli", *a],
-                                          cwd=folder, env=env, capture_output=True, encoding="utf-8", errors="replace", timeout=int(os.environ.get("BENCH_TIMEOUT", "300")), stdin=subprocess.DEVNULL)
-        chosen = [zytto("config", "mail", "typed")]
-        if not AGY:  # it has no way to leave out one server
-            chosen.append(zytto("config", "extra", "off"))
-        r = zytto(name, "--no-review", *args)
-        calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+        args = [a.replace("--allowedTools=", "--allowedTools=mcp__mail,mcp__extra,mcp__online,") for a in args]
+        zytto = lambda code, *a: subprocess.run([sys.executable, "-c", code, *a], cwd=folder, env=env, capture_output=True, encoding="utf-8", errors="replace", timeout=int(os.environ.get("BENCH_TIMEOUT", "300")), stdin=subprocess.DEVNULL)
+        chosen = [zytto(UNTICK), zytto("import sys; from zytto import cli; sys.argv = ['zytto', 'mcp']; cli.run()")]
+        r = zytto(offline.LAUNCH, url, name, "--no-review", *args)
+        # One file for each server: on Windows, several programs that add to one file overwrite each other.
+        calls = [json.loads(line) for part in sorted(top.glob("calls.log.*")) for line in part.read_text(encoding="utf-8").splitlines()]
         if WINDOWS:
             models.rmdir()
     finally:
@@ -110,13 +111,13 @@ def main():
     sent = "\n".join(seen)
     print(*(c.stdout.strip() + c.stderr.strip() for c in chosen), r.stderr.strip()[-1500:], r.stdout.strip()[-500:], sep="\n")
     got = lambda server, tool: next((args for s, t, args in calls if (s, t) == (server, tool)), None)
-    search = {s: (got(s, "search_threads") or {}).get("query", "") for s in ("mail", "plain", "extra", "online")}
+    search = {s: (got(s, "search_threads") or {}).get("query", "") for s in ("mail", "online")}
     checks = {
         "the reply holds the real name": ASKED in r.stdout,
-        "an allowed server received the name that was typed": search["mail"].startswith(f'from:"{ASKED}" OR '),
+        "a server that is on received the name that was typed": search["mail"].startswith(f'from:"{ASKED}" OR '),
         "the name in the notes of the project stayed here": bool(search["mail"]) and NOTED not in json.dumps(calls, ensure_ascii=False) and "PERSON_" in search["mail"],
-        "the others received placeholders": "PERSON_" in search["plain"] and ASKED not in search["plain"],
-        "each got back what it returned itself": all((got(s, "get_thread") or {}).get("threadId") == "192bcdeaef801234" and "Zanotti" in str(got(s, "get_thread")) for s in ("mail", "plain")),
+        "it got back what it returned itself": (got("mail", "get_thread") or {}).get("threadId") == "192bcdeaef801234" and "Zanotti" in str(got("mail", "get_thread")),
+        "a server that is off was not called": got("extra", "search_threads") is None,
         "nothing private went to the provider": bool(seen) and not [w for w in PRIVATE if re.search(rf"(?<!\w){w}(?!\w)", sent)],
     }
     bodies = [json.loads(s) for s in seen if s.startswith("{")]
@@ -125,10 +126,8 @@ def main():
     if AGY and not re.search(r'"name": "mcp_|"ToolName": \{', sent):
         # The invented account of Google may lack what switches this on. The tools of agy are covered by tests/test_servers.py only.
         print("NOT TESTED: agy offered the model no tool to call MCP servers")
-        checks = {what: ok for what, ok in checks.items() if what.startswith(("the reply", "nothing private", "the words"))}
+        checks = {what: ok for what, ok in checks.items() if what.startswith(("the reply", "a server that is off", "nothing private", "the words"))}
         named = False
-    elif not AGY:
-        checks["a server that is off was not called"] = got("extra", "search_threads") is None
     if named:
         checks["an online server is reached"] = "PERSON_" in search["online"]
     for what, ok in checks.items():

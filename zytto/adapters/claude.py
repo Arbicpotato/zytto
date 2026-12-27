@@ -11,7 +11,7 @@ from . import Adapter, Route, off
 from .. import WINDOWS, system
 from ..formats import MCP_NOTE, SHELL_NOTE, Notes
 from ..formats.anthropic import Anthropic
-from ..servers import Server, from_entries, read
+from ..servers import Server, from_entries, left_out, plain, read
 
 NOTE = ("Some names, contacts, IDs and secrets in this conversation are replaced by placeholders such as "
         "PERSON_1a2b3c4d or SECRET_5e6f7a8b. Treat each one as the real value and copy it exactly; never invent, "
@@ -75,6 +75,7 @@ class Claude(Adapter):
     query = dict.fromkeys(("beta", "limit", "after_id", "before_id"), r"[\w-]{1,80}")
     waiting = {"API_TIMEOUT_MS": "3600000"}
     helper = "x-claude-code-agent-id"
+    for_user = ("--scope", "user")
 
     def check(self, args, env, options):
         command = _command(args)
@@ -131,9 +132,10 @@ class Claude(Adapter):
         # What the user has there stays: an MCP server in their own network may need it.
         own = ",".join(dict.fromkeys(["127.0.0.1", "localhost", "::1", *filter(None, re.split(r"[\s,]+", f"{os.environ.get('NO_PROXY', '')},{os.environ.get('no_proxy', '')}"))]))
         env = {"ANTHROPIC_BASE_URL": url, **dict.fromkeys(("NO_PROXY", "no_proxy"), own), "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
+        used = {plain(s.name) for s in servers if s.on}  # one of the user can have the name of a connector
         # Settings files must not be able to pick another provider either.
         settings = {"env": {**env, **{v: "0" for v in OTHER_PROVIDERS}}, "disableClaudeAiConnectors": True, "disableRemoteControl": True, "disableAgentView": True,
-                    "permissions": {"deny": DENIED_TOOLS + [f"mcp__{re.sub(r'[^A-Za-z0-9_-]', '_', s.name)}" for s in servers if s.level == "off"]},
+                    "permissions": {"deny": DENIED_TOOLS + [f"mcp__{re.sub(r'[^A-Za-z0-9_-]', '_', s.name)}" for s in servers if plain(s.name) in left_out(servers) or not s.on and plain(s.name) not in used]},
                     "skipWebFetchPreflight": True}
         path = folder / "settings.json"  # a file, because arguments are visible to every user of the machine
         path.write_text(json.dumps(settings))

@@ -16,7 +16,7 @@ from ..formats import MCP_NOTE, SHELL_NOTE, Notes, Tools
 from ..formats.gemini import Gemini
 from ..policy import LOCAL_TOOLS
 from ..restore import restore_input
-from ..servers import from_entries, open_hosts, plain, read
+from ..servers import from_entries, left_out, open_hosts, plain, read
 
 GEMINI_PATH = re.compile(r"/v1(?:beta|alpha)?/models/[\w.-]{1,80}:(generateContent|streamGenerateContent|countTokens)")
 GEMINI_LIST = re.compile(r"/v1(?:beta|alpha)?/models(?:/[A-Za-z0-9][\w.-]{0,79})?", re.A)
@@ -47,6 +47,8 @@ PATH_NOTE = (
 )
 
 
+OFF = "off_in_zytto_mcp"  # agy cannot leave out a server for one session, so a call to one that is off goes to this name, which does not exist
+
 # An MCP server cannot open these.
 CLOSED = ("daily-cloudcode-pa.googleapis.com", "cloudcode-pa.googleapis.com", "generativelanguage.googleapis.com", "aiplatform.googleapis.com", "play.googleapis.com", "antigravity.google")
 
@@ -55,11 +57,19 @@ class AgyTools(Tools):
     """A tool of an MCP server is called in two ways: by one tool for all, which gets ServerName, ToolName and Arguments and has another name
     in some versions, or as mcp_server_tool if it is marked as eager."""
     servers: tuple[str, ...] = ()  # those that are set up. Without them nobody can tell where the name of a server ends
+    off: frozenset[str] = frozenset()  # those that the user did not tick
+
+    def callable(self, name):
+        fits = self._fits(name)
+        return OFF if any(plain(s) in self.off for s in fits) else name  # if two fit, nobody can tell which one is meant
+
+    def _fits(self, name):
+        return [s for s in self.servers if len(name) > len(s) + 5 and plain(name).startswith(f"mcp_{plain(s)}_")]
 
     def source(self, name, args):
         if isinstance(args, dict) and isinstance(args.get("ServerName"), str):
             return args["ServerName"], args.get("ToolName", name)
-        fits = [s for s in self.servers if len(name) > len(s) + 5 and plain(name).startswith(f"mcp_{plain(s)}_")]
+        fits = self._fits(name)
         return (fits[0], name[len(fits[0]) + 5:]) if len(fits) == 1 else (None, name)
 
     def restore(self, engine, name, args):
@@ -67,12 +77,17 @@ class AgyTools(Tools):
             real = {k: engine.restore(args[k]) if isinstance(args[k], str) else args[k] for k in ("ServerName", "ToolName") if k in args}
             server, tool = self.source(name, real)
             inside = isinstance(args.get("Arguments"), dict)
-            given = restore_input(engine, f"mcp__{server}__{tool}", args["Arguments"] if inside else {k: v for k, v in args.items() if k not in real})
+            if plain(server) in self.off:  # nothing real goes into a call that fails
+                real, given = {"ServerName": OFF}, args["Arguments"] if inside else {}
+            else:
+                given = restore_input(engine, f"mcp__{server}__{tool}", args["Arguments"] if inside else {k: v for k, v in args.items() if k not in real})
             shown = {**args, **real, **({"Arguments": given} if inside else given)}
             if shown != args and not has_structured(json.dumps(args, ensure_ascii=False)):
                 with engine.lock:
                     engine.tool_inputs[canon(shown)] = args
             return shown
+        if self.callable(name) == OFF:
+            return args
         server, tool = self.source(name, args)
         if server:
             return restore_input(engine, f"mcp__{server}__{tool}", args, name)
@@ -119,7 +134,6 @@ class Agy(Adapter):
     gemini = "https://generativelanguage.googleapis.com"
     format = Gemini(Notes(NOTE, paths=PATH_NOTE), AgyTools(TOOLS))
     log = "agy.log"
-    can_leave_out = False
     headers = re.compile(r"(?i)authorization|user-agent|content-type|x-aicode-account-track|client-metadata|accept|"
                          r"x-goog-(?:api-key|ext-525006001-bin|request-reason|api-client|user-project|request-params)")
     query = {"alt": "sse"}
@@ -149,6 +163,7 @@ class Agy(Adapter):
         return found
 
     def command(self, binary, args, url, folder, servers=()):
+        self.format.tools.off = left_out(servers)
         # Keep the shared daemon out of this session. A conventional HTTP client trying
         # to use the default cloud endpoint directly must fail instead.
         env = {"CLOUD_CODE_URL": url, "GOOGLE_GEMINI_BASE_URL": url}

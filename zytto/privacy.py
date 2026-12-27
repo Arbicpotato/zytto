@@ -1,9 +1,11 @@
 """What the detectors miss in documents: names in file names, surnames after a title, dates, and values that OCR read slightly wrong."""
 import re
 import unicodedata
+from datetime import date
 
-from .policy import _DOCUMENT, COMMON, PLACEHOLDER
-from .spans import Span
+from .policy import _BIRTH, _DOCUMENT, CANON, COMMON, IGNORED, PLACEHOLDER
+from .spans import Span, grow_to_word
+from .text import trie_regex
 
 _WORD = r"[A-ZÀ-Þ][^\W\d_]{2,}(?:['’-][^\W\d_]+)*"
 _TITLE = re.compile(r"\b(?i:dr|dott|prof|avv)\.?(?i:ssa\.?)?[ \t]+(" + _WORD + r")(?:[ ](" + _WORD + r"))?")
@@ -27,7 +29,7 @@ def surnames(text, spans):
         names.add(match[2] or match[1])
     filenames = {word.casefold() for word, _ in filename_words(text)}
     for span in spans:
-        if span.label != "PERSON":
+        if span.label != "PERSON" or span.source == "here":  # a doubtful James May must not hide every "may"
             continue
         words = text[span.start:span.end].strip().split()
         if words and re.fullmatch(_WORD, words[-1]) and (
@@ -62,6 +64,66 @@ def also(text, spans):
     if firsts:
         for m in re.finditer(rf"(?<![\w@.-])(?:{'|'.join(map(re.escape, sorted(firsts, key=len, reverse=True)))})(?![\w@-]|\.\w)", text):
             yield Span(m.start(), m.end(), "PERSON", "column")
+
+
+_BESIDE = re.compile(r"[\s,;()/|-]{0,4}")  # between the parts of an address, also in a table
+_MONEY = re.compile(r"[$€£]|(?i:\b(?:eur|euro|usd|gbp|chf)\b)|^\s*\d{1,3}(?:[.,' ]?\d{3})*[.,]\d\d\s*$")
+_NAMED = re.compile(r"[A-ZÀ-Þ][^\n()\[\]{}<>=;$]{2,60}")
+_PRIVATE = {"PERSON", "EMAIL", "PHONE", "ADDRESS", "CF", "IBAN", "ID", "CARD", "ACCOUNT", "PLATE", "BIRTHDATE"}
+
+
+def _long_ago(day):
+    """At least ten years: not the date of today or of a contract."""
+    now = date.today().year
+    if year := re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", day):
+        return int(year[0]) <= now - 10
+    short = re.search(r"\d{1,2}[-/.]\d{1,2}[-/.](\d\d)(?!\d)", day)
+    return bool(short) and not now % 100 - 10 < int(short[1]) <= now % 100 + 1
+
+
+def unsure(text, models, spans, shown, known=()):
+    """What is hidden to be safe, only where it stands: doubtful findings, dates that a model takes for a birth date, and places
+    beside a street or in a text with other private data. shown(value): it must stay visible, as the user said.
+    known: values that have a placeholder. The AI must find a place under the same name again."""
+    def here(s, label):
+        a, b = grow_to_word(text, s.start, s.end)
+        value = text[a:b]
+        if b - a >= 2 and value.lower() not in COMMON and not PLACEHOLDER.search(value) and not shown(value, label):
+            return Span(a, b, label, "here", s.score)
+
+    found, places, dates = [], [], []
+    for s in models:
+        label = CANON.get(s.label, s.label)
+        if s.label in IGNORED:
+            places.append(s)
+        elif label == "BIRTHDATE":
+            dates.append(s)
+        elif s.source == "doubt" and not _MONEY.search(value := text[s.start:s.end]) and (label in ("PERSON", "ORG", "ADDRESS") or sum(c.isdigit() for c in value) >= 6):
+            found.append(here(s, label))
+    found = [s for s in found if s]
+    private = any(s.label in _PRIVATE for s in [*spans, *found])
+    for s in dates:
+        if _BIRTH.search(text[max(0, s.start - 60):s.end + 30]) or (private or s.score >= .5) and _long_ago(text[s.start:s.end]):
+            found += [x for x in [here(s, "BIRTHDATE")] if x]
+    near = [s for s in [*spans, *found] if s.label == "ADDRESS"]
+    if places:
+        found += [x for s in places if (private and s.label != "ZIPCODE" or text[s.start:s.end].strip() in known) and s.score >= .5 and re.search(r"[^\W\d_]{3}", text[s.start:s.end]) and (x := here(s, "ADDRESS"))]
+    left = [x for s in places if (x := here(s, "ADDRESS"))]
+    while left:  # street, postcode, town, province: each one brings the next
+        starts, ends = {s.start for s in near}, {s.end for s in near}
+        reached = [s for s in left if any(s.start - n in ends and _BESIDE.fullmatch(text, s.start - n, s.start) or s.end + n in starts and _BESIDE.fullmatch(text, s.end, s.end + n) for n in range(5))]
+        if not reached:
+            break
+        found += reached
+        near, gone = reached, {*reached}
+        left = [s for s in left if s not in gone]
+    # A name that a model saw at one place stands for the same at the others.
+    names = {v: s.label for s in [*spans, *found] if s.label in ("PERSON", "ORG") and _NAMED.fullmatch(v := text[slice(*grow_to_word(text, s.start, s.end))])
+             and v.lower() not in COMMON and not shown(v, s.label)}
+    names = {v.upper(): label for v, label in names.items()} | names
+    if names:
+        found += [Span(m.start(), m.end(), names[m[0]], "here") for m in re.finditer(rf"(?<![\w@.-]){trie_regex(list(names))}(?![\w@-]|\.\w)", text)]
+    return found
 
 
 _LOOKALIKE = str.maketrans("oilsbzg|!", "011582611")

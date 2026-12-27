@@ -36,8 +36,45 @@ class RegressionTests(unittest.TestCase):
         class Models:
             def _models(self, content):
                 return doubts if content else []
+
+            def unsure(self, *_):
+                return []
         shown = candidates(Models(), [text], [])
         self.assertEqual({c["value"]: c["sure"] for c in shown}, {"Samsung": False, "347 555 01829": False})
+
+    def test_codes_to_sign_in(self):
+        from zytto import rules
+        for text in ("Subject: 4821 is your verification code",
+                     "482913 is your Google verification code.",
+                     "G-482913 is your Google verification code",
+                     "482 913 is your Instagram code",
+                     "123-456 è il tuo codice WhatsApp",
+                     "Usa 482913 come codice di accesso",
+                     "Enter 482913 to verify your account",
+                     "Inserisci 482913 per accedere",
+                     "Your security code is 482 913",
+                     "Your WhatsApp code: 123-456",
+                     "Your verification code is:\n\n\n   482913"):
+            with self.subTest(text):
+                self.assertIn("SECRET", {s.label for s in rules.detect(text)})
+        for text in ("The exit code is 4041",
+                     "status code: 40401",
+                     "2024 is the year of the code",
+                     "Your order 48213 is confirmed",
+                     "error code 80004",
+                     "2026 is your best year",
+                     "8080 is the port of your code server",
+                     "Your code has 2024 lines",
+                     "your code: 2024 lines",
+                     "Use 1024 as the size",
+                     "if code == 4040:",
+                     "source code: 2024 edition",
+                     "Enter 1000 to continue",
+                     "Your postal code list has 4821 rows",
+                     "4096 is the default password length",
+                     "Your code is 2000 lines long"):
+            with self.subTest(text):
+                self.assertNotIn("SECRET", {s.label for s in rules.detect(text)})
 
     def test_pins(self):
         from zytto import rules

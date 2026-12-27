@@ -21,7 +21,7 @@ class UpdateTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        for p in (patch.object(update, "STATE", self.root / "state"), patch.object(update, "current", return_value=Version("0.3.0b4")),
+        for p in (patch.object(update, "STATE", self.root / "state"), patch.object(update, "source", return_value=None), patch.object(update, "current", return_value=Version("0.3.0b4")),
                   patch.dict(update.os.environ), patch.object(update.sys, "prefix", str(self.root))):
             p.start()
             self.addCleanup(p.stop)
@@ -56,6 +56,13 @@ class UpdateTests(unittest.TestCase):
     def test_turned_off(self):
         update.os.environ[update.OFF] = "1"
         self.assertEqual(self.check("9.0"), (None, 0))
+
+    def test_from_the_source(self):
+        with patch.object(update, "source", return_value=Path("/src")):
+            self.assertEqual(self.check("9.0"), (None, 0))
+            code, ran, out = self.update()
+        self.assertEqual((code, ran), (1, []))
+        self.assertIn("/src", out)
 
     def test_answers_of_pypi(self):
         with patch.object(update, "urlopen", answer('{"info": {"version": "0.3.0b5"}}')) as opened:

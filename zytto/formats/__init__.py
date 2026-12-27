@@ -20,13 +20,13 @@ from ..collect import texts
 from ..engine import Engine
 from ..policy import PLACEHOLDER
 from ..restore import restore_input, server_of
-from ..typed import remember, unescape
+from ..typed import remember, unescape, words
 
 # Ends the note to the model of every client.
 SHELL_NOTE = " In PowerShell put placeholders in single quotes and search with Select-String -SimpleMatch." if WINDOWS else ""
 MCP_NOTE = (
-    "MCP tools receive the values that their server returned itself and, if the user allowed that server, the names and contacts that the user typed. "
-    "So write placeholders in their arguments as they are, also in a search. If such a search finds nothing, tell the user that `zytto config` can allow the server. "
+    "MCP tools receive the values that their server returned itself, and the names and contacts that the user typed. "
+    "So write placeholders in their arguments as they are, also in a search. If an MCP server is off or denied, tell the user to tick it in `zytto mcp`. "
     "Do not send or save text through them that holds other placeholders: tell the user instead. ")
 TYPING = (
     " One exception: type_text (text) and set_value (value) of computer-use-linux type the real value of any placeholder "
@@ -59,6 +59,10 @@ class Tools:
     def source(self, name: str, args) -> tuple[str | None, str]:
         """(MCP server or None, tool) that a call goes to."""
         return server_of(name), name
+
+    def callable(self, name: str) -> str:
+        """The name that the client gets for a tool. Another one if the tool must not run."""
+        return name
 
     def restore(self, engine: Engine, name: str, args):
         """The arguments of a call with the real values that this tool may see."""
@@ -107,7 +111,10 @@ class Format(ABC):
         images = images and self.images
         kept = [(box, key, box.pop(key)) for box, key in self.identifiers(body)
                 if isinstance(box.get(key), str) and RANDOM.fullmatch(box[key])]
-        prompts = self.prompts(body) if by_user and engine.receives else ()  # before the text of attached files joins them
+        own = self.prompts(body)  # before the text of attached files joins them
+        prompts = own if by_user and engine.receives else ()
+        # A long message is a pasted text, and what stands in it was not typed.
+        engine.prompted = {text: " ".join(words(text).split()).casefold() if len(text) < 4000 else "" for text in own} if by_user else {}
         counts = self.mask(body, engine, images)
         verify(body, engine, self.protocol, self.notes.all(), images)
         for box, key, value in kept:
