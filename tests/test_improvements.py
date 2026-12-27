@@ -68,6 +68,7 @@ class RegressionTests(unittest.TestCase):
         found = lambda text: list(dict.fromkeys(text[s.start:s.end] for s in rules.detect(text) if s.label in ("SECRET", "USERNAME")))
         for text, wanted in (('{"door_code":4821,"alarm_code":7392}', ["4821", "7392"]), ("DB_PASSWORD=4821", ["4821"]), ("Your login code is 4821\nThis code expires soon", ["4821"]), ("Gate code:\n4821", ["4821"]),
                              ("Codice cancello: 4821", ["4821"]), ("| Door code      | 4821 |", ["4821"]), ("la password è Napoli-Rosso-171 e l'utente gferri, prova", ["Napoli-Rosso-171", "gferri"]),
+                             ("Gate code:\r\n4821", ["4821"]), ("Your login code is 4821 as requested.", ["4821"]), ('{"username":"this.is.me"}', ["this.is.me"]), ("username = this.is.me", []),
                              ("password_length=1024", []), ('{"error_code":4821}', []), ("Your login code is 4821 seconds", []), ("password X1 and the user agrees that", [])):
             with self.subTest(text):
                 self.assertEqual(found(text), wanted)
@@ -76,12 +77,32 @@ class RegressionTests(unittest.TestCase):
         self.assertNotIn("4821", json.dumps(body))
         self.assertIn("7392", json.dumps(body))
 
+    def test_codes_as_numbers(self):
+        request = lambda given, tools=(): {"messages": [{"role": "user", "content": "open"}, {"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "mcp__home__get", "input": given}]}], "tools": list(tools)}
+        body = request({"door code": 4821.0, "frontDoorCode": 5932, "block_code": 404, "clock_code": 505, "status": 404})
+        anonymize_request(body, Engine([], b"x" * 32))
+        sent = body["messages"][1]["content"][0]["input"]
+        self.assertEqual({k: v for k, v in sent.items() if type(v) is int}, {"block_code": 404, "clock_code": 505, "status": 404})
+        self.assertRegex(json.dumps(sent), r'"door code": "SECRET_\w+", "frontDoorCode": "SECRET_')
+        schema = lambda: {"type": "object", "properties": {"door_code": {"type": "integer", "default": 4821, "examples": [7392]}, "gate_code": {"type": "string", "default": "6043"}, "limit": {"type": "integer", "default": 5000}}}
+        body = request({}, [{"name": "mcp__home__open", "description": "Opens", "input_schema": schema()}])
+        anonymize_request(body, Engine([], b"x" * 32))
+        gemini = {"request": {"contents": [{"role": "user", "parts": [{"text": "open"}]}], "tools": [{"functionDeclarations": [{"name": "open", "description": "Opens", "parametersJsonSchema": schema()}]}]}}
+        agy_request(gemini, Engine([], b"x" * 32))
+        for sent in (json.dumps(body), json.dumps(gemini)):
+            for code in ("4821", "7392", "6043"):
+                self.assertNotIn(code, sent)
+            self.assertIn("5000", sent)
+
     def test_long_runs_of_letters_are_no_problem(self):
         from zytto import mail, privacy
         from zytto.spans import Span
         start = time.process_time()
         list(privacy.logins("Gina Ferri " + "A" * 200_000, [Span(0, 10, "PERSON", "gliner", .9)], []))
         mail._no_links("ab12cd34" * 100_000, ",;")
+        for text in ("password " + "1" * 100_000, "password-" * 10_000 + "1"):
+            rules.detect(text)
+        self.assertEqual(mail._no_links("<com.example.mobile.authentication://signin/reset/\nR7p4sNmQ2v>"), "<com.example.mobile.authentication://signin/...>")
         self.assertLess(time.process_time() - start, 3)
 
     def test_a_login_that_the_models_take_for_a_person(self):

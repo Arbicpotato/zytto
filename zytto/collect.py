@@ -18,6 +18,7 @@ from .rules import SECRET_KEY, SHORT_CODE_KEY, number_label, secret_value
 # Short arguments of file tools, where the models have nothing to find.
 LIGHT_KEYS = {"file_path", "path", "notebook_path", "pattern", "glob", "type", "output_mode", "subagent_type"}
 _PLAIN_KEY = re.compile(r"[\w$.:/-]{0,64}")
+EXAMPLES = {"default", "const", "example", "examples", "enum"}
 # In the description of a tool these hold code.
 _CODE = {"type", "name", "required", "$schema", "$ref", "$id", "format", "pattern", "ttl"}
 
@@ -46,8 +47,8 @@ class Collector:
         for key, value in list(box.items() if isinstance(box, dict) else enumerate(box)):
             if isinstance(value, str):
                 self.text(box, key, models and key not in LIGHT_KEYS)
-            elif type(value) is int and isinstance(key, str) and SHORT_CODE_KEY.search(key) and value > 99:
-                box[key] = str(value)
+            elif is_short_code(key, value):
+                box[key] = str(value).removesuffix(".0")
                 self.secrets.append(box[key])
                 self.text(box, key, False)
             elif type(value) is int:
@@ -77,9 +78,10 @@ class Collector:
 
     def schema(self, node, name: str = "") -> None:
         """Names and types are code. Descriptions, defaults and everything else a programmer can write are text."""
+        drop_short_codes(node, name)
         for key, value in list(node.items() if isinstance(node, dict) else enumerate(node)):
             field = key if isinstance(node, dict) else name
-            if field in ("default", "const", "example", "examples", "enum"):
+            if field in EXAMPLES:
                 self.secrets += named_secrets(name, value)
             if isinstance(value, str):
                 if field not in _CODE or field == "pattern" and has_structured(value):
@@ -193,9 +195,28 @@ def known_key(text: str) -> bool:
     return any(s.label == "SECRET" and s.start == 0 for s in rules.detect(text[:200]))
 
 
+def is_short_code(key, value) -> bool:
+    """A number such as 4821 or 4821.0 under a name such as door_code."""
+    return type(value) in (int, float) and isinstance(key, str) and value > 99 and bool(SHORT_CODE_KEY.search(key))
+
+
+def drop_short_codes(node, name: str) -> None:
+    """The default or the examples of a parameter called door_code, as numbers: a placeholder is no number, and the call works without them."""
+    if isinstance(node, dict):
+        for field in EXAMPLES & node.keys():
+            if any(is_short_code(name, v) for v in (node[field] if isinstance(node[field], list) else [node[field]])):
+                del node[field]
+
+
 def named_secrets(name: str, value) -> list[str]:
     """The examples and defaults of a parameter called password, api_key and the like. A short word such as "auto" is a choice."""
+    if SHORT_CODE_KEY.search(name):
+        return [v for v in (value if isinstance(value, list) else [value]) if isinstance(v, str) and (re.fullmatch(r"\d{4,8}", v) or SECRET_KEY.search(name) and _example(v))]
     if not SECRET_KEY.search(name):
         return []
     return [v for v in (value if isinstance(value, list) else [value])
-            if isinstance(v, str) and secret_value(v, 4 if re.search(r"\d", v) else 6) and v.lower() not in rules.DUMMY]
+            if isinstance(v, str) and _example(v)]
+
+
+def _example(value: str) -> bool:
+    return secret_value(value, 4 if re.search(r"\d", value) else 6) and value.lower() not in rules.DUMMY

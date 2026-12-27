@@ -7,11 +7,10 @@ import re
 
 from . import Format, Received
 from ..check import COMMON_KEYS, Blocked, Protocol
-from ..collect import Collector, canon, named_secrets, note_numbers
+from ..collect import EXAMPLES, Collector, canon, drop_short_codes, is_short_code, named_secrets, note_numbers
 from ..files import to_text
 from ..paths import path_stems
 from ..restore import in_json, split_safe
-from ..rules import SHORT_CODE_KEY
 from ..windows import hide_windows
 
 CALLS = ("functionCall", "function_call")
@@ -84,8 +83,9 @@ class _Collector(Collector):
         self.attached: list[dict] = []  # results that carry files of their own
 
     def schema_secrets(self, node, name: str = "") -> None:
+        drop_short_codes(node, name)
         for key, value in node.items() if isinstance(node, dict) else enumerate(node):
-            if key in ("default", "const", "example", "examples", "enum"):
+            if key in EXAMPLES:
                 self.secrets += named_secrets(name, value)
             if isinstance(value, (dict, list)):
                 self.schema_secrets(value, str(key))
@@ -145,7 +145,7 @@ class _Collector(Collector):
                     if inside:
                         self.documents.add(value)
                         self.results.append((node, key))
-            elif type(value) is int:
+            elif type(value) is int or is_short_code(key, value):
                 self.number(node, key, value)
 
     def is_code(self, node, key, value: str, inside: bool, dynamic: bool, call: bool) -> bool:
@@ -157,8 +157,8 @@ class _Collector(Collector):
         return bool(_WORD.fullmatch(value)) and (call and key in ("id", "name") or not inside and key in ("role", "name", "id", "type", "sessionId", "session_id"))
 
     def number(self, node, key, value: int) -> None:
-        if isinstance(key, str) and SHORT_CODE_KEY.search(key) and value > 99:
-            node[key] = str(value)
+        if is_short_code(key, value):
+            node[key] = str(value).removesuffix(".0")
             self.secrets.append(node[key])
             self.text(node, key, False)
         else:

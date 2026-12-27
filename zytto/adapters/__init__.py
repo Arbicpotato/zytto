@@ -27,6 +27,8 @@ from ..engine import Engine
 from ..formats import Format
 from ..servers import Server
 
+PROJECT = re.compile(r"(?:projects/)?[a-z][a-z0-9-]{1,60}-\d+")  # the provider knows the project of the account
+
 
 @dataclass(frozen=True)
 class Route:
@@ -97,7 +99,7 @@ class Adapter(ABC):
                 todo += item
             elif isinstance(item, str):
                 random = RANDOM.fullmatch(item)  # without its UUIDs, which a model may have taken for a secret elsewhere
-                refuse_private(UUID.sub("", item) if random else item, engine, numbers=not (random or self.public and self.public.fullmatch(item)), projects=False)  # the provider knows the project of the account
+                refuse_private(UUID.sub("", item) if random else item, engine, numbers=not (random or self.public and self.public.fullmatch(item)), projects=not PROJECT.fullmatch(item))
             elif type(item) is int:
                 refuse_private(str(item), engine, numbers=False)
 
