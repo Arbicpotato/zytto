@@ -49,7 +49,8 @@ def set_up(client, home, folder, env, log, port):
         path.write_text(json.dumps({**json.loads(path.read_text()), "mcpServers": {**servers, "online": {"type": "http", "url": url}}} if path.exists() else {"mcpServers": {**servers, "online": {"type": "http", "url": url}}}), encoding="utf-8")
     elif client.startswith("codex"):
         path = home / ".codex/config.toml"
-        path.write_text("".join(f"[mcp_servers.{n}]\ncommand = {json.dumps(s['command'])}\nargs = {json.dumps(s['args'])}\n" for n, s in servers.items()) + f"[mcp_servers.online]\nurl = {json.dumps(url)}\n", encoding="utf-8")
+        # Codex sends the first question without the online servers that are not ready yet: on a slow computer that is this one.
+        path.write_text("mcp_optional_startup_grace_ms = 60000\n" + "".join(f"[mcp_servers.{n}]\ncommand = {json.dumps(s['command'])}\nargs = {json.dumps(s['args'])}\n" for n, s in servers.items()) + f"[mcp_servers.online]\nurl = {json.dumps(url)}\n", encoding="utf-8")
     else:
         path = home / ".gemini/config/mcp_config.json"
         path.parent.mkdir(parents=True, exist_ok=True)
