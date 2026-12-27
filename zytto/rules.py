@@ -30,6 +30,12 @@ def valid_cf(s: str) -> bool:
     return len(s) == 16 and cf_check_char(s[:15]) == s[15]
 
 
+def valid_dni(s: str) -> bool:
+    """Spanish DNI and NIE: the last letter is the number modulo 23. In a NIE, X, Y and Z count as 0, 1 and 2."""
+    number = s[:-1].translate(str.maketrans("XYZ", "012"))
+    return "TRWAGMYFPDXBNJZSQVHLCKE"[int(number) % 23] == s[-1]
+
+
 def luhn(s: str) -> bool:
     digits = [int(c) for c in s if c.isdigit()]
     total = 0
@@ -240,6 +246,8 @@ RULES = [
     # UK National Insurance number, with or without spaces: QQ 12 34 56 C. The letters follow HMRC's rules, so that
     # most product codes of the same shape stay. QQ is never issued, but everybody uses it as the example.
     ("ID", re.compile(r"(?<![\w-])(?:QQ|(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z])( ?)\d\d\1\d\d\1\d\d\1[A-D](?![\w-])"), 0, None),
+    # Spanish DNI (12345678Z) and NIE (X1234567L), in capitals: in lowercase a piece of a hash would fit too often.
+    ("ID", re.compile(r"(?<![\w-])(?<!\d[.,])(?:\d{8}|[XYZ]\d{7})[A-Z](?![\w-])"), 0, valid_dni),
     ("PHONE", re.compile(r"(?i)\b(?:(?:zero|uno|due|tre|quattro|cinque|sei|sette|otto|nove|one|two|three|four|five|six|seven|eight|nine)\b[\s,.-]*){6,}(?<=\w)"), 0, None),
     # Sheet, parcel and unit of a property. Hidden as one phrase: each number alone would be hidden all over the session.
     ("CADASTRE", re.compile(r"(?i)\b(?:(?:foglio|fg\.?)\s*(?:n\.?\s*)?\d{1,4}[\s,;/-]{1,3}(?:e\s+)?(?:particell[ae]|part\.?|p\.lla|p\.?lle|mappal[ei]|mapp\.?)\s*(?:n\.?\s*)?\d{1,5}(?:/\d{1,4})?"
@@ -451,7 +459,10 @@ def _detect(text: str, structured_only: bool) -> list[Span]:
             return [s for s in _detect(text, False) if s.label in STRUCTURED]
     else:
         out += [Span(a, b, "PASSPORT", "rules") for a, b in _mrz(text)]
-        out += [Span(*m.span(1), "PASSPORT", "rules") for m in _DOCUMENT.finditer(text) if sum(c.isdigit() for c in m[1]) >= 5]
+        named = [Span(*m.span(1), "PASSPORT", "rules") for m in _DOCUMENT.finditer(text) if sum(c.isdigit() for c in m[1]) >= 5]
+        # "DNI 12345678Z" is found by its name and by its letter: keep one span.
+        same = {(s.start, s.end) for s in named}
+        out = [s for s in out if s.label != "ID" or (s.start, s.end) not in same] + named
         out += fields.detect(text)
         known = [s for s in out if s.label == "SECRET"]
         for m in _LABELLED.finditer(text):
