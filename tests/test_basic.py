@@ -3,6 +3,7 @@ import unittest
 
 from zytto import rules
 from zytto.detectors import decode_bio
+from zytto.engine import Engine
 from zytto.spans import Span, mask, merge
 from bench import corpus, run
 
@@ -61,6 +62,20 @@ class Tests(unittest.TestCase):
     def test_phone_at_end_of_sentence_and_url_password(self):
         self.assertIn(("PHONE", "347 555 0182"), values("chiama il 347 555 0182."))
         self.assertEqual(values("postgres://shop:Vr7xKq92mLp@db.internal:5432/shop"), {("SECRET", "Vr7xKq92mLp")})
+
+    def test_uk_national_insurance_number_is_hidden_whole(self):
+        for number in ("QQ 12 34 56 C", "QQ123456C", "AB 12 34 56 D"):
+            text = f"employee {number} starts Monday"
+            self.assertIn(("ID", number), values(text))
+            engine = Engine([], b"fixture")
+            sent = engine.anonymize_many([(text, True)])[0]
+            self.assertRegex(sent, r"^employee ID_[0-9a-f]{8} starts Monday$")
+            self.assertEqual(engine.restore(sent), text)
+
+    def test_product_codes_like_insurance_numbers_stay(self):
+        for code in ("DA 12 34 56 C", "BG123456A", "AB123456Z", "AB1234567C", "AB 12-34 56 C",
+                     "SKU-AB123456C", "AB123456C-2", "ab123456c"):
+            self.assertEqual(values(f"part {code} in stock"), set(), code)
 
     def test_hiding_everything_is_penalised(self):
         doc = next(d for d in corpus.load() if d.name == "env_file")

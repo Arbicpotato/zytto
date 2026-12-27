@@ -213,6 +213,9 @@ RULES = [
     ("ID", re.compile(r"(?<![\w:-])(?!(?:00[:-]){5}|(?i:ff[:-]){5})[0-9a-fA-F]{2}([:-])(?:[0-9a-fA-F]{2}\1){4}[0-9a-fA-F]{2}(?![\w:-])"), 0, None),  # MAC
     ("ACCOUNT", re.compile(r"\b(?:bc1[a-z0-9]{25,62}|0x[a-fA-F0-9]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34})\b"), 0, _wallet),
     ("ID", re.compile(r"(?<![\w ])(?:[A-ZÀ-Þ] ){4,}[A-ZÀ-Þ](?![\w]| [A-ZÀ-Þ]\b)"), 0, _spelled_out),
+    # UK National Insurance number, with or without spaces: QQ 12 34 56 C. The letters follow HMRC's rules, so that
+    # most product codes of the same shape stay. QQ is never issued, but everybody uses it as the example.
+    ("ID", re.compile(r"(?<![\w-])(?:QQ|(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z])( ?)\d\d\1\d\d\1\d\d\1[A-D](?![\w-])"), 0, None),
     ("PHONE", re.compile(r"(?i)\b(?:(?:zero|uno|due|tre|quattro|cinque|sei|sette|otto|nove|one|two|three|four|five|six|seven|eight|nine)\b[\s,.-]*){6,}(?<=\w)"), 0, None),
     # Sheet, parcel and unit of a property. Hidden as one phrase: each number alone would be hidden all over the session.
     ("CADASTRE", re.compile(r"(?i)\b(?:(?:foglio|fg\.?)\s*(?:n\.?\s*)?\d{1,4}[\s,;/-]{1,3}(?:e\s+)?(?:particell[ae]|part\.?|p\.lla|p\.?lle|mappal[ei]|mapp\.?)\s*(?:n\.?\s*)?\d{1,5}(?:/\d{1,4})?"
