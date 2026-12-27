@@ -86,7 +86,7 @@ Add them after `zytto claude`, `zytto agy` or `zytto codex`. The options of the 
 - **Images and PDFs** are read on your computer. Only their text is sent, anonymized.
 - **MCP servers** work and are anonymized. They get the names and contacts **you type**, so that they can search for them. Connectors added on claude.ai are off.
 - **Shell commands** can receive real values, but no passwords. Read them before you approve.
-- **Still visible**: what a text is about, names of repositories, recent dates, and towns that stand alone.
+- **Still visible**: what a text is about, also in the memory and CLAUDE.md that Claude Code sends every time, names of repositories, recent dates, and towns that stand alone.
 
 ## Test results
 

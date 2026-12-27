@@ -13,7 +13,7 @@ CANON = {"FULLNAME": "PERSON", "TELEPHONENUM": "PHONE", "CREDITCARDNUMBER": "CAR
          "STREET": "ADDRESS", "BUILDINGNUM": "ADDRESS", "TARGA": "PLATE", "NATIONAL_ID": "ID", "TAX_ID": "ID",
          "PASSPORT": "ID", "LICENSE": "ID", "CATASTO": "CADASTRE"}
 LABELS = ["PERSON", "PHONE", "CARD", "ID", "ADDRESS", "PLATE", "CADASTRE", "EMAIL", "IBAN", "CF", "PIVA", "ORG",
-          "BIRTHDATE", "ACCOUNT", "USERNAME", "IP", "SECRET"]
+          "BIRTHDATE", "ACCOUNT", "USERNAME", "IP", "SECRET", "REF"]  # REF: names of projects and reports, which lead to somebody but are needed by commands
 PLACEHOLDER = re.compile(rf"(?:{'|'.join(LABELS)})_[0-9a-f]{{8}}")
 
 # A place name alone identifies nobody, and hiding it breaks ordinary text.
@@ -292,6 +292,6 @@ def visible_labels(tool: str, tool_input, by_tag=None) -> set[str]:
         text = _strings({k: v for k, v in tool_input.items() if k not in ("description", "toolAction", "toolSummary")} if isinstance(tool_input, dict) else tool_input)
         programs = " ".join((by_tag or {}).get(tag, "") for tag in _RUN.findall(text))  # /usr/bin/curl as a placeholder
         if any(rx.search(x) for rx in (_NETWORK, _SENDER) for x in (text, programs)):
-            return {"USERNAME"}  # needed for paths such as /home/<name>
+            return {"USERNAME", "REF"}  # needed for paths such as /home/<name>, and for gcloud --project
         return set(LABELS) - {"SECRET"}
     return set()  # web, MCP and unknown tools can send data anywhere

@@ -64,6 +64,7 @@ zytto codex exec "Sort customers.csv by city"
 - `--zytto-scan=FOLDER` reviews files before starting. Use `zytto scan --all FOLDER` to revisit decisions. It reads `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.html`, `.xml`, `.yaml`, `.log`, `.eml`, `.docx`, `.odt`, PDFs and common images, up to 100 MB each and 100 pages for a PDF. Office files with pictures or embedded objects and emails with attachments cannot be checked this way, and `--zytto-scan` does not start a session while a file of these kinds cannot be read. Other kinds in the folder, such as `.xlsx`, are listed as not checked and do not stop the session, unless there is nothing else to check. It **skips hidden files and folders such as `.env` without a word**. Source code is not scanned in advance, only when the client reads it. OCR and text extraction can omit content.
 - `zytto forget` removes one exact choice. `zytto forget --all` resets decisions. Both reset scan history. Restart active sessions to reload choices.
 - `zytto clear` deletes everything Zytto has saved: the key of the placeholders, saved choices, scan history, the detection cache, all logs and temporary files left by a crash. It lists them and asks first, `--yes` skips the question. It refuses while a session or scan of this version is running, so close sessions of older versions yourself. If a session with another data folder is running, the temporary files stay. The models stay. The next session makes a new key, so the same value gets another placeholder, and a placeholder left in a file can no longer be matched to its value. It cannot be undone. It does not touch the history that the clients keep themselves, which can hold real values, or backups.
+- Some facts are hidden too, not only names: words that say somebody is disabled or ill, such as "categorie protette", "legge 104" or "disability benefits". Plain medical words stay visible, or the AI could not work on a report. Zytto cannot judge every private fact: what you earn or what you are looking for stays readable. **Claude Code also sends its memory and your CLAUDE.md in every session**, so keep such facts out of them, or hide the words with `zytto scan` and Ctrl-Y.
 - Claude's `--zytto-images` sends unchecked originals. It cannot be combined with strict mode or desktop typing.
 
 ## How it works
@@ -151,7 +152,7 @@ While a review window or a PDF is open, its text is in a private temporary file.
 
 On Windows the PowerShell tool is checked like Bash. If a command is too intricate to insert a value safely, the placeholder stays in it. If npm installed Claude Code or Codex, the launcher starts its claude.exe or codex.exe directly.
 
-Shell commands receive real non-secret values unless they look like network use. Those get only user names, which paths need. That check knows common tools only, so read commands before you approve them.
+Shell commands receive real non-secret values unless they look like network use. Those get only user names, which paths need, and the names of cloud projects and security reports (`REF_`), which commands such as `gcloud` need. That check knows common tools only, so read commands before you approve them.
 
 State lives in `zytto/state` in the data folder. Models live beside it in `zytto/models`. The SQLite cache stores keyed hashes and span metadata. Saved choices are encrypted on write. Anyone with both `known.json` and the adjacent `key` can read them. Keep both when moving an installation.
 
@@ -322,6 +323,7 @@ uv run zytto setup --ocr-only          # enough for the unit tests
 uv run python -m unittest discover
 uv run zytto setup                     # the two models, for the benchmarks
 uv run python -m bench.requests
+uv run --group bench python -m bench.compare  # before every push: nothing slower or worse than origin/main
 uv run python -m bench.run --extended
 uv run python -m bench.offline
 uv run python -m bench.mcp

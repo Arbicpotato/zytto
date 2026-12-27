@@ -344,7 +344,8 @@ def main():
             _winapi.CreateJunction(str(MODELS), str(models))
         else:
             models.symlink_to(MODELS)
-        (folder / "nota.txt").write_text(NOTE, encoding="utf-8")
+        # The end of a file name is one of the few things that Zytto still asks about.
+        (folder / "nota.txt").write_text(NOTE + ("\nVedi Bilancio_Ferretti.pdf\n" if review else ""), encoding="utf-8")
         shutil.copy(HERE / "pdf/text.pdf", folder)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC", "GEMINI", "AGY", "CODEX", "OPENAI"))}
         env |= {"ZYTTO_NO_UPDATE_CHECK": "1", "XDG_DATA_HOME": str(state), "PYTHONPATH": str(HERE.parent)}

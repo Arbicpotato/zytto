@@ -66,8 +66,12 @@ def path_stems(text):
         found = _one_path(text, m)
         end = _through_spaces(text, m.start(), m.start() + len(found))
         found = text[m.start():end]
-        stem = found.rstrip('.,;:)]}')
-        if not 3 <= len(stem) <= 4096 or PLACEHOLDER.search(stem):  # no system has longer paths: this is data in base64
+        if len(found) > 5000:  # no system has longer paths: this is data in base64
+            continue
+        stem = found.rstrip('.,;:)]}`')  # `/usr/bin/gdb` in Markdown
+        while stem.endswith("\\") and found[len(stem):len(stem) + 1] == "`":  # \` as JSON or a shell writes it
+            stem = stem[:-1].rstrip('.,;:)]}`')
+        if not 3 <= len(stem) <= 4096 or PLACEHOLDER.search(stem):
             continue
         if stem.startswith('/') and '/' not in stem[1:] and not text[end:].startswith('.'):
             continue  # a slash command

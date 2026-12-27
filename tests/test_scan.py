@@ -178,6 +178,8 @@ class Tests(unittest.TestCase):
         once.detect = lambda text, find=once.detect: find(text) if text == "Rossi" else []  # and misses the other one
         got = scan.candidates(Engine([once], b"k" * 32), ["Rossi", "Rossi2024 here"], [])
         self.assertEqual([c["value"] for c in got if scan._to_ask(c)], ["Rossi"])
+        e = Engine([Finds(**{"via roma 3": "ADDRESS", "cantù domani": "CITY"})], b"k" * 32)
+        self.assertRegex(sent("sono in via roma 3 a cantù domani.", engine=e), r"^sono in [^c]*ADDRESS_\w{8} domani\.$")
         self.assertRegex(sent("3 May 1980, 3 May 2026"), "^BIRTHDATE_[0-9a-f]{8}, 3 May 2026$")
         self.assertEqual([privacy._long_ago(d) for d in ("14/07/82", "1/2/2026", "01-02-26", "1982-07-14", "Dec 1")], [True, False, False, True, False])
         name = Finds(Ferri="PERSON")

@@ -1,5 +1,6 @@
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -41,6 +42,41 @@ class RegressionTests(unittest.TestCase):
                 return []
         shown = candidates(Models(), [text], [])
         self.assertEqual({c["value"]: c["sure"] for c in shown}, {"Samsung": False, "347 555 01829": False})
+
+    def test_facts_about_health_and_ids_that_lead_to_somebody(self):
+        from zytto import rules
+        found = lambda text: [text[s.start:s.end] for s in rules.detect(text) if s.label in ("ID", "REF")]
+        for text, value in (("the form asks about categorie protette; done", "categorie protette"), ("iscritto alle Categorie Protette", "Categorie Protette"), ("assunto con legge 68/99.", "legge 68/99"),
+                            ("permessi L. 104/92", "L. 104/92"), ("ha la legge 104", "legge 104"), ("invalidità civile al 60%", "invalidità civile"), ("invalido al 46%", "invalido al 46%"), ("she gets disability benefits", "disability benefits"),
+                            ("he is HIV-positive", "HIV-positive"), ("see GHSA-2345-6789-cfgh (medium)", "GHSA-2345-6789-cfgh"), ("it runs in project invented-mail-app-482910; billing", "invented-mail-app-482910"),
+                            ("gcloud --project=invented-app-51741", "invented-app-51741"), ("projects/invented-app-482910/topics/a", "invented-app-482910"), ('{"project_id": "invented-app-482910"}', "invented-app-482910")):
+            with self.subTest(text):
+                self.assertIn(value, found(text))
+        for text in ("legge 104/2023 sul bilancio", "aree protette", "the disability of this feature", "aria-disabled", "invalid argument", "campo non valido", "invalidi i dati", "project my-app", "model claude-sonnet-4-20250514", "project claude-sonnet-4-20250514",
+                     "GHSA-example", "project released 20261", "diabetes and asthma", "HIV test kits"):
+            with self.subTest(text):
+                self.assertEqual(found(text), [])
+
+    def test_commands_get_the_names_of_projects(self):
+        e = Engine([], b"k" * 32)
+        sent = e.anonymize_many([("project invented-app-482910, iscritto alle categorie protette", True)])[0]
+        self.assertRegex(sent, r"^project REF_\w{8}, iscritto alle ID_\w{8}$")
+        project, health = sent.split()[1].rstrip(","), sent.split()[-1]
+        from zytto.policy import visible_labels
+        for command, wanted in ((f"gcloud run deploy --project={project}", "gcloud run deploy --project=invented-app-482910"), (f"curl example.org/{health}", f"curl example.org/{health}")):
+            self.assertEqual(e.restore(command, visible_labels("Bash", {"command": command}, e.by_tag)), wanted)
+        self.assertEqual(visible_labels("WebFetch", {}), set())
+
+    def test_a_path_ends_before_the_backtick(self):
+        from zytto import paths
+        for text in ("means `--debugger=/opt/rossi/gdb` now", "means ``--debugger=/opt/rossi/gdb`` now", "run `/opt/rossi/gdb`, then", "means \\`/opt/rossi/gdb\\` now", "run /opt/rossi/gdb."):
+            with self.subTest(text):
+                self.assertEqual(list(paths.path_stems(text)), ["/opt/rossi/gdb"])
+        start = time.monotonic()
+        for text in ("/a" + "`" * 100_000 + "x", "/a" + "\\`" * 100_000 + "x", "/a" + "." * 100_000 + "x"):
+            list(paths.path_stems(text))
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(list(paths.path_stems(r"in C:\Users\rossi\ now")), ["C:\\Users\\rossi\\"])
 
     def test_codes_to_sign_in(self):
         from zytto import rules

@@ -194,6 +194,13 @@ RULES = [
     # "il pin della carta è 4821", "CVV 482", "codice OTP: 482913"
     ("SECRET", re.compile(r"(?i)\b(?:pin|cvv2?|cvc2?|otp|codice di (?:sicurezza|verifica)|(?:security|verification) code)\b"
                           r"(?:[ \t]+(?:e'|(?:è|e|is|di|del|della|dello|for|the|my|your|mio|mia|tuo|tua|carta|card|bancomat|sim|code|codice|number|numero)\b)){0,4}[\"']?\s{0,3}[:=]?\s{0,3}[\"']?(\d{3,8})(?!\w|\.\d)"), 1, None),
+    # What says that somebody is ill or disabled. The neutral ID does not tell the AI what it was. Words of medicine alone stay: a report must make sense.
+    ("ID", re.compile(r"(?i)\b(?:categori[ae] protett[ae]|(?:legge|l\.)\s*(?:n\.?\s*)?(?:68\s*/\s*(?:19)?99|104(?:\s*/\s*(?:19)?92)?)(?![\d/])|invalid(?:o|a|i|e|ità) (?:civil[ei]|al \d{1,3} ?%|del \d{1,3} ?%)"
+                      r"|assegno di invalidità|(?:pensione|assegno) di inabilità|(?:registered|legally|officially) disabled|disability (?:benefits?|pension|allowance|certificate|status|card)|severely disabled|schwerbehindert\w*"
+                      r"|(?:hiv|aids)[ -]positiv[eoai]|sieropositiv[oaie])(?!\w)"), 0, None),
+    ("REF", re.compile(r"(?i)\bGHSA(?:-[23456789cfghjmpqrvwx]{4}){3}\b"), 0, None),  # a report of a security hole, maybe not public yet
+    # A project of Google Cloud with the number that Google adds: "project my-app-482910", projects/my-app-482910
+    ("REF", re.compile(r"(?i:\bproject(?:s|[ _-]?(?:id|name|number))?)\\?[\"'`]?\s{0,3}[:=/]?\s{0,3}\\?[\"'`]?([a-z][a-z0-9]*(?:-[a-z0-9]+){0,6}-\d{5,6})(?![\w-])"), 1, None),
     # Codes to sign in, as mails and messages write them: "482 913 is your WhatsApp code", "Your login code is 482913", "Usa 482913 per accedere"
     ("SECRET", re.compile(rf"(?i)(?<![\w.,-]){_ONCE}\s+(?:is|è|e')\s+(?:(?:your|il tuo|la tua)\b[^.\n]{{0,40}}?|the|il|la)\s*\b(?:code|codice|otp|pin|passcode|password)\b"), 1, None),
     ("SECRET", re.compile(rf"(?i)\b(?:(?:your|tuo)(?: [^\W\d_][\w-]*){{0,3}}|log-?in|sign-?in|security|confirmation|one-time|single-use|authentication|access|2fa)\s+(?:code|codice|passcode)"

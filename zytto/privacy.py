@@ -66,6 +66,7 @@ def also(text, spans):
             yield Span(m.start(), m.end(), "PERSON", "column")
 
 
+_WHEN = re.compile(r"(?i)\s+(?:oggi|domani|dopodomani|ieri|stasera|stamattina|adesso|ora|today|tomorrow|tonight|yesterday|now)\s*$")  # "cantù domani" is not a town
 _BESIDE = re.compile(r"[\s,;()/|-]{0,4}")  # between the parts of an address, also in a table
 _MONEY = re.compile(r"[$€£]|(?i:\b(?:eur|euro|usd|gbp|chf)\b)|^\s*\d{1,3}(?:[.,' ]?\d{3})*[.,]\d\d\s*$")
 _NAMED = re.compile(r"[A-ZÀ-Þ][^\n()\[\]{}<>=;$]{2,60}")
@@ -95,7 +96,8 @@ def unsure(text, models, spans, shown, known=()):
     for s in models:
         label = CANON.get(s.label, s.label)
         if s.label in IGNORED:
-            places.append(s)
+            late = _WHEN.search(text, s.start, s.end)
+            places.append(Span(s.start, late.start(), s.label, s.source, s.score) if late else s)
         elif label == "BIRTHDATE":
             dates.append(s)
         elif s.source == "doubt" and not _MONEY.search(value := text[s.start:s.end]) and (label in ("PERSON", "ORG", "ADDRESS") or sum(c.isdigit() for c in value) >= 6):
