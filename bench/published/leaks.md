@@ -1,4 +1,4 @@
-# What got through in the sessions, version 0.3.0b24
+# What got through in the sessions, version 0.3.0b27
 
 All people, companies and numbers are invented (Faker). Written by `bench/report.py`.
 "Asked" means that the review window offers to hide it.

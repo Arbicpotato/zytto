@@ -25,6 +25,8 @@ zytto update       Install the newest version. Sessions only tell you when there
 zytto forget [--all]: remove one saved decision interactively or reset all decisions
 zytto clear [--yes]  Delete everything saved on this computer: key, choices, scan history, cache, logs and leftover
                    temporary files. Asks first. The models stay.
+zytto check        Look for private values that got through in the last session with --zytto-log: the same AI says
+                   what it saw, and you get a report with invented values.
 zytto watch [--history] [--clear]  Show complete logged model bodies, including repeated content.
 zytto scan [--all] [FOLDER or FILES]: only the check; the choices apply to every later session
 """
@@ -39,6 +41,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from dataclasses import replace
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
@@ -97,6 +100,7 @@ COMMANDS = {
     "mcp": lambda args: import_module(".mcp", __package__).main(args),
     "config": lambda args: import_module(".mcp", __package__).main(args),  # its name up to 0.3.0b19
     "update": lambda args: import_module(".update", __package__).main(args),
+    "check": lambda args: import_module(".leaks", __package__).main(args),
     "watch": lambda args: import_module(".watch", __package__).main(args),
     "clear": lambda args: import_module(".clear", __package__).main(args),
     "forget": _forget,
@@ -178,8 +182,8 @@ def prepare(engine: Engine, key: bytes, options: set[str], to_scan: list[str], e
     return True
 
 
-def session(adapter: adapters.Adapter, binary: str, args: list[str], options: set[str], to_scan: list[str], env: dict[str, str]) -> int:
-    """Runs the client until it ends. Returns its exit status."""
+def session(adapter: adapters.Adapter, binary: str, args: list[str], options: set[str], to_scan: list[str], env: dict[str, str], run=None) -> int:
+    """Runs the client until it ends. Returns its exit status. run: starts it in another way, for zytto check."""
     from . import scan, update
     from .proxy import Proxy
     newer = update.check()
@@ -209,6 +213,9 @@ def session(adapter: adapters.Adapter, binary: str, args: list[str], options: se
 
     from . import mail, servers
     found = servers.with_choices(adapter.servers(Path.cwd(), args, env))
+    adapter.asking = bool(run)
+    if run:  # one question about text that others wrote: it must not reach any server
+        found = [replace(s, on=False) for s in found]
     engine.receives = servers.receiving(found)
     with tempfile.TemporaryDirectory(prefix="zytto-") as folder:  # mode 0700
         command, own = adapter.command(binary, args, url, Path(folder), found)
@@ -217,7 +224,7 @@ def session(adapter: adapters.Adapter, binary: str, args: list[str], options: se
         out = servers.left_out(found)
         for text, names in (("MCP servers in use, masked. They get the names and contacts you type (zytto mcp turns them off)", {s.name for s in found if s.on and servers.plain(s.name) not in out}),
                             ("MCP servers that are off (zytto mcp turns them on)", {s.name for s in found if servers.plain(s.name) in out})):
-            if names:
+            if names and not run:
                 say(f"{text}: {', '.join(sorted(names))}")
         def news():
             if newest := newer():
@@ -225,7 +232,8 @@ def session(adapter: adapters.Adapter, binary: str, args: list[str], options: se
             return newest
         told = news()
         say("ready to check model requests routed through this proxy")
-        code = run_client(command, env | own | {mail.SESSION: "1"})
+        env = env | own | {mail.SESSION: "1"}
+        code = run(engine, command, env) if run else run_client(command, env)
         if not told:  # the answer came after the start
             news()
     try:
@@ -236,7 +244,10 @@ def session(adapter: adapters.Adapter, binary: str, args: list[str], options: se
     if not proxy.count:
         say("WARNING: no model requests checked. Do not use sensitive data.")
     hidden = engine.stats()
-    say(f"hidden in this session: {', '.join(f'{n} {k}' for k, n in sorted(hidden.items())) or 'nothing'}")
+    if not run:
+        say(f"hidden in this session: {', '.join(f'{n} {k}' for k, n in sorted(hidden.items())) or 'nothing'}")
+    if bodies:
+        say("to see what got through in this session: zytto check")
     return code
 
 
@@ -261,21 +272,26 @@ def main() -> int:
         print(__doc__)
         return 0 if args else 2
     name, *rest = args
-    if rest in (["--help"], ["-h"]) and (name in adapters.names() or name in COMMANDS and name not in ("watch", "mail", "mcp", "config")):  # it has a text of its own
+    if rest in (["--help"], ["-h"]) and (name in adapters.names() or name in COMMANDS and name not in ("watch", "check", "mail", "mcp", "config")):  # it has a text of its own
         print(__doc__)
         return 0
+    if name == "check" and options:
+        raise SystemExit("[zytto] zytto check takes no options")
     if name in COMMANDS:
         return COMMANDS[name](rest)
     if name not in adapters.names():
         raise SystemExit(f"[zytto] {name} is not supported yet, only {', '.join(adapters.names())}")
-    adapter = adapters.load(name)
+    return start(adapters.load(name), rest, options, to_scan, env)
+
+
+def start(adapter: adapters.Adapter, rest: list[str], options: set[str], to_scan: list[str], env: dict[str, str], run=None) -> int:
     if remote := [a for a in rest if a.split("=")[0] in REMOTE_FLAGS]:
         raise SystemExit(f"[zytto] {remote[0]} runs outside this computer, so it cannot be anonymized")
     adapter.check(rest, env, options)
     binary = program(adapter, rest)
     check_options(options, adapter)
     with running(STATE):
-        return session(adapter, binary, rest, options, to_scan, env)
+        return session(adapter, binary, rest, options, to_scan, env, run)
 
 
 def run() -> None:

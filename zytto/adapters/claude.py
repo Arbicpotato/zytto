@@ -76,6 +76,7 @@ class Claude(Adapter):
     waiting = {"API_TIMEOUT_MS": "3600000"}
     helper = "x-claude-code-agent-id"
     for_user = ("--scope", "user")
+    question = ("-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence")
 
     def check(self, args, env, options):
         command = _command(args)

@@ -131,7 +131,7 @@ class AgyProxyTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.post(base=self.url[:-3] + "xxx"))[0], 404)
         for body in ({"prompt": "Elena"}, {"metadata": {"text": "hi"}}, {"elena.bz@postaprova.test": "1"}, {"Elena Bertolazzi": "0"},
                      {"token": "ghp_1234567890abcdefghij1234567890abcdef"}, {"thinking": {"mail": "elena.bz@postaprova.test"}},
-                     {"thoughtSignature": "Elena Bertolazzi"}, {"metadata": {"note": "GHSA-2345-6789-cfgh"}}, {"project": "4532-0151-1283-0366"}, {"project": "elena-bertolazzi/1", "x": ["Elena%20Bertolazzi"]}):
+                     {"thoughtSignature": "Elena Bertolazzi"}, {"metadata": {"note": "GHSA-2345-6789-cfgh"}}, {"metadata": {"projection": "projects/invented-app-482910"}}, {"project": "4532-0151-1283-0366"}, {"project": "elena-bertolazzi/1", "x": ["Elena%20Bertolazzi"]}):
             self.assertEqual((await self.post(body, "loadCodeAssist"))[0], 400, body)
         self.assertEqual((await self.post({"request": {"contents": [{"parts": [{"fileData": {"fileUri": "gs://x"}}]}]}}))[0], 400)
         self.assertEqual(self.seen, [])

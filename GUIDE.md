@@ -142,6 +142,17 @@ Run `zytto watch` in one terminal and `zytto claude --zytto-log` or `zytto agy -
 
 Each session with `--zytto-log` first deletes the logs of earlier sessions that have ended. Copy a log elsewhere if you want to keep it. The newest session is replayed by default. Use `--history` for all that are still there. **`zytto watch --clear` deletes the logs of all sessions**, including active ones, and the short diagnostic logs, which are otherwise kept. The logs of 0.3.0b5 and older also stay until you do this. Request and reply logs are plaintext. Avoid logging sensitive sessions.
 
+### Look for what got through
+
+`zytto check` reads the log of your last session with `--zytto-log` and asks the same AI which real values it saw. It works with Claude Code and Codex CLI.
+
+- **The AI gets the anonymized text that it was already sent**, from requests that reached it. It uses the account you are signed in with now, so don't change the account in between. All tools and MCP servers are off. As in every session, the client adds its own instructions, such as your CLAUDE.md, anonymized.
+- **Only what really stands in the log** is shown to you. Not checked are the descriptions of tools and names of fields.
+- **You decide.** Tick the private values: they are hidden from the next session on. Values that you don't tick are not remembered.
+- **You get a report** with invented values of the same shape. Read it, then post it if you want. Zytto never posts it.
+- It counts as one to five questions in your account. Of a long session only about 300,000 characters are read, the newest first, and it says so.
+- The AI can miss something too. An empty list is no proof that nothing got through.
+
 The proxy connects directly to the provider. HTTP proxy variables are ignored and custom gateways are refused.
 
 During agy sessions the proxy variables block direct web access, so most commands that need the network fail, and so do [MCP servers](#mcp-servers) on your computer that need it. This is not a firewall: a program that ignores these variables can still connect. Servers started with npx or uvx can delay the first request by a minute. In Codex sessions only Codex itself is cut off like this. Its commands keep your network, but one that uses the network gets no real values.
@@ -161,7 +172,7 @@ State lives in `zytto/state` in the data folder. Models live beside it in `zytto
 `bench/published` holds the results of every version, with [a list of what got through](bench/published/leaks.md). "Asked" adds what the review window offers to hide, so it needs your yes.
 
 <!-- results -->
-Version 0.3.0b24, 2026-12-27, on invented people only.
+Version 0.3.0b27, 2026-12-27, on invented people only.
 
 **Working sessions**: 336 requests of Claude Code and agy with prompts, CSV, logs, SQL, `.env`, diffs and mails. 2,015 private values:
 
@@ -193,12 +204,13 @@ Version 0.3.0b24, 2026-12-27, on invented people only.
 | English, with user names | 438 | 99.0% | 99.3% |
 | **All** | 1,659 | **97.0%** | **97.7%** |
 
-**Speed** (Linux x86_64, 24 threads, no GPU): a turn waits 175 ms more, 95% of them less than 476 ms. A new file of 10,000 characters takes 3.8 s, a request already seen 0.8 ms.
+**Speed** (Linux x86_64, 24 threads, no GPU): a turn waits 189 ms more, 95% of them less than 454 ms. A new file of 10,000 characters takes 3.9 s, a request already seen 1.0 ms.
 
 **False alarms**: 47 in 152 KB of ordinary source code. File paths are hidden on purpose and not counted.
 
 | Version | Sessions, by itself | Sessions, got through | Public documents, by itself | False alarms in code |
 |---|---|---|---|---|
+| 0.3.0b27 | 99.7% | 5 of 2,015 | 97.0% | 47 |
 | 0.3.0b24 | 99.7% | 5 of 2,015 | 97.0% | 47 |
 | 0.3.0b20 | 99.6% | 6 of 2,015 | 95.7% | 47 |
 | 0.3.0b16 | 99.5% | 4 of 2,015 | 91.7% | 45 |

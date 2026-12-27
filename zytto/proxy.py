@@ -64,7 +64,7 @@ class Proxy:
         candidates = set(PLACEHOLDER.findall(payload.decode()))
         with self.engine.lock:
             tags = sorted(t for t in candidates if t in self.engine.by_tag)
-        target.with_suffix(".meta").write_text(json.dumps({"route": route, "tags": tags}), encoding="utf-8")
+        target.with_suffix(".meta").write_text(json.dumps({"route": route, "tags": tags, "client": self.adapter.name}), encoding="utf-8")
         part = target.with_suffix(".tmp")
         part.write_bytes(payload)
         part.replace(target)

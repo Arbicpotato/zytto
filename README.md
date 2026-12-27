@@ -47,6 +47,8 @@ zytto claude
 
 That's it. Private data is hidden by itself. If Zytto is not sure about something, a window asks you.
 
+**Help us test it:** start with `zytto claude --zytto-log`, work as usual, then run `zytto check`. It shows what got through and writes a report with invented values that you can [post here](https://github.com/webinadvance/zytto/issues/1). See also the [roadmap](https://github.com/webinadvance/zytto/issues/17).
+
 ## Commands
 
 | Command | What it does |
@@ -57,6 +59,7 @@ That's it. Private data is hidden by itself. If Zytto is not sure about somethin
 | `zytto mail` | Lets the AI search and read your mail, anonymized. It cannot send or delete |
 | `zytto mcp` | Shows your MCP servers. Untick those you don't want to use |
 | `zytto scan FOLDER` | Checks a folder and lets you pick what to hide |
+| `zytto check` | Looks for private data that got through in your last session with `--zytto-log`. Claude and Codex |
 | `zytto watch` | Shows what really leaves your computer, for sessions started with `--zytto-log` |
 | `zytto forget` | Removes one saved choice, `--all` removes all |
 | `zytto clear` | Deletes everything Zytto saved: key, choices, mail password, cache and logs |
@@ -91,7 +94,7 @@ Add them after `zytto claude`, `zytto agy` or `zytto codex`. The options of the 
 ## Test results
 
 <!-- results -->
-Version 0.3.0b24, 2026-12-27, invented people only.
+Version 0.3.0b27, 2026-12-27, invented people only.
 
 | Tested on | Private values | Hidden by itself | Hidden, or it asks you |
 |---|---|---|---|
@@ -118,7 +121,7 @@ Version 0.3.0b24, 2026-12-27, invented people only.
 |---|---|
 | A usual turn | 0.2 s |
 | A slow turn (1 in 20 takes longer) | 0.5 s |
-| A new file of 10,000 characters | 3.8 s |
+| A new file of 10,000 characters | 3.9 s |
 | Something it has seen before | 0.001 s |
 
 **False alarms**: 47 in 152 KB of source code.

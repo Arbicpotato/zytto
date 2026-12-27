@@ -107,6 +107,7 @@ def _managed() -> str | None:
 
 class Codex(Adapter):
     name, title = "codex", "Codex CLI"
+    question = ("exec", "--skip-git-repo-check", "--ephemeral", "--sandbox", "read-only", "-")
     upstream = "https://api.openai.com/v1"
     chatgpt = "https://chatgpt.com/backend-api/codex"
     format = Responses(Notes(NOTE), CodexTools(TOOLS))
@@ -172,7 +173,9 @@ class Codex(Adapter):
                     "model_providers.zytto.env_http_headers.x-zytto-key": KEY,
                     "model_catalog_json": str(_catalog(binary, folder)), "chatgpt_base_url": f"{base}/open/backend-api/", "openai_base_url": DEAD + "/",
                     "analytics.enabled": False, "feedback.enabled": False, "notify": [], "web_search": "disabled", "otel.exporter": "none", "otel.trace_exporter": "none", "otel.metrics_exporter": "none",
-                    **{f"features.{name}": False for name in OFF}}
+                    **{f"features.{name}": False for name in (*OFF, *(("shell_tool", "unified_exec", "view_image", "multi_agent") if self.asking else ()))}}
+        if self.asking and (odd := [s.name for s in servers if not s.unavailable and not re.fullmatch(r"[\w-]+", s.name)]):
+            raise SystemExit(f"[zytto] The MCP server {odd[0]} cannot be turned off for zytto check, because of the signs in its name")
         first = {s.name: s for s in reversed(servers) if not s.unavailable}  # the settings of the user come before those of a project
         for s in first.values():
             if plain(s.name) in left_out(servers) and re.fullmatch(r"[\w-]+", s.name):
