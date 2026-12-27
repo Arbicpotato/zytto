@@ -106,7 +106,7 @@ def _assigned_secret(m: re.Match) -> bool:
     if value.lower() in DUMMY:
         return False
     if value.isdigit():
-        return bool(re.search(r"(?i)pass|pwd", m[0])) and len(value) >= 6
+        return bool(re.search(r"(?i)pass|pwd", m[0])) and len(value) >= 6 or len(value) >= 4 and bool(re.search(r"(?i)(?:passw(?:or)?d|pwd)\\?[\"']?\s*[:=]", m[0]))  # not password_length=1024
     if re.fullmatch(r"[A-Za-z_][A-Za-z_.]*[()\[\]{}|A-Za-z_.]*", value):
         line = m.string.rfind("\n", 0, m.start()) + 1
         return bool(re.fullmatch(_LINE + r"[A-Z0-9_]{1,80}=", m.string[line:m.start(1)][:320])) and _env_secret(m)
@@ -135,7 +135,7 @@ def _typed_password(m: re.Match) -> bool:
 
 
 _FILE = re.compile(r"(?i)\.(?:py|[jt]sx?|json|ya?ml|toml|md|txt|csv|sql|sh|html?|css|go|rs|java|cs|php|rb|log|xml|id|name|email)$")  # also user.name
-SHORT_CODE_KEY = re.compile(r"(?i)passw|pwd|(?:^|_)(?:pin|otp|cvv2?|cvc2?)(?:_?code)?$")
+SHORT_CODE_KEY = re.compile(r"(?i)passw|pwd|(?:^|_)(?:pin|otp|cvv2?|cvc2?)(?:_?code)?$|(?:door|gate|alarm|access|entry|entrance|garage|lock|lockbox|safe|security|verification|login|unlock)[_-]?code$")
 # The one address that commit messages carry; anybody else there is a person.
 PUBLIC_EMAILS = {"noreply@anthropic.com"}
 
@@ -162,6 +162,26 @@ _LS = r"(?m)^[ \t]*(?:\d+[\t→])?[-dlbcps][rwxsStT-]{9}[.+@]?[ \t]+\d+[ \t]+"
 _CF_D = "[0-9LMNPQRSTUV]"  # digits, or the letters that replace them on duplicates
 # (label, regex, group holding the value, check)
 _ONCE = r"((?:G-)?\d{4,8}|\d{3}[ -]\d{3})(?!\w|[.,-]\d)"
+_LOGIN = (r"(?i:(?<![a-z])(?:user\\?[ _-]?name|log-?in name|nome utente|nome de usu[aá]rio|nombre de usuario|usuario|benutzername|nom d['’]utilisateur|identifiant|"
+          r"gebruikersnaam))")
+
+
+def _login(s: str) -> bool:
+    """A user name with something that no word has, and not a variable such as config.user_name."""
+    return bool(re.search(r"\d|[._-]\w", s)) and not re.search(r"(?i)user|name|^(?:self|this|config|settings|args|env)\.", s) and not _FILE.search(s)
+
+
+_IS = r"(?:is|are|was|è|e'|era|sarà|es|ist|lautet|war|est|é|:)(?![^\W_])"
+_CODE = r"(\d{4,8}|\d{3}[ -]\d{3}|\d{3,5}[A-Z]\d?)(?![\w-]|[.,]\d|[ \t]*(?:lines?|righe|zeilen|lignes|líneas|bytes?|[kmg]b|mm|cm|m|€|euro?|usd|%)(?![^\W_]))"
+_CODE_NAME = (r"(?:(?:front[ -])?(?:door|gate|garage|entrance|entry|lobby|lockbox|locker|intercom|elevator|alarm|access)[ _-]?(?:pass)?code|digicode|"
+              r"(?:haus|wohnungs|eingangs)?tür-?code|(?:eingangs|hof|garagen)?tor-?code|alarm-?code|zugangs-?(?:code|nummer)|zutritts-?code|(?:voor)?deur-?code|poort-?code|toegangs-?code|"
+              r"(?:bestätigungs|verifizierungs|sicherheits|verificatie|bevestigings|beveiligings)-?code|"
+              r"(?:código|codigo|clave) de (?:acceso|acesso|entrada|verificación|verificacion|verificação|confirmación|confirmação|seguridad|segurança)|"
+              r"code (?:d['’]\s?(?:accès|acces|entrée)|de (?:vérification|verification|confirmation|sécurité|securite)))")
+_OF = r"(?:(?:of|for|to|the|my|our|your|per|di|del|della|dell['’]|dello|il|lo|la|l['’]|de|des|du|dos?|das?|le|el|los|las|für|fur|zur|zum|der|die|den|dem|das|van|voor|het|mio|mia|nostro|nostra|mi|su|tu|notre|votre|mon|ma|front|main|back)[ \t]+|(?:dell|l|d|all)['’])"
+_PLACE = (r"(?:door|gate|building|garage|entrance|entry|lobby|locker|lockbox|safe|alarm|elevator|house|apartment|flat|porta|portone|cancello|cancelletto|allarme|antifurto|cassaforte|garage|ingresso|"
+          r"palazzo|condominio|casa|ascensore|puerta|portal|alarma|caja fuerte|garaje|entrada|edificio|ascensor|porte|portail|alarme|coffre(?:-fort)?|immeuble|entrée|portão|prédio|cofre|"
+          r"(?:haus|wohnungs|eingangs)?tür|(?:hof|garagen)?tor|alarmanlage|tresor|haus|deur|voordeur|poort|kluis)(?![^\W_])")
 RULES = [
     ("SECRET", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S), 0, None),
     ("SECRET", re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"), 0, None),
@@ -185,15 +205,19 @@ RULES = [
     ("SECRET", re.compile(r"(?i)\b(?:password|parola d'ordine|passphrase|pin)\s+(?:è|e'|is)\s+[\"']?([^\n,;\"']{4,40}?)(?=[.,;\"']?(?:\s|$))(?<=\d)"), 1, None),
     ("SECRET", re.compile(r"(?i:\b(?:password|passphrase|passwd|pwd|pass)\b((?:[ \t]+[^\W\d_]+){0,3}?[ \t]+(?:is|was|è|era|e'))?)[ \t]+[\"'`]?([^\s\"'`]{6,60})"), 2, _typed_password),
     ("SECRET", re.compile(r"(?i)\bpin\b\W{0,6}(\d{4,8})\b"), 1, None),
-    ("SECRET", re.compile(r"(?i)\b(?:pin|puk)\b[^.\n\d]{0,60}?\b(?:is|are|was|be|as|è|sarà|era)\b\W{0,6}(\d{4,8})\b(?![.,]?\d)"), 1, None),
+    ("SECRET", re.compile(r"(?i)\b(?:pin|puk)\b[^.\n\d]{0,60}?\b(?:is|are|was|be|as|è|sarà|era|es|ist|lautet|war|est|é)\b\W{0,6}(\d{4,8})\b(?![.,]?\d)"), 1, None),
     ("SECRET", re.compile(r"(?:(?<![A-Za-z])(?i:pin)|(?<=[a-z])Pin)(?i:_?code)?\\?[\"']?\s*[:=]\s*\\?[\"']?(\d{4,8})\b"), 1, None),
     ("SECRET", re.compile(r"(?i)\b(?:allarme|antifurto|cancello|portone)\s+(?:si\s+)?(?:toglie|disattiva|apre|sblocca)\s+con\s+(\d{4,8})\b"), 1, None),
     ("SECRET", re.compile(r"(?i)\b(?:codice (?:di accesso|d['’]accesso|del cancello|del portone|dell['’]allarme)|access code|alarm code|door code)"
                           r"(?:\s+(?:è|is|e'))?\s*[:=]?\s*(\d{4,8})\b"), 1, None),
+    # "the gate code is 4821", "le code de la porte est 4821", "Zugangscode: 4821", "tu código de verificación es 482193"
+    ("SECRET", re.compile(rf"(?i)(?<![^\W_]){_CODE_NAME}\\?[\"'*_`]{{0,3}}(?:[ \t]{{1,3}}{_IS})?(?:[ \t]{{0,40}}[:=|][ \t]{{0,3}}\n?)?[ \t\"'*_`#]{{0,4}}{_CODE}"), 1, None),
+    ("SECRET", re.compile(rf"(?i)(?<![^\W_])(?<!source )(?:codes?|codice|código|codigo|clave|combination|combinazione|combinación|kode)[ \t]+{_OF}{{0,3}}{_PLACE}(?:[ \t]+[^\W\d_]{{1,15}}){{0,3}}?(?:[ \t]{{1,3}}{_IS}|[ \t]?[:=][ \t]{{0,3}}\n?)[ \t\"'*_`#:]{{0,4}}{_CODE}"), 1, None),
+    ("SECRET", re.compile(r"(?i)(?<![\w.,-])(\d{4,8}|\d{3}[ -]\d{3})[ \t]+(?:es (?:tu|su|el)|ist (?:ihr|dein|der)|est (?:votre|ton|le)|é (?:o )?(?:seu|teu|o)|is (?:je|uw))[ \t]+(?:[^\W\d_]+[ \t]+){0,2}?[^\W\d_]{0,20}(?:código|codigo|code|clave)(?![^\W_])"), 1, None),
     ("ADDRESS", re.compile(r"(?i)\b(?:via|viale|piazza|vicolo|corso) +(?:[^\W\d_][^\W\d_’']*[’'-]? +){1,4}\d{1,4}[a-z]? +a +[^\W\d_]{3,}\b"), 0, None),
     # "il pin della carta è 4821", "CVV 482", "codice OTP: 482913"
     ("SECRET", re.compile(r"(?i)\b(?:pin|cvv2?|cvc2?|otp|codice di (?:sicurezza|verifica)|(?:security|verification) code)\b"
-                          r"(?:[ \t]+(?:e'|(?:è|e|is|di|del|della|dello|for|the|my|your|mio|mia|tuo|tua|carta|card|bancomat|sim|code|codice|number|numero)\b)){0,4}[\"']?\s{0,3}[:=]?\s{0,3}[\"']?(\d{3,8})(?!\w|\.\d)"), 1, None),
+                          r"(?:[ \t]+(?:e'|(?:è|e|is|di|del|della|dello|for|the|my|your|mio|mia|tuo|tua|carta|card|bancomat|sim|code|codice|number|numero|sicurezza|accesso|security|access)\b)){0,4}[\"']?\s{0,3}[:=]?\s{0,3}[\"']?(\d{3,8})(?!\w|\.\d)"), 1, None),
     # What says that somebody is ill or disabled. The neutral ID does not tell the AI what it was. Words of medicine alone stay: a report must make sense.
     ("ID", re.compile(r"(?i)\b(?:categori[ae] protett[ae]|(?:legge|l\.)\s*(?:n\.?\s*)?(?:68\s*/\s*(?:19)?99|104(?:\s*/\s*(?:19)?92)?)(?![\d/])|invalid(?:o|a|i|e|ità) (?:civil[ei]|al \d{1,3} ?%|del \d{1,3} ?%)"
                       r"|assegno di invalidità|(?:pensione|assegno) di inabilità|(?:registered|legally|officially) disabled|disability (?:benefits?|pension|allowance|certificate|status|card)|severely disabled|schwerbehindert\w*"
@@ -204,7 +228,7 @@ RULES = [
     # Codes to sign in, as mails and messages write them: "482 913 is your WhatsApp code", "Your login code is 482913", "Usa 482913 per accedere"
     ("SECRET", re.compile(rf"(?i)(?<![\w.,-]){_ONCE}\s+(?:is|è|e')\s+(?:(?:your|il tuo|la tua)\b[^.\n]{{0,40}}?|the|il|la)\s*\b(?:code|codice|otp|pin|passcode|password)\b"), 1, None),
     ("SECRET", re.compile(rf"(?i)\b(?:(?:your|tuo)(?: [^\W\d_][\w-]*){{0,3}}|log-?in|sign-?in|security|confirmation|one-time|single-use|authentication|access|2fa)\s+(?:code|codice|passcode)"
-                          rf"(?: (?:di|per) [^\W\d_]+)?\s*(?:(?:is|è|e')\s*:?|:)\s*{_ONCE}(?!\s+[^\W\d_]+s\b)(?!\s+(?:lines|rows|righe))"), 1, None),
+                          rf"(?: (?:di|per) [^\W\d_]+)?\s*(?:(?:is|è|e')\s*:?|:)\s*{_ONCE}(?![ \t]+[^\W\d_]+s\b)(?![ \t]+righe)"), 1, None),
     ("SECRET", re.compile(rf"(?i)\b(?:use|enter|type|usa|inserisci|digita)\s+(?:the code\s+|il codice\s+)?{_ONCE}\s+(?:(?:as|come)\b[^.\n]{{0,30}}?\b(?:code|codice|passcode|password)\b"
                           rf"|(?:to|per)\s+(?:verify|confirm|log|sign|accedere|confermare|verificare|entrare)\b)"), 1, None),
     ("SECRET", re.compile(r"(?i:\b(?:seed(?:[ _-]phrase)?|recovery phrase|mnemonic|frase (?:di recupero|seed))\b)[\"']?\s*[:=]\s*[\"']?"
@@ -238,7 +262,20 @@ RULES = [
     ("USERNAME", re.compile(r"(?i)\b(?:log_?in|sign_?in|authenticate)\(\s*([\"'])([\w.@+-]{3,60})\1\s*,\s*[\"']"), 2, None),
     ("SECRET", re.compile(r"(?i)\b(?:log_?in|sign_?in|authenticate)\(\s*([\"'])[^\"'\n]{1,60}\1\s*,\s*([\"'])(?=[^\"'\n]*\d)([^\"'\n]{5,60})\2"), 3, None),
     ("USERNAME", re.compile(r"(?i)\b(?:user(?:name)?|utente|login)(?:=|[\"']?: ?|\s+(?:è|e'?|is)\s+)[\"']?([\w.-]{3,40})(?![\w(\[])"), 1,
-     lambda s: bool(re.search(r"[\d_.-]\w", s)) and not s.isdigit()),
+     lambda s: bool(re.search(r"[\d_.-]\w", s)) and not s.isdigit() and not re.match(r"(?i)(?:self|this|config|settings|args|env)\.", s)),
+    # **User Name:** joan1997, <UserName>joan1997</UserName>, | Username   | joan1997 |, nome utente: g.ferri
+    ("USERNAME", re.compile(_LOGIN + r"\\?[\"'*_`]{0,3}[ \t]{0,60}(?:[:=|>]|(?:is|è|es|ist|est|é)(?=[ \t]))[ \t\"'*_`]{0,4}([^\W\d_][\w.-]{1,38}\w)(?![\w(\[/@\\]|\.\w)"), 1, _login),
+    # "your user name, vw9824, to", "a user name such as g_ferri", "User gf1977 has logged in", /users/g.ferri
+    ("USERNAME", re.compile(_LOGIN + r"(?:,? (?:such as|like|come|wie|como|comme)|(?:(?<= name)|(?<= utente)),)[ \t]+[\"'`]?([^\W\d_][\w.-]{1,38}\w)(?![\w(\[/@\\]|\.\w)"), 1, lambda s: _login(s) and bool(re.search(r"\d|[._]\w", s))),
+    ("USERNAME", re.compile(r"(?i)\b(?:user|utente|benutzer|usuario|utilisateur|usuário)[ \t]+(?:(?:named|called|di nome)[ \t]+)?[\"'`]?([a-z]{2,20}[._-]?\d{2,6})(?![\w(\[/@=-]|\.\w)"), 1, _login),
+    # "la password è Napoli-Rosso-171 e l'utente ltrevisani"
+    ("USERNAME", re.compile(r"(?i)\b(?:password|passwd|pwd|pass)\b[^\n]{0,60}?\w*\d[^\s,]*,?[ \t]+(?:e|and|con|with|per|for)[ \t]+(?:l['’]|the[ \t]+)?(?:utente|user(?:name)?|login)[ \t]+(?:(?:è|is)[ \t]+)?([a-z]{5,24})(?=[ \t]*(?:[,.;)\n]|$))"), 1,
+     lambda s: s.lower() not in DUMMY | _TYPES),
+    ("USERNAME", re.compile(r"/users/([a-z]{1,20}\.[a-z]{2,20}\d{0,4})(?![\w.-])"), 1, _login),
+    ("PLATE", re.compile(r"(?i:(?<![a-z])(?:(?:licen[cs]e|number|registration|vehicle|car)[ _-]?plates?|plate|targat[aoei]|targa|kennzeichen|(?:plaque d['’])?immatriculation|matr[ií]cula|kenteken)"
+                         r"(?:[ _-]?(?:number|numero|num\.?|no\.?|nr\.?|n\.?[°º]?|#))?(?:[ \t](?:for|of|del|della|di|des|der|du|de)(?:[ \t][a-z]{1,12}){1,3}?(?=[ \t](?:is|è|es|ist|est|é)[ \t]))?"
+                         r"\\?[\"'*_`]{0,3}[ \t]{0,60}(?:[:=|>,]|(?:is|è|es|ist|est|é)(?=[ \t]))?[ \t\"'*_`]{0,4})"
+                         r"(?!(?:19|20)\d\d-\d\d-)(?=[A-ZÄÖÜ -]{0,8}\d)([A-HJ-NPR-Z0-9]{17}|[A-ZÄÖÜ0-9](?:[ -]?[A-ZÄÖÜ0-9]){3,8})(?![\w-])"), 1, None),
     ("USERNAME", re.compile(r"(?i)\b(?:user(?:name)?|login)=([a-z]{6,40})(?![\w(\[.])"), 1, lambda s: s.lower() not in _TYPES),
     ("USERNAME", re.compile(r"(?i)\b(?:github\.com|gitlab\.com|bitbucket\.org|x\.com|twitter\.com|instagram\.com|facebook\.com|tiktok\.com|t\.me|"
                             r"linkedin\.com/in|medium\.com|dev\.to)/@?([\w.-]{2,60}[\w-])/?(?![\w/.-]*[\w/])"), 1,

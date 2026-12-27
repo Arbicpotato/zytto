@@ -161,7 +161,7 @@ State lives in `zytto/state` in the data folder. Models live beside it in `zytto
 `bench/published` holds the results of every version, with [a list of what got through](bench/published/leaks.md). "Asked" adds what the review window offers to hide, so it needs your yes.
 
 <!-- results -->
-Version 0.3.0b20, 2026-12-27, on invented people only.
+Version 0.3.0b24, 2026-12-27, on invented people only.
 
 **Working sessions**: 336 requests of Claude Code and agy with prompts, CSV, logs, SQL, `.env`, diffs and mails. 2,015 private values:
 
@@ -169,11 +169,11 @@ Version 0.3.0b20, 2026-12-27, on invented people only.
 |---|---|---|---|---|
 | Companies | 145 | 98.6% | 98.6% | 2 |
 | Addresses | 163 | 98.7% | 98.7% | 2 |
-| User names | 87 | 98.8% | 98.8% | 1 |
 | Names | 685 | 99.7% | 99.8% | 1 |
 | Cards | 46 | 100% | 100% | 0 |
 | Phones | 200 | 100% | 100% | 0 |
 | Passwords and keys | 178 | 100% | 100% | 0 |
+| User names | 87 | 100% | 100% | 0 |
 | Emails | 234 | 100% | 100% | 0 |
 | Birth dates | 83 | 100% | 100% | 0 |
 | Other ID numbers | 33 | 100% | 100% | 0 |
@@ -181,42 +181,46 @@ Version 0.3.0b20, 2026-12-27, on invented people only.
 | IBANs | 90 | 100% | 100% | 0 |
 | Italian tax codes | 16 | 100% | 100% | 0 |
 | IP addresses | 7 | 100% | 100% | 0 |
-| **All** | **2,015** | **99.6%** | **99.7%** | **6** |
+| **All** | **2,015** | **99.7%** | **99.7%** | **5** |
 
-**Documents written by others**: 300 from public test sets. This is the better guide to what your own documents would give.
+**Documents written by others**: 400 from public test sets. This is the better guide to what your own documents would give.
 
 | Documents | Values | By itself | Asked |
 |---|---|---|---|
 | Italian, finance | 430 | 92.3% | 94.6% |
 | English, finance | 409 | 97.5% | 97.5% |
-| English, mixed | 382 | 97.6% | 98.6% |
-| **All** | 1,221 | **95.7%** | **96.8%** |
+| English, mixed | 382 | 99.4% | 99.4% |
+| English, with user names | 438 | 99.0% | 99.3% |
+| **All** | 1,659 | **97.0%** | **97.7%** |
 
-**Speed** (Linux x86_64, 24 threads, no GPU): a turn waits 230 ms more, 95% of them less than 733 ms. A new file of 10,000 characters takes 5.6 s, a request already seen 1.2 ms.
+**Speed** (Linux x86_64, 24 threads, no GPU): a turn waits 175 ms more, 95% of them less than 476 ms. A new file of 10,000 characters takes 3.8 s, a request already seen 0.8 ms.
 
 **False alarms**: 47 in 152 KB of ordinary source code. File paths are hidden on purpose and not counted.
 
 | Version | Sessions, by itself | Sessions, got through | Public documents, by itself | False alarms in code |
 |---|---|---|---|---|
+| 0.3.0b24 | 99.7% | 5 of 2,015 | 97.0% | 47 |
 | 0.3.0b20 | 99.6% | 6 of 2,015 | 95.7% | 47 |
 | 0.3.0b16 | 99.5% | 4 of 2,015 | 91.7% | 45 |
 | 0.3.0b8 | 99.7% | 4 of 2,113 | 91.4% | 43 |
 | 0.3.0b7 | 94.1% | 96 of 2,113 | 90.9% | 43 |
 
+From 0.3.0b24 on, the public documents include 100 more with user names, which are harder to find. Earlier results had only 18 user names.
+
 Public documents, by kind and by part:
 
 | Kind | Values | Rizzo | GLiNER2 | Rules | All | Asked |
 |---|---|---|---|---|---|---|
-| Names | 438 | 83.3% | 84.9% | 8.9% | 94.2% | 95.8% |
-| Companies | 311 | 38.9% | 71.3% | 12.5% | 95.1% | 96.1% |
-| Addresses | 186 | 87.6% | 90.8% | 1.0% | 98.3% | 98.3% |
-| Phones and emails | 141 | 99.2% | 39.0% | 78.0% | 100% | 100% |
-| Birth dates | 35 | 0.0% | 100% | 0.0% | 100% | 100% |
-| Bank data | 40 | 75.0% | 95.0% | 22.5% | 100% | 100% |
-| User names | 18 | 50.0% | 61.1% | 27.7% | 77.7% | 94.4% |
-| Documents | 24 | 75.0% | 66.6% | 37.5% | 83.3% | 87.5% |
-| Passwords and keys | 28 | 3.5% | 71.4% | 53.5% | 96.4% | 96.4% |
-| **Total** | 1221 | 69.3% | 76.8% | 18.6% | 95.7% | 96.8% |
+| Names | 485 | 83.5% | 84.9% | 8.0% | 94.8% | 96.2% |
+| Companies | 372 | 34.9% | 72.3% | 11.0% | 95.6% | 96.5% |
+| Addresses | 188 | 87.7% | 90.9% | 1.0% | 98.4% | 98.4% |
+| Phones and emails | 251 | 97.2% | 33.0% | 78.0% | 100% | 100% |
+| Birth dates | 39 | 0.0% | 100% | 0.0% | 100% | 100% |
+| Bank data | 59 | 81.3% | 96.6% | 18.6% | 100% | 100% |
+| User names | 161 | 34.7% | 30.4% | 37.2% | 98.1% | 98.7% |
+| Documents | 25 | 76.0% | 68.0% | 56.0% | 96.0% | 96.0% |
+| Passwords and keys | 79 | 6.3% | 81.0% | 56.9% | 98.7% | 98.7% |
+| **Total** | 1659 | 64.6% | 69.9% | 24.5% | 97.0% | 97.7% |
 
 Working sessions, by what was sent, the worst first:
 
@@ -225,8 +229,8 @@ Working sessions, by what was sent, the worst first:
 | `invoice` | 77 | 97.4% | 97.4% | 2 |
 | `file_list` | 72 | 97.2% | 98.6% | 1 |
 | `git_diff` | 72 | 98.6% | 98.6% | 1 |
-| `chat_it` | 201 | 99.5% | 99.5% | 1 |
 | `chat_en` | 207 | 99.5% | 99.5% | 1 |
+| `chat_it` | 201 | 100% | 100% | 0 |
 | `ticket` | 78 | 100% | 100% | 0 |
 | `escaped_json` | 99 | 100% | 100% | 0 |
 | `yaml_config` | 36 | 100% | 100% | 0 |

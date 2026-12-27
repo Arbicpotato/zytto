@@ -97,7 +97,7 @@ class Adapter(ABC):
                 todo += item
             elif isinstance(item, str):
                 random = RANDOM.fullmatch(item)  # without its UUIDs, which a model may have taken for a secret elsewhere
-                refuse_private(UUID.sub("", item) if random else item, engine, numbers=not (random or self.public and self.public.fullmatch(item)))
+                refuse_private(UUID.sub("", item) if random else item, engine, numbers=not (random or self.public and self.public.fullmatch(item)), projects=False)  # the provider knows the project of the account
             elif type(item) is int:
                 refuse_private(str(item), engine, numbers=False)
 

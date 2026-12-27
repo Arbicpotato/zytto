@@ -91,34 +91,34 @@ Add them after `zytto claude`, `zytto agy` or `zytto codex`. The options of the 
 ## Test results
 
 <!-- results -->
-Version 0.3.0b20, 2026-12-27, invented people only.
+Version 0.3.0b24, 2026-12-27, invented people only.
 
 | Tested on | Private values | Hidden by itself | Hidden, or it asks you |
 |---|---|---|---|
-| 300 public documents written by others | 1,221 | **95.7%** | 96.8% |
-| 336 requests of our own test sessions | 2,015 | **99.6%** | 99.7% |
+| 400 public documents written by others | 1,659 | **97.0%** | 97.7% |
+| 336 requests of our own test sessions | 2,015 | **99.7%** | 99.7% |
 
 **By kind of data**, in the public documents:
 
 | Kind | Values | Hidden by itself | |
 |---|---|---|---|
-| Names | 438 | `██████████████████░░` | 94.2% |
-| Companies | 311 | `███████████████████░` | 95.1% |
-| Addresses | 186 | `███████████████████░` | 98.3% |
-| Phones and emails | 141 | `████████████████████` | 100% |
-| Birth dates | 35 | `████████████████████` | 100% |
-| Bank data | 40 | `████████████████████` | 100% |
-| User names | 18 | `███████████████░░░░░` | 77.7% |
-| Documents | 24 | `████████████████░░░░` | 83.3% |
-| Passwords and keys | 28 | `███████████████████░` | 96.4% |
+| Names | 485 | `██████████████████░░` | 94.8% |
+| Companies | 372 | `███████████████████░` | 95.6% |
+| Addresses | 188 | `███████████████████░` | 98.4% |
+| Phones and emails | 251 | `████████████████████` | 100% |
+| Birth dates | 39 | `████████████████████` | 100% |
+| Bank data | 59 | `████████████████████` | 100% |
+| User names | 161 | `███████████████████░` | 98.1% |
+| Documents | 25 | `███████████████████░` | 96.0% |
+| Passwords and keys | 79 | `███████████████████░` | 98.7% |
 
 **Speed**, Linux x86_64, 24 threads, no GPU:
 
 | What | Extra time |
 |---|---|
 | A usual turn | 0.2 s |
-| A slow turn (1 in 20 takes longer) | 0.7 s |
-| A new file of 10,000 characters | 5.6 s |
+| A slow turn (1 in 20 takes longer) | 0.5 s |
+| A new file of 10,000 characters | 3.8 s |
 | Something it has seen before | 0.001 s |
 
 **False alarms**: 47 in 152 KB of source code.

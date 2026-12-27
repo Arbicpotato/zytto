@@ -345,7 +345,8 @@ class ChoiceTests(Settings):
                         self.assertIn(args, e.tool_inputs.values())
 
     def test_the_proxy_settings_of_the_user_stay(self):
-        with patch.dict(os.environ, {"NO_PROXY": "crm.internal, 10.0.0.1", "no_proxy": "crm.internal"}):
+        # On Windows both names are the same variable, and the last one counts.
+        with patch.dict(os.environ, {"no_proxy": "crm.internal", "NO_PROXY": "crm.internal, 10.0.0.1"}):
             _, env = CLAUDE.command("claude", [], "http://127.0.0.1:1/s", self.root)
         self.assertEqual(env["NO_PROXY"], "127.0.0.1,localhost,::1,crm.internal,10.0.0.1")
 

@@ -350,10 +350,16 @@ class SystemTests(unittest.TestCase):
         ours, theirs = pty.openpty()
         code = "import sys; from zytto import scan; sys.exit(not scan._show('Nicolò è qui\\n'.encode()))"
         env = {k: v for k, v in os.environ.items() if k != "LANG" and not k.startswith("LC_")} | {"TERM": "xterm"}
+        shown, end = b"", time.monotonic() + 60
         with subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.DEVNULL, stdout=theirs, stderr=theirs, env=env) as less:
-            self.assertEqual(less.wait(20), 0)
-        self.assertTrue(select.select([ours], [], [], 5)[0])
-        self.assertIn("Nicolò è qui".encode(), os.read(ours, 4096))  # before the other side is closed: macOS drops the rest then
+            while less.poll() is None and time.monotonic() < end:  # on macOS it ends only when everything has been read
+                if select.select([ours], [], [], .1)[0]:
+                    shown += os.read(ours, 4096)
+            less.kill()
+        while select.select([ours], [], [], .5)[0]:  # before the other side is closed: macOS drops the rest then
+            shown += os.read(ours, 4096)
+        self.assertEqual(less.returncode, 0)
+        self.assertIn("Nicolò è qui".encode(), shown)
         os.close(theirs)
         os.close(ours)
 

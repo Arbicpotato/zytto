@@ -127,8 +127,8 @@ def _plain(html: str) -> str:
 def _no_links(text: str, end: str = "") -> str:
     """end: what else ends a link, such as the comma in a table.
     Only the site of each link. The rest can sign somebody in or set a new password, and no detector knows every form of it."""
-    text = re.sub(r"(?i)<[a-z][a-z0-9+.-]*://[^<>]{1,4000}>", lambda m: re.sub(r"\s*\n\s*", "", m[0]), text)  # a long one goes over several lines
-    text = re.sub(r"(?i)((?:[a-z][a-z0-9+.-]*:)?//)(?:[^\s/?#<>\"]*@)?([^\s/?#<>\"@]+)([/?#](?!\.\.\.(?:[\s,;]|$))[^\s<>\"" + end + r"]+)?", lambda m: m[1] + m[2] + ("/..." if m[3] else ""), text)
+    text = re.sub(r"(?i)<[a-z][a-z0-9+.-]{0,30}://[^<>]{1,4000}>", lambda m: re.sub(r"\s*\n\s*", "", m[0]), text)  # a long one goes over several lines
+    text = re.sub(r"(?i)((?:[a-z][a-z0-9+.-]{0,30}:)?//)(?:[^\s/?#<>\"]*@)?([^\s/?#<>\"@]+)([/?#](?!\.\.\.(?:[\s,;]|$))[^\s<>\"" + end + r"]+)?", lambda m: m[1] + m[2] + ("/..." if m[3] else ""), text)
     return re.sub(r"(?i)(?<![\w@/.-])((?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?)[/?#](?!\.\.\.(?:[\s,;]|$))[^\s<>\"" + end + r"]+", r"\1/...", text)  # www.example.com/reset?t=1
 
 

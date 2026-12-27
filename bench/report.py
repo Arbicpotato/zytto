@@ -46,14 +46,15 @@ _GRETEL = "gretelai/synthetic_pii_finance_multilingual", "7b844d16738527a04264f5
 _NEMOTRON = "nvidia/Nemotron-PII", "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed"
 SETS = {"Italian, finance": (*_GRETEL, "Italian_test", "generated_text", "pii_spans"),
         "English, finance": (*_GRETEL, "English_test", "generated_text", "pii_spans"),
-        "English, mixed": (*_NEMOTRON, "test", "text", "spans")}
+        "English, mixed": (*_NEMOTRON, "test", "text", "spans"),
+        "English, with user names": (*_NEMOTRON, "test", "text", "spans", "user_name")}  # the first three hold only 18 of them
 KINDS = {"PERSON": "Names", "ORG": "Companies", "ADDRESS": "Addresses", "PHONE": "Phones", "EMAIL": "Emails", "USERNAME": "User names", "BIRTHDATE": "Birth dates",
          "SECRET": "Passwords and keys", "IBAN": "IBANs", "CARD": "Cards", "PIVA": "VAT numbers", "CF": "Italian tax codes", "ID": "Other ID numbers", "IP": "IP addresses"}
 
 
 def download(name):
     import pyarrow.parquet
-    repo, revision, file, text, spans = SETS[name]
+    repo, revision, file, text, spans, *must = SETS[name]
     folder = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "zytto-bench"
     path = folder / f"{hashlib.sha256((repo + revision + file).encode()).hexdigest()[:16]}.parquet"
     if not path.exists():
@@ -64,8 +65,13 @@ def download(name):
         part.rename(path)
     table = pyarrow.parquet.read_table(path, columns=[text, spans])
     order = random.Random(PUBLIC_SEED).sample(range(table.num_rows), min(1000, table.num_rows))
+    if must:  # others than the ones above
+        rest = sorted({n for n in range(table.num_rows) if n % 10 == 7} - {*order})
+        order = random.Random(PUBLIC_SEED).sample(rest, 1000)
     for row in table.take(order).to_pylist():
-        yield {"text": row[text], "spans": [[s["start"], s["end"], s["label"]] for s in ast.literal_eval(row[spans])]}
+        found = [[s["start"], s["end"], s["label"]] for s in ast.literal_eval(row[spans])]
+        if not must or any(label in must for *_, label in found):
+            yield {"text": row[text], "spans": found}
 
 
 def speed(shared):
@@ -160,6 +166,7 @@ def guide(all_results):
     for r in reversed(all_results[-6:]):
         _, n, share = r["public"]["All"]["table"][-1]
         lines.append(f"| {r['version']} | {percent(r['sessions']['all'][1])} | {r['sessions']['all'][3]} of {r['sessions']['all'][0]:,} | {percent(share['all'])} | {r['false']['in code']} |")
+    lines += ["", "From 0.3.0b24 on, the public documents include 100 more with user names, which are harder to find. Earlier results had only 18 user names."]
     lines += ["", "Public documents, by kind and by part:", "", "| Kind | Values | Rizzo | GLiNER2 | Rules | All | Asked |", "|---|---|---|---|---|---|---|"]
     for name, n, share in p["All"]["table"]:
         b = "**" if name == "TOTAL" else ""

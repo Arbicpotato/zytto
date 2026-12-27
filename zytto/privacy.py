@@ -4,6 +4,7 @@ import unicodedata
 from datetime import date
 
 from .policy import _BIRTH, _DOCUMENT, CANON, COMMON, IGNORED, PLACEHOLDER
+from .rules import _FILE
 from .spans import Span, grow_to_word
 from .text import trie_regex
 
@@ -82,6 +83,39 @@ def _long_ago(day):
     return bool(short) and not now % 100 - 10 < int(short[1]) <= now % 100 + 1
 
 
+_LOGIN = re.compile(r"(?<![\w@./\\$#%&~<\[{-])(?:(?<!=)|(?=[^\W\d_]{2,20}\d{2,6}(?!\w)))(?=[^\W\d_])(?=[\w.-]*[\d._-])[^\W_]+(?:[._-][^\W_]+){0,3}(?![\w@/\\(\[={-]|\.\w|:\w)")
+SURE = .5
+_DOUBLE = re.compile(r"(?<![^\W_])[A-ZÀ-Þ][^\W\d_]+(?:-[A-ZÀ-Þ][^\W\d_]+)+")  # Anna-Maria
+_CALL = re.compile(r"\w[(\[]$")
+
+
+def logins(text, models, spans):
+    """User names in ordinary text, which the models take for a person: sandra.young, Isabela2001. And what is made of a name in the same
+    text: l.almansoori after Leena Almansoori. In code, name.word is something else."""
+    people = [s for s in models if CANON.get(s.label, s.label) == "PERSON" and s.source != "doubt" and s.score >= SURE]
+    named = {w.casefold() for s in [*spans, *people] if CANON.get(s.label, s.label) == "PERSON" and s.source != "doubt"
+             for w in re.findall(r"[^\W\d_]{3,}", text[s.start:s.end]) if w.lower() not in COMMON}
+    if not named and not people:
+        return
+    people = sorted((s.start, s.end) for s in people)
+    found, at = set(), 0
+    # A model may see only the first half of Oderwald-Nerger.
+    ends = {b for _, b in people}
+    yield from (Span(m.start(), m.end(), "PERSON", "here") for m in _DOUBLE.finditer(text) if any(b in ends for b in range(m.start() + 1, m.end())))
+    tokens = [m for m in _LOGIN.finditer(text) if not _DOUBLE.fullmatch(m[0]) and not _FILE.search(m[0]) and not _DOCUMENT.match(m[0]) and m[0].lower() not in COMMON and not PLACEHOLDER.search(m[0]) and not _CALL.search(text, max(0, m.start() - 2), m.start())]
+    for m in tokens:
+        while at < len(people) and people[at][1] <= m.start():
+            at += 1
+        parts = [w.casefold() for w in re.findall(r"[^\W\d_]+", m[0])]
+        whole = "".join(parts)
+        seen = at < len(people) and people[at][0] < m.end() and (len(whole) >= 4 and (len(parts) > 1 or re.search(r"\d\d$", m[0])) or re.fullmatch(r"[^\W\d_]\.[^\W\d_]{2,}|[^\W\d_]{2,}\d{4}", m[0]))
+        made = any(p in named for p in parts) and len(parts) > 1 and all(p in named or len(p) == 1 for p in parts) or \
+            len(whole) <= 60 and any(whole[i:] in named and (i == 1 or whole[:i] in named) for i in range(1, len(whole) - 3))
+        if seen or made:
+            found.add(m[0])
+    yield from (Span(m.start(), m.end(), "USERNAME", "here") for m in tokens if m[0] in found)
+
+
 def unsure(text, models, spans, shown, known=()):
     """What is hidden to be safe, only where it stands: doubtful findings, dates that a model takes for a birth date, and places
     beside a street or in a text with other private data. shown(value): it must stay visible, as the user said.
@@ -119,6 +153,7 @@ def unsure(text, models, spans, shown, known=()):
         found += reached
         near, gone = reached, {*reached}
         left = [s for s in left if s not in gone]
+    found += [s for s in logins(text, models, spans) if not shown(text[s.start:s.end], s.label)]
     # A name that a model saw at one place stands for the same at the others.
     names = {v: s.label for s in [*spans, *found] if s.label in ("PERSON", "ORG") and _NAMED.fullmatch(v := text[slice(*grow_to_word(text, s.start, s.end))])
              and v.lower() not in COMMON and not shown(v, s.label)}
