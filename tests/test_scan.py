@@ -120,10 +120,10 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for _ in range(2):  # the second session has the answers in the cache
                 e = Engine([Judge()], b"k" * 32, SpanCache(Path(d, "s.sqlite"), b"k" * 32))
-                self.addCleanup(e.cache.db.close)
                 text = "Referto_Visentin.pdf VISITA_ZORZAN.pdf. Visita di Rossi"
                 self.assertRegex(e.anonymize_many([(text, True)])[0], r"^Referto_REF_\w{8}\.pdf VISITA_REF_\w{8}\.pdf\. Visita di Rossi$")
                 got = scan.candidates(e, [text], ["Referto_Visentin", "VISITA_ZORZAN"])
+                e.cache.db.close()  # Windows deletes no folder with an open file
                 self.assertEqual([c["value"] for c in got if scan._to_ask(c)], [])
         self.assertEqual(Judge.asked, ["Referto", "Visentin", "Visita", "Zorzan"])
 
