@@ -41,7 +41,7 @@ The data folder is `~/.local/share` on Linux and macOS and `%LOCALAPPDATA%` on W
 
 Close running sessions before you update.
 
-Zytto never updates itself. When you start a session it asks PyPI for the newest version number, at most once a day, and tells you in one line if there is one. The request holds nothing about you or your files, but like every download it shows PyPI your IP address. `ZYTTO_NO_UPDATE_CHECK=1` in the environment turns it off. On Windows a running program cannot be replaced, so `zytto update` shows the commands to run. Do not use `uv tool upgrade`: it can download several GB of NVIDIA libraries.
+Zytto never updates itself. When you start a session it asks PyPI for the newest version number, and tells you in one line if there is a newer one and how to install it. It never waits for the answer. The request holds nothing about you or your files, but like every download it shows PyPI your IP address. `ZYTTO_NO_UPDATE_CHECK=1` in the environment turns it off. On Windows a running program cannot be replaced, so `zytto update` shows the commands to run. Do not use `uv tool upgrade`: it can download several GB of NVIDIA libraries.
 
 Up to 0.3.0b19 `zytto mcp` was called `zytto config`, and a server got the names you type only if you allowed it. Now every server that is on gets them. What was off stays off.
 

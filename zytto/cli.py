@@ -219,10 +219,15 @@ def session(adapter: adapters.Adapter, binary: str, args: list[str], options: se
                             ("MCP servers that are off (zytto mcp turns them on)", {s.name for s in found if servers.plain(s.name) in out})):
             if names:
                 say(f"{text}: {', '.join(sorted(names))}")
-        if newest := newer():
-            say(f"{newest} is available. Update with: zytto update")
+        def news():
+            if newest := newer():
+                say(f"{newest} is available, you have {version('zytto')}. Update with: zytto update")
+            return newest
+        told = news()
         say("ready to check model requests routed through this proxy")
         code = run_client(command, env | own | {mail.SESSION: "1"})
+        if not told:  # the answer came after the start
+            news()
     try:
         asyncio.run_coroutine_threadsafe(proxy.stop(), loop).result(5)
     except Exception:  # the CLI is gone; its exit status matters more

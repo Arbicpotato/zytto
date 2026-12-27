@@ -1,7 +1,5 @@
 import io
-import json
 import tempfile
-import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -37,19 +35,18 @@ class UpdateTests(unittest.TestCase):
             newer = update.check()()
         return newer and str(newer), asked.call_count
 
-    def test_once_a_day(self):
+    def test_at_every_start(self):
         self.assertEqual(self.check("0.3.0b5"), ("0.3.0b5", 1))
-        self.assertEqual(self.check("0.3.0b6"), ("0.3.0b5", 0))
-        path = self.root / "state/update.json"
-        path.write_text(json.dumps({"checked": time.time() - update.DAY - 1, "latest": "0.3.0b5"}))
         self.assertEqual(self.check("0.3.0b10"), ("0.3.0b10", 1))
-        self.assertEqual([p.name for p in path.parent.iterdir()], ["update.json"])
+        self.assertEqual([p.name for p in (self.root / "state").iterdir()], ["update.json"])
+        self.assertEqual(self.check(None), ("0.3.0b10", 1))  # no network: what was known before
+        with patch.object(update.threading, "Thread"):  # no answer yet
+            self.assertEqual(str(update.check()()), "0.3.0b10")
 
     def test_quiet_without_news(self):
         for found in ("0.3.0b4", "0.3.0b3", None):
             (self.root / "state/update.json").unlink(missing_ok=True)
             self.assertEqual(self.check(found), (None, 1))
-        self.assertEqual(self.check("0.3.0"), (None, 0))  # no answer is not asked again before tomorrow either
         (self.root / "state/update.json").write_text("{broken")
         self.assertEqual(self.check("0.3.0"), ("0.3.0", 1))
 

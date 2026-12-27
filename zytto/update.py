@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import sys
 import threading
-import time
 from http.client import HTTPException
 from importlib.metadata import version
 from pathlib import Path
@@ -17,7 +16,6 @@ from packaging.version import Version
 from . import STATE, WINDOWS
 
 URL = "https://pypi.org/pypi/zytto/json"
-DAY = 24 * 3600
 OFF = "ZYTTO_NO_UPDATE_CHECK"
 PIP = "pip install --upgrade zytto --extra-index-url https://download.pytorch.org/whl/cpu"
 
@@ -41,20 +39,21 @@ def current() -> Version:
     return Version(version("zytto"))
 
 
-def _remembered(path: Path) -> tuple[float, Version | None]:
+def _remembered(path: Path) -> Version | None:
     try:
         saved = json.loads(path.read_text(encoding="utf-8"))
-        return float(saved["checked"]), Version(saved["latest"]) if saved["latest"] else None
+        return Version(saved["latest"]) if saved["latest"] else None
     except (OSError, ValueError, KeyError, TypeError):
-        return 0, None
+        return None
 
 
 def check():
-    """Asks PyPI at most once a day, while the models load. Returns what gives the newer version, or None: it never waits."""
+    """Asks PyPI at every start, while the models load. Returns what gives the newer version, or None: it never waits.
+    If the answer is late, the one from the last start counts."""
     if os.environ.get(OFF, "").lower() not in ("", "0", "false", "no") or source():
         return lambda: None
     path = STATE / "update.json"
-    when, found = _remembered(path)
+    found = _remembered(path)
     answer = [found]
 
     def ask() -> None:
@@ -62,13 +61,12 @@ def check():
         try:
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             part = path.with_name(f"update-{os.getpid()}.part")
-            part.write_text(json.dumps({"checked": time.time(), "latest": str(answer[0] or "")}), encoding="utf-8")
+            part.write_text(json.dumps({"latest": str(answer[0] or "")}), encoding="utf-8")
             part.replace(path)
         except OSError:
             pass  # asked again next time
 
-    if abs(time.time() - when) >= DAY:
-        threading.Thread(target=ask, daemon=True).start()
+    threading.Thread(target=ask, daemon=True).start()
     return lambda: answer[0] if answer[0] and answer[0] > current() else None
 
 

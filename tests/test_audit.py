@@ -35,7 +35,7 @@ class AuditTests(unittest.TestCase):
 
     def test_codes_wallets_and_addresses(self):
         for text, value in (("CVV 482 scadenza 09/28", "482"), ("Il tuo codice OTP e 482913", "482913"), ("il pin della carta e 4821", "4821"),
-                            ('{"pin":4821}', "4821"), ("MAC 02:00:00:4a:91:0e", "02:00"), ("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", "qar0"),
+                            ('{"pin":4821}', "4821"), ("MAC 02:00:00:aa:bb:cc", "02:00"), ("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", "qar0"),
                             ("seed: canoe amber tonic violin rapid ozone lunar fabric depth oyster pupil wheel", "canoe"),
                             ("F E R R A N D I N I", "R R A"), ('api_key = "supersecretlongtoken"', "supersecret"), ("il mio utente e gferrandini85", "gferrandini85"),
                             ("invented.person@anthropic.com", "invented")):
