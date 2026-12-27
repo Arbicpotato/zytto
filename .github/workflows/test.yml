@@ -1,4 +1,4 @@
-# A push is tested on Linux only, so that a release does not wait for a free Mac. Pull requests and "Run workflow" test all systems.
+# A push is tested on Linux and Windows only, so that a release does not wait for a free Mac. Pull requests and "Run workflow" test all systems.
 name: Tests
 on: [push, pull_request, workflow_dispatch]
 permissions:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "macos-15", "windows-2025", "windows-11-arm"]') }}
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-24.04", "windows-2025"]' || '["ubuntu-24.04", "macos-15", "windows-2025", "windows-11-arm"]') }}
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

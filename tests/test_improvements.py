@@ -43,6 +43,81 @@ class RegressionTests(unittest.TestCase):
         shown = candidates(Models(), [text], [])
         self.assertEqual({c["value"]: c["sure"] for c in shown}, {"Samsung": False, "347 555 01829": False})
 
+    def test_user_names_and_plates_that_the_text_names(self):
+        found = lambda text, label: [text[s.start:s.end] for s in rules.detect(text) if s.label == label]
+        for text, value in (("- **User Name:** gferri1977", "gferri1977"), ("<UserName>gferri1977</UserName>", "gferri1977"), ("| Username            | g_ferri12            |", "g_ferri12"),
+                            ("My user name is gf1234. I have", "gf1234"), ("such as \"gferri61\" (user\\_name: gferri61).", "gferri61"), ("Use your user name, gf9824, to enter", "gf9824"),
+                            ("a user name, such as GinoFerri_007. It", "GinoFerri_007"), ("INFO UserService: User gf1987 has logged in", "gf1987"), ("url: /users/gino.ferri\n", "gino.ferri"),
+                            ("nome utente: g.ferri", "g.ferri"), ("Benutzername: g-ferri", "g-ferri"), ("nombre de usuario: gferri88", "gferri88")):
+            with self.subTest(text):
+                self.assertIn(value, found(text, "USERNAME"))
+        for text in ("user_name = run_user_name", "username, have_password", "username, url.password", "User Name: required", "user name, password-protected", "nome utente: config.user",
+                     "/users/basics.html", "user python3.12 is", "the user name is wrong", "User Name: notes.txt"):
+            with self.subTest(text):
+                self.assertEqual(found(text, "USERNAME"), [])
+        for text, value in (("**License Plate:** ZZT 904", "ZZT 904"), ("with the license plate 02-4680, please", "02-4680"), ("its license plate, 5ZZK904. For", "5ZZK904"), ("| License Plate        | ZZR-904 |", "ZZR-904"),
+                            ("The license plate for the vehicle is ZZM-904. The", "ZZM-904"), ("with license plate 904 ZZ 15 has", "904 ZZ 15"), ("auto targata ZA123ZZ ieri", "ZA123ZZ"), ("Kennzeichen: B-XY 1234", "B-XY 1234"),
+                            ("immatriculation : AB-123-CD", "AB-123-CD"), ("matrícula 1234 BCD", "1234 BCD"), ("license plate: ZZZ1ZZ2ZZ3Z456789", "ZZZ1ZZ2ZZ3Z456789")):
+            with self.subTest(text):
+                self.assertEqual(found(text, "PLATE"), [value])
+        for text in ("license plate: unknown", "number plate from 2024-05-17", "a license plate reader", "the plate is hot", "boilerplate 12345", "template: A1234", "targa: SI"):
+            with self.subTest(text):
+                self.assertEqual(found(text, "PLATE"), [])
+
+    def test_short_codes_and_passwords(self):
+        found = lambda text: list(dict.fromkeys(text[s.start:s.end] for s in rules.detect(text) if s.label in ("SECRET", "USERNAME")))
+        for text, wanted in (('{"door_code":4821,"alarm_code":7392}', ["4821", "7392"]), ("DB_PASSWORD=4821", ["4821"]), ("Your login code is 4821\nThis code expires soon", ["4821"]), ("Gate code:\n4821", ["4821"]),
+                             ("Codice cancello: 4821", ["4821"]), ("| Door code      | 4821 |", ["4821"]), ("la password è Napoli-Rosso-171 e l'utente gferri, prova", ["Napoli-Rosso-171", "gferri"]),
+                             ("password_length=1024", []), ('{"error_code":4821}', []), ("Your login code is 4821 seconds", []), ("password X1 and the user agrees that", [])):
+            with self.subTest(text):
+                self.assertEqual(found(text), wanted)
+        body = {"messages": [{"role": "user", "content": "open"}, {"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "mcp__home__get", "input": {"door_code": 4821, "error_code": 7392}}]}]}
+        anonymize_request(body, Engine([], b"x" * 32))
+        self.assertNotIn("4821", json.dumps(body))
+        self.assertIn("7392", json.dumps(body))
+
+    def test_long_runs_of_letters_are_no_problem(self):
+        from zytto import mail, privacy
+        from zytto.spans import Span
+        start = time.process_time()
+        list(privacy.logins("Gina Ferri " + "A" * 200_000, [Span(0, 10, "PERSON", "gliner", .9)], []))
+        mail._no_links("ab12cd34" * 100_000, ",;")
+        self.assertLess(time.process_time() - start, 3)
+
+    def test_a_login_that_the_models_take_for_a_person(self):
+        from zytto import privacy
+        from zytto.spans import Span
+
+        def logins(text, *people):
+            models = [Span(at, at + len(p), "PERSON", "gliner", .9) for p in people for at in [text.index(p)]]
+            return [text[s.start:s.end] for s in privacy.logins(text, models, [])]
+        for text, people, wanted in (
+                ("It was prepared by gino.ferri. Ask gino.ferri again", ["gino.ferri"], ["gino.ferri", "gino.ferri"]), ("Hi GinoFerri88, your order", ["GinoFerri88"], ["GinoFerri88"]),
+                ("done by g.ferri on 15/07", ["g.ferri"], ["g.ferri"]), ("| gf2023 | 2023-11-15 |", ["gf2023"], ["gf2023"]), ("Gina Ferri can be reached at g.ferri.", ["Gina Ferri"], ["g.ferri"]),
+                ("Gina Ferri, user ginaferri78", ["Gina Ferri"], ["ginaferri78"]), ("Name: Gina (gina.ferri)", ["Gina", "gina"], ["gina.ferri"]),
+                ("Anna-Maria wrote it", ["Anna-Maria"], []), ("by Gino Ferri-Zanotti today", ["Gino Ferri"], ["Ferri-Zanotti"]), ("Mark wrote mark.start() and mark.stop = 1", ["Mark"], []), ("x = self.gino.ferri(1)", ["gino"], []), ("gino.ferri(1)", ["gino"], []),
+                ("open gino_ferri.pdf", ["gino_ferri"], []), ("see src/gino.ferri/x", ["gino.ferri"], []), ("Gina Ferri uses python3.12, utf-8 and node.js", ["Gina Ferri"], [])):
+            with self.subTest(text):
+                self.assertEqual(logins(text, *people), wanted)
+
+    def test_codes_of_doors_in_many_languages(self):
+        hidden = lambda text: [text[s.start:s.end] for s in rules.detect(text) if s.label in ("SECRET", "ID")]
+        for text in ("el código del portal es 4821", "código de la puerta: 4821", "la clave de la alarma es 4821", "código de acceso: 4821", "el PIN es 4821", "il nuovo PIN di sicurezza: 4022", "der Türcode ist 4821", "Der Code für die Haustür ist 4821",
+                    "Zugangscode: 4821", "Alarmcode 4821", "der Code der Alarmanlage lautet 4821", "le code de la porte est 4821", "code d'accès : 4821", "le code de l'alarme est 4821", "digicode 4821B",
+                    "code du portail: 4821", "o código da porta é 4821", "código do alarme: 4821", "de deurcode is 4821", "toegangscode: 4821", "the gate code is 4821", "the code for the door is 4821",
+                    "the code to the building is 4821#", "il codice della porta è 4821", "il codice per il cancello è 4821", "your verification code is 482193", "tu código de verificación es 482193",
+                    "Ihr Bestätigungscode lautet 482193", "votre code de vérification est 482193", "seu código de verificação é 482193", "482193 es tu código de verificación", "482193 ist Ihr Code",
+                    ):
+            with self.subTest(text):
+                self.assertTrue(any(c.isdigit() for v in hidden(text) for c in v))
+        for text in ("building code 2021 applies", "type-safe code is 2000 lines", "el código de la entrada 48210 es un error", "il codice della casa editrice: ABC", "access code 403", "house 4821",
+                    "la porte est 2100 mm", "code de la route 2023", "the source code of the building app: 2024 edition", "el código postal es 48210", "código de error 4821", "der Fehlercode ist 4821",
+                    "code postal: 75011", "le code d'erreur est 4821", "error code 4821", "the exit code is 1000", "codice cliente 4821", "PLZ 4821", "status code 4040", "código de producto: 4821",
+                    "Artikelcode 4821", "zip code 90210", "the door is 2100 mm", "porta 8080", "port 8080", "la porta 8080 è aperta", "the code for this module is 2000 lines", "alarm 4821 raised",
+                    "the alarm code base has 4000 lines", "code access: 2024"):
+            with self.subTest(text):
+                self.assertEqual(hidden(text), [])
+
     def test_facts_about_health_and_ids_that_lead_to_somebody(self):
         from zytto import rules
         found = lambda text: [text[s.start:s.end] for s in rules.detect(text) if s.label in ("ID", "REF")]

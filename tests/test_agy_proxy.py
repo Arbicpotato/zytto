@@ -122,7 +122,7 @@ class AgyProxyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.post(body))[0], 200, number)
 
     async def test_account_calls_with_numbers_go_through(self):
-        for body in ({"metadata": {"ideType": "ANTIGRAVITY", "platform": "LINUX_AMD64", "duetProject": "projects/01234567897"}},
+        for body in ({"metadata": {"ideType": "ANTIGRAVITY", "platform": "LINUX_AMD64", "duetProject": "projects/01234567897"}}, {"metadata": {"duetProject": "projects/invented-app-482910"}},
                      {"cloudaicompanionProject": "my-gcp-project-01234567897"}, {"metadata": {"sessionId": "-4111111111111111"}}):
             self.assertNotEqual((await self.post(body, "loadCodeAssist"))[0], 400, body)
 

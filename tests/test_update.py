@@ -59,7 +59,7 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual(self.check("9.0"), (None, 0))
             code, ran, out = self.update()
         self.assertEqual((code, ran), (1, []))
-        self.assertIn("/src", out)
+        self.assertIn(str(Path("/src")), out)
 
     def test_answers_of_pypi(self):
         with patch.object(update, "urlopen", answer('{"info": {"version": "0.3.0b5"}}')) as opened:

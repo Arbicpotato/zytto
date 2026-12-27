@@ -203,11 +203,11 @@ def _found(whole, engine):
     return out
 
 
-def refuse_private(text, engine, numbers=True):
+def refuse_private(text, engine, numbers=True, projects=True):
     """For what is sent without masking: raises ResidualData if it holds anything the rules find or that is known as private.
-    numbers=False: a number that only looks like a card, a phone or a tax number may stay."""
+    numbers=False: a number that only looks like a card, a phone or a tax number may stay. projects=False: so may the name of a cloud project."""
     whole = normalize(text)
-    found = {s.label for s in rules.detect(whole)} - (set() if numbers else {"CARD", "PHONE", "PIVA"})
+    found = {s.label for s in rules.detect(whole)} - (set() if numbers else {"CARD", "PHONE", "PIVA"}) - (set() if projects else {"REF"})
     with engine.lock:
         chosen, secrets = set(engine.chosen), {s for s in engine.secrets if len(s) >= 8}
     known = [rx for rx in _verify_regexes(engine, secrets, chosen) if rx]
