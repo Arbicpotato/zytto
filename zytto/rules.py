@@ -36,6 +36,13 @@ def valid_dni(s: str) -> bool:
     return "TRWAGMYFPDXBNJZSQVHLCKE"[int(number) % 23] == s[-1]
 
 
+def _dni(m: re.Match) -> bool:
+    # "long n = 12345683L;" is a Java number, not a DNI. A labelled one is still found by its name.
+    java = (re.fullmatch(r"\d{8}L", m[0]) and m.string[max(0, m.start() - 20):m.start()].rstrip(" \t").endswith("=")
+            and m.string.startswith((";", ",", ")"), m.end()))
+    return not java and valid_dni(m[0])
+
+
 def luhn(s: str) -> bool:
     digits = [int(c) for c in s if c.isdigit()]
     total = 0
@@ -247,7 +254,7 @@ RULES = [
     # most product codes of the same shape stay. QQ is never issued, but everybody uses it as the example.
     ("ID", re.compile(r"(?<![\w-])(?:QQ|(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z])( ?)\d\d\1\d\d\1\d\d\1[A-D](?![\w-])"), 0, None),
     # Spanish DNI (12345678Z) and NIE (X1234567L), in capitals: in lowercase a piece of a hash would fit too often.
-    ("ID", re.compile(r"(?<![\w-])(?<!\d[.,])(?:\d{8}|[XYZ]\d{7})[A-Z](?![\w-])"), 0, valid_dni),
+    ("ID", re.compile(r"(?<![\w-])(?<!\d\.)(?:\d{8}|[XYZ]\d{7})[A-Z](?![\w-])"), 0, _dni),
     ("PHONE", re.compile(r"(?i)\b(?:(?:zero|uno|due|tre|quattro|cinque|sei|sette|otto|nove|one|two|three|four|five|six|seven|eight|nine)\b[\s,.-]*){6,}(?<=\w)"), 0, None),
     # Sheet, parcel and unit of a property. Hidden as one phrase: each number alone would be hidden all over the session.
     ("CADASTRE", re.compile(r"(?i)\b(?:(?:foglio|fg\.?)\s*(?:n\.?\s*)?\d{1,4}[\s,;/-]{1,3}(?:e\s+)?(?:particell[ae]|part\.?|p\.lla|p\.?lle|mappal[ei]|mapp\.?)\s*(?:n\.?\s*)?\d{1,5}(?:/\d{1,4})?"
@@ -444,7 +451,7 @@ def _detect(text: str, structured_only: bool) -> list[Span]:
                 value = _card(value)
                 if value is None:
                     continue
-            elif check and not check(m if check in (_assigned_secret, _env_secret, _typed_password) else value):
+            elif check and not check(m if check in (_assigned_secret, _env_secret, _typed_password, _dni) else value):
                 continue
             if check is _typed_password:
                 value = value.rstrip(".,;:!?)") if value[-1:] in ".,;:)" else value
@@ -462,7 +469,7 @@ def _detect(text: str, structured_only: bool) -> list[Span]:
         named = [Span(*m.span(1), "PASSPORT", "rules") for m in _DOCUMENT.finditer(text) if sum(c.isdigit() for c in m[1]) >= 5]
         # "DNI 12345678Z" is found by its name and by its letter: keep one span.
         same = {(s.start, s.end) for s in named}
-        out = [s for s in out if s.label != "ID" or (s.start, s.end) not in same] + named
+        out = [s for s in out if s.label != "ID" or (s.start, s.end) not in same or not text[s.start:s.end][-8:-1].isdigit()] + named
         out += fields.detect(text)
         known = [s for s in out if s.label == "SECRET"]
         for m in _LABELLED.finditer(text):

@@ -87,6 +87,19 @@ class Tests(unittest.TestCase):
             self.assertRegex(sent, r"^cliente ID_[0-9a-f]{8} confirmado\.$")
             self.assertEqual(engine.restore(sent), text)
 
+    def test_dni_in_a_csv_line_is_hidden(self):
+        self.assertEqual(values("1,12345678Z,Mario"), {("ID", "12345678Z")})
+
+    def test_a_labelled_insurance_number_keeps_both_spans(self):
+        found = values("NI number QQ123456C")
+        self.assertEqual({label for label, _ in found}, {"ID", "PASSPORT"}, found)
+
+    def test_java_long_numbers_stay_but_labelled_dni_and_nie_are_hidden(self):
+        for text in ("long n = 12345683L;", "n=12345683L;", "f(a = 12345683L, b)", "if (n == 12345683L)"):
+            self.assertEqual(values(text), set(), text)
+        for text, number in (("DNI = 12345683L;", "12345683L"), ("NIE = X1234567L;", "X1234567L")):
+            self.assertIn(number, {value for _, value in values(text)}, text)
+
     def test_codes_like_dni_and_nie_stay(self):
         for text in ("ref 12345678A", "cliente X1234567A", "part 123456789Z", "code AB12345678Z", "lot 12345678ZX",
                      "commit 12345678z", "file 12345678Z-rev2", "value 3.12345678Z"):
