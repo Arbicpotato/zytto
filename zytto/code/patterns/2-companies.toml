@@ -1,0 +1,4 @@
+# Named companies in structured data, of two words or more. Also hide their identifier spellings. One word alone can be a type or a state: company: "String".
+[[rule]]
+name = "ORG"
+pattern = '''(?i:company|company_?name|organization_?name|organisation_?name|azienda|ragione_sociale)["']?[ \t]*[:=][ \t]*["']([A-ZÀ-Þ][^\W\d_]{2,}(?:[ -][A-ZÀ-Þ][^\W\d_]{1,}){1,4})["']'''

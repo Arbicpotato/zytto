@@ -63,7 +63,9 @@ def restore_input(engine: Engine, tool: str, original, declared: str | None = No
             if tool in LOCAL_TOOLS and key in ("file_path", "path", "notebook_path") and (tag := PLACEHOLDER.search(value)) \
                     and re.match(r"/|\\\\|[A-Za-z]:[\\/]", engine.by_tag.get(tag[0], "")):
                 value = value[tag.start():]  # a folder guessed in front of a placeholder that is an absolute path
-            shown = engine.restore(value, labels, quote, own | typed, handle)
+            identifier = tool in {"Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "NotebookEdit"} and key in {
+                "file_path", "path", "notebook_path", "pattern", "glob", "content", "old_string", "new_string", "new_source"}
+            shown = engine.restore(value, labels, quote, own | typed, handle, identifier=identifier)
             if whole and shown != value and re.fullmatch(r"0|[1-9]\d{0,18}", shown):
                 return int(shown)
             return shown

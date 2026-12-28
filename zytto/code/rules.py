@@ -48,7 +48,9 @@ def _rule(entry: dict) -> Rule:
     if words is not None:
         if not isinstance(words, list) or not words or not all(isinstance(w, str) and w.strip() for w in words):
             raise ValueError(f'the words of {name} must be a list such as ["Blue River", "Acme"]')
-        pattern = f"(?i:{'|'.join(r'\s+'.join(map(re.escape, w.split())) for w in sorted(words, key=len, reverse=True))})"
+        # A client's multiword name may be joined in a class, environment variable or path.
+        gap = r"(?:\s+|[-_]?)"
+        pattern = f"(?i:{'|'.join(gap.join(map(re.escape, w.split())) for w in sorted(words, key=len, reverse=True))})"
     elif digits is not None:
         low, high = digits if isinstance(digits, list) else (digits, digits)
         pattern = rf"\d{{{int(low)},{int(high)}}}"

@@ -15,10 +15,12 @@ The normal mode does not use this folder.
 The code knows only general rules, one kind in each file: `numbers.py`, `pieces.py` (letters and digits in one piece), `words.py` and `rows.py` (names of several words).
 `mode.py` puts them in order, after what the text says by itself, such as `password: …` or the column of a table. That part is shared with the normal mode.
 
+`spelling.py` writes a hidden name in another way, such as `blue_river`, inside the local file tools.
+
 ## How to remove it
 
 Everything is here, except a few lines elsewhere that use it. `tests/test_code.py` fails if another file of Zytto starts to use it.
 
-1. Delete `zytto/code`, `tests/test_code.py`, `tests/test_code_projects.py`, `bench/code.py`, `bench/codewords.*`, `bench/dictionary.py` and `bench/language.py`.
-2. Search for `code_mode`, `engine.code`, `self.code` and `said` in `zytto/`, and delete these lines: in `cli.py`, `engine.py`, `collect.py`, `policy.py`, `typed.py` and `formats/`.
+1. Delete `zytto/code`, `tests/test_code.py`, `tests/test_code_projects.py`, `tests/test_code_operations.py`, `tests/test_code_lab.py`, `bench/code_lab/`, `bench/code.py`, `bench/codewords.*`, `bench/dictionary.py` and `bench/language.py`.
+2. Search for `code_mode`, `engine.code`, `self.code` and `said` in `zytto/`, and delete these lines: in `cli.py`, `engine.py`, `collect.py`, `policy.py`, `typed.py` and `formats/`. Remove the `identifier` argument from `restore.py` and `engine.py`.
 3. Delete its lines in `README.md` and `GUIDE.md`.

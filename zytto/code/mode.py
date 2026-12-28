@@ -5,14 +5,17 @@
 """
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 
 from .. import rules as fixed
+from ..columns import is_caption
 from ..policy import COMMON
 from ..privacy import _long_ago, in_file_names
 from ..spans import Span, merge
 from . import config, dictionary, numbers, pieces, rules, words
 from .rows import NAME, NUMBER, Rows
+from .spelling import change, spell
 from .view import bare, without
 
 _TOLD = {"SECRET", "USERNAME", "PERSON", "ORG", "ADDRESS"}  # what the text around a value says, or the name of its column
@@ -37,6 +40,8 @@ def _apart(spans, others) -> list[Span]:
 
 
 class Mode:
+    spell = staticmethod(spell)
+
     def __init__(self, rules: rules.Rules, dictionary: dictionary.Dictionary, hide: set[str] = frozenset()):
         """hide: the choices of the rules that the user ticked, such as dates."""
         self.rules, self.dictionary, self.hide = rules, dictionary, hide
@@ -51,6 +56,16 @@ class Mode:
         found = [s for s in self._specific(view)[1] if s.source == "rules"]
         told = merge(view, [s for s in (*found, *_told(view)) if s.label in _TOLD and not self._ordinary(view[s.start:s.end])])
         return told + _apart((s for s in found if s.label not in _TOLD), told)
+
+    def aliases(self, text: str, spans: list[Span]):
+        """The name of a company in identifiers too: GreenFieldClient, green_field. Not one word alone, which can be a type or a state."""
+        for span in spans:
+            if span.label == "ORG" and span.source == "rules":
+                word = text[span.start:span.end]
+                if len(word) <= 100 and re.fullmatch(r"[^\W\d_]+(?:[ -][^\W\d_]+)+", word):
+                    yield word
+                    for style in ("snake", "kebab", "pascal"):
+                        yield change(style, word)
 
     def in_file_names(self, text: str, shown: set[str]) -> list[Span]:
         """What can be a name in the names of files, in the instructions of the client."""
@@ -87,7 +102,7 @@ class Mode:
             found = []
             for m in rule.regex.finditer(view):
                 a, b = m.span(1) if rule.regex.groups and m[1] else m.span()
-                if a < b and "\0" not in view[a:b] and not (rule.name == "SECRET" and fixed.is_code(view[a:b])):
+                if a < b and "\0" not in view[a:b] and not (rule.name == "SECRET" and fixed.is_code(view[a:b]) or rule.name == "ORG" and not rule.listed and is_caption(view[a:b])):
                     found.append(Span(a, b, rule.name, "word" if rule.choice else "rules"))
                     if not rule.readable and (not rule.choice or rule.choice in self.hide or rule.old and _long_ago(view[a:b])):
                         out.append(found[-1])

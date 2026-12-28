@@ -568,6 +568,11 @@ class Engine:
                             for word in re.findall(r"[^\W\d_]{3,}", t[span.start:span.end]):
                                 if word.casefold() not in privacy.TITLES:
                                     inferred[word] = "PERSON"
+            if self.code:
+                for text, (_, spans) in fresh.items():
+                    if text in said:
+                        for name in self.code.aliases(text, spans):
+                            inferred.setdefault(name, "ORG")
             if inferred:
                 self.hide_always(inferred)
             if self.ask and (new := [t for t in want if t in documents and t not in self.asked]):
@@ -661,7 +666,7 @@ class Engine:
             s in v and (len(s) >= 6 or re.search(rf"(?<![^\W_])(?<!\d ){re.escape(s)}(?![^\W_]| \d)", v)) for s in self.secrets) for v in readings(value))
 
     # -- placeholder -> real ------------------------------------------------
-    def restore(self, text: str, labels=frozenset(LABELS), quote=None, also=frozenset(), secrets_too=False) -> str:
+    def restore(self, text: str, labels=frozenset(LABELS), quote=None, also=frozenset(), secrets_too=False, *, identifier=False) -> str:
         """also: placeholders allowed whatever their label. quote(text, position, value) adapts a value to where it lands, such as a shell string."""
         def one(m: re.Match) -> str:
             tag = m[0]
@@ -679,6 +684,8 @@ class Engine:
             return tag if put is None else put
 
         with self.lock:
+            if identifier and self.code and "{{" in text:
+                text = self.code.spell(text, self)
             return PLACEHOLDER.sub(one, text)
 
     def remember_reply(self, shown: str, original: str) -> None:

@@ -113,7 +113,7 @@ This mode works the other way round: **it keeps what is known to be harmless and
 | `DB_PASSWORD=Tulip!77river` | `DB_PASSWORD=SECRET_dbcab6af` |
 | `if (order.status === "paid") return total * 0.9;` | the same |
 
-It knows English, Italian and more than 30 programming languages, and keeps numbers of up to 6 digits. `zytto config` shows every rule and word list, and you can untick each one.
+It knows English, Italian and more than 30 programming languages, and keeps numbers of up to 6 digits. Claude can read, edit and create files with the hidden names, also in a new spelling such as `ferretto_app.py`. `zytto config` shows every rule and word list, and you can untick each one.
 
 > [!CAUTION]
 > **Alpha, Claude Code only.** It can change or disappear.
@@ -130,6 +130,8 @@ It knows English, Italian and more than 30 programming languages, and keeps numb
 | Harmless words of code hidden by mistake | 1.8% | 4.1% |
 | Time for a new file of 10,000 characters | 0.05 s | 3.93 s |
 <!-- /code results -->
+
+**Can Claude still work?** We gave it 43 invented tasks in 10 languages, from bug fixes and renames to reading logs: 42 results were exactly right, and no placeholder was left in a file. In the 3 log tasks no private value left the computer. [Repeat it](https://github.com/webinadvance/zytto/blob/main/bench/code_lab/README.md)
 
 ## Test results
 

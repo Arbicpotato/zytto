@@ -17,7 +17,11 @@ IN_USE = "ALPHA, only words of the dictionaries are readable, no AI"
 NOTE = (
     " In this session only common words and words of programming are readable. NAME_ and WORD_ placeholders stand for any other word, with a capital or without, "
     "and often for one part of a longer name, as in HouseOfNAME_1a2b3c4d or get_WORD_1a2b3c4d.py. Many are harmless words, code or another language. "
-    "ID_ placeholders often stand for long numbers. Write them exactly as they are, also inside longer names, and never guess what they stand for.")
+    "ID_ placeholders often stand for long numbers. Write them exactly as they are, also inside longer names, and never guess what they stand for."
+    " For a NEW spelling of a masked name in file tool arguments, use {{lower:NAME_1a2b3c4d}} to lowercase the real name locally. "
+    "Example Write file_path: src/{{lower:NAME_1a2b3c4d}}/index.ts. Also supported: upper, snake, camel, pascal, kebab. "
+    "Use this syntax only for deliberate conversions in file tools, never in shell commands or replies. Copy existing tags unchanged. "
+    "Resolve project-relative paths from the working directory unless an explicit relative prefix or the project says otherwise.")
 
 
 def labels() -> list[str]:
