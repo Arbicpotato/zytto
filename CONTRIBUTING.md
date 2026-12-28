@@ -51,6 +51,13 @@ A provider with a message format of its own needs one more file, `zytto/formats/
 
 Adapters and formats can't send anything themselves. The proxy refuses addresses the adapter doesn't name and checks each request again before sending it. That second check knows fixed forms such as emails, the values the user chose and longer secrets, but **not a name in a field the format forgot**, so `mask` matters most.
 
+## Add a rule, a word or a language
+
+What the fixed rules know, such as what a password is called in seven languages, is in text files: [zytto/patterns](zytto/patterns/README.md). Nothing specific goes into the code, and a test checks that.
+A rule that covers many cases is better than one for a single example. The two models find most names, companies and addresses without any rule.
+
+The word lists of the experiment `--zytto-code` are in [zytto/code](zytto/code/README.md).
+
 ## Before you open a pull request
 
 - Run the unit tests.

@@ -1,0 +1,28 @@
+# Words that the general rules need: which ones never count as private, and which ones say what stands next to them.
+
+[words]
+# Never hidden: everybody uses them.
+common = ["admin", "administrator", "root", "user", "username", "users", "test", "guest", "ubuntu", "debian", "daemon", "nobody", "www-data", "postgres", "mysql",
+          "claude", "claude-code", "anthropic", "openai", "codex", "agy", "antigravity", "github", "gitlab", "google", "microsoft", "amazon", "apple", "linux", "docker", "python", "node", "npm",
+          "opus", "sonnet", "haiku", "localhost", "example", "none", "null", "true", "false", "password", "secret", "token", "assistant", "human", "system",
+          "agent", "subagent", "client", "customer", "developer", "engineer", "owner", "reviewer", "author", "cliente", "utente", "sviluppatore",
+          "claude code", "visual studio code", "github actions", "john doe", "jane doe", "google deepmind", "deepmind", "gemini", "nano banana", "antigravity cli", "zytto", "apache license", "mit license"]
+public_email = ["noreply@anthropic.com"]  # the one address that commit messages carry; anybody else there is a person
+# info@ and the like are no user names
+role = ["support", "contact", "contatti", "noreply", "no-reply", "hello", "sales", "marketing", "amministrazione", "assistenza", "office", "press",
+        "privacy", "security", "billing", "service", "servizi", "webmaster", "postmaster", "newsletter", "segreteria"]
+birth = ['\bnat[oaie]\b', "nascita", '\bborn\b', "birth", '\bdob\b']  # a date near one of these is a date of birth
+title = ["dr", "dott", "prof", "avv"]  # what comes next is a surname
+title_end = "ssa"  # Dott.ssa
+and = ["e", "ed", "&", "and", "und", "et", "y"]  # Anna, Marco and Luca
+when = ["oggi", "domani", "dopodomani", "ieri", "stasera", "stamattina", "adesso", "ora", "today", "tomorrow", "tonight", "yesterday", "now"]  # "cantù domani" is not a town
+paper = ["pdf", 'docx?', "odt", "rtf", 'xlsx?', "ods", 'pptx?', "eml"]  # the files that are documents
+file_with_a_title = ["{paper}", "txt", "csv", 'jpe?g', "png", "heic", "zip"]  # their names are read like a sentence: Invoice_Anna_Verdi.pdf
+search_field = ["q", "query", "search", "filter", "searchQuery", 'search_?text']  # where a tool gets the words to look for
+handle_field = ['ids?', "token", "cursor"]  # what a tool gives back to be asked with again: nextPageToken
+own_client = 'claude (?:code(?:/agy|/codex)?|(?:opus|sonnet|haiku|fable) \d[\d.]*)'  # stands in the instructions of every session
+currency = ["eur", "euro", "usd", "gbp", "chf"]
+month_name = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
+              "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
+not_a_phone = ["size", "bytes", "length", "offset", "time", "count", "total", "position", "hash", "seed"]  # "bytes": 3331234567
+vat_name = ["iva", "vat", "tax", "fiscal"]

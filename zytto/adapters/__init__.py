@@ -50,6 +50,8 @@ class Adapter(ABC):
     waiting: dict[str, str] = {}  # environment that keeps the client from giving up while the user is choosing
     for_user: tuple[str, ...] = ()  # what its "mcp add" needs to add a server for every folder
     helper = ""  # the header that marks a request of a helper of the model, whose prompt the model wrote and not the user
+    asking = False  # this session only asks that question, so the client gets no tools
+    question: tuple[str, ...] = ()  # the arguments for one question that is read from stdin, for zytto check. Without it the client cannot be asked
     public: re.Pattern | None = None  # names in calls without a conversation that may hold a long number, such as those of cloud projects
 
     # -- starting the client
@@ -88,16 +90,17 @@ class Adapter(ABC):
         if not isinstance(body, dict):
             raise Blocked("expected a JSON object")
         route.check(body)
-        todo = [body]
+        todo = [("", body)]
         while todo:
-            item = todo.pop()
+            key, item = todo.pop()
             if isinstance(item, dict):
-                todo += [*item.keys(), *item.values()]
+                todo += [*(("", k) for k in item), *item.items()]
             elif isinstance(item, list):
-                todo += item
+                todo += [(key, i) for i in item]
             elif isinstance(item, str):
                 random = RANDOM.fullmatch(item)  # without its UUIDs, which a model may have taken for a secret elsewhere
-                refuse_private(UUID.sub("", item) if random else item, engine, numbers=not (random or self.public and self.public.fullmatch(item)), projects=False)  # the provider knows the project of the account
+                public = bool(self.public and self.public.fullmatch(item))
+                refuse_private(UUID.sub("", item) if random else item, engine, numbers=not (random or public), projects=not (public and re.search(r"(?i)projects?(?:_?(?:id|name|number))?$", key)))  # the provider knows the project of the account
             elif type(item) is int:
                 refuse_private(str(item), engine, numbers=False)
 

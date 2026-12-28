@@ -1,0 +1,34 @@
+# What bench/codewords.py builds. For each programming language: the endings of its files, its lexers in Pygments, and public projects of
+# different owners. Projects that bench/code.py measures with are not in it.
+[programming]
+python = { files = "py pyi", lexers = "Python Python2 Cython Numpy", projects = "django/django pallets/flask psf/requests fastapi/fastapi pytest-dev/pytest pandas-dev/pandas scikit-learn/scikit-learn celery/celery pydantic/pydantic sqlalchemy/sqlalchemy encode/django-rest-framework" }
+javascript = { files = "js mjs cjs ts mts cts jsx tsx vue svelte", lexers = "Javascript TypeScript CoffeeScript", projects = "expressjs/express vuejs/core axios/axios date-fns/date-fns trpc/trpc lodash/lodash nestjs/nest fastify/fastify facebook/react nodejs/undici angular/angular-cli shadcn-ui/ui prisma/prisma TanStack/query vitejs/vite sveltejs/kit reduxjs/redux-toolkit socketio/socket.io" }
+java = { files = "java", lexers = "Java Groovy", projects = "square/okhttp junit-team/junit5 mockito/mockito ReactiveX/RxJava spring-projects/spring-petclinic jhipster/jhipster-sample-app mybatis/spring-boot-starter apache/commons-lang codecentric/spring-boot-admin gothinkster/spring-boot-realworld-example-app macrozheng/mall" }
+kotlin = { files = "kt kts", lexers = "Kotlin", projects = "square/okhttp Kotlin/kotlinx.coroutines ktorio/ktor JetBrains/Exposed android/nowinandroid InsertKoinIO/koin coil-kt/coil" }
+scala = { files = "scala sbt", lexers = "Scala", projects = "playframework/playframework typelevel/cats scalaz/scalaz akka/akka-http zio/zio-http" }
+csharp = { files = "cs csproj", lexers = "CSharp CSharpAspx VbNet", projects = "App-vNext/Polly JamesNK/Newtonsoft.Json serilog/serilog dotnet/eShop jasontaylordev/CleanArchitecture ardalis/CleanArchitecture AutoMapper/AutoMapper bitwarden/server" }
+fsharp = { files = "fs fsi fsx", lexers = "FSharp", projects = "fsprojects/Paket giraffe-fsharp/Giraffe dotnet/fsharp" }
+c = { files = "c h cc cpp cxx hpp hh", lexers = "C Cpp CFamily Arduino Objective", projects = "curl/curl redis/redis jqlang/jq nlohmann/json fmtlib/fmt google/googletest libuv/libuv SFML/SFML glfw/glfw ggml-org/llama.cpp" }
+objectivec = { files = "m mm", lexers = "ObjectiveC ObjectiveCpp Logos", projects = "AFNetworking/AFNetworking SDWebImage/SDWebImage BradLarson/GPUImage" }
+swift = { files = "swift", lexers = "Swift", projects = "Alamofire/Alamofire vapor/vapor ReactiveX/RxSwift SwiftyJSON/SwiftyJSON pointfreeco/swift-composable-architecture onevcat/Kingfisher" }
+go = { files = "go", lexers = "Go", projects = "gin-gonic/gin gorilla/mux sirupsen/logrus junegunn/fzf stretchr/testify helm/helm docker/compose grpc/grpc-go prometheus/prometheus go-gorm/gorm labstack/echo traefik/traefik kubernetes/client-go" }
+rust = { files = "rs", lexers = "Rust", projects = "BurntSushi/ripgrep serde-rs/serde clap-rs/clap hyperium/hyper rayon-rs/rayon actix/actix-web launchbadge/sqlx" }
+zig = { files = "zig zon", lexers = "Zig", projects = "zigtools/zls Hejsil/zig-clap karlseguin/http.zig" }
+php = { files = "php phtml", lexers = "Php", projects = "laravel/framework guzzle/guzzle Seldaek/monolog symfony/console doctrine/orm spatie/laravel-permission monicahq/monica BookStackApp/BookStack" }
+ruby = { files = "rb erb gemspec rake", lexers = "Ruby", projects = "sinatra/sinatra rack/rack jekyll/jekyll rails/rails heartcombo/devise thoughtbot/factory_bot rspec/rspec-rails mastodon/mastodon" }
+perl = { files = "pl pm t", lexers = "Perl Perl6", projects = "mojolicious/mojo PerlDancer/Dancer2 beyondgrep/ack3" }
+lua = { files = "lua", lexers = "Lua Luau MoonScript", projects = "nvim-lua/plenary.nvim Kong/kong luarocks/luarocks" }
+r = { files = "r R", lexers = "S", projects = "tidyverse/ggplot2 rstudio/shiny Rdatatable/data.table" }
+julia = { files = "jl", lexers = "Julia", projects = "JuliaLang/IJulia.jl FluxML/Flux.jl jump-dev/JuMP.jl" }
+dart = { files = "dart", lexers = "Dart", projects = "felangel/bloc cfug/dio rrousselGit/riverpod flutter/samples jonataslaw/getx" }
+haskell = { files = "hs lhs cabal", lexers = "Haskell", projects = "jgm/pandoc xmonad/xmonad yesodweb/yesod" }
+ocaml = { files = "ml mli", lexers = "Ocaml Reason", projects = "ocaml/dune mirage/ocaml-cohttp janestreet/core" }
+elixir = { files = "ex exs heex", lexers = "Elixir", projects = "elixir-lang/elixir phoenixframework/phoenix elixir-ecto/ecto" }
+erlang = { files = "erl hrl", lexers = "Erlang", projects = "ninenines/cowboy erlang/rebar3 processone/ejabberd" }
+clojure = { files = "clj cljs cljc edn", lexers = "Clojure", projects = "ring-clojure/ring clojure/clojure metosin/reitit" }
+shell = { files = "sh bash zsh fish bats", lexers = "Bash Fish Tcsh Batch", projects = "ohmyzsh/ohmyzsh curl/curl redis/redis helm/helm docker/compose rails/rails nvm-sh/nvm pyenv/pyenv" }
+powershell = { files = "ps1 psm1 psd1", lexers = "PowerShell", projects = "pester/Pester PowerShell/PSScriptAnalyzer dahlbyk/posh-git" }
+sql = { files = "sql", lexers = "Sql MySql Postgres PlPgsql TransactSql SqliteConsole", projects = "dbt-labs/dbt-core sqlfluff/sqlfluff pgvector/pgvector citusdata/citus timescale/timescaledb PostgREST/postgrest monicahq/monica bitwarden/server" }
+solidity = { files = "sol", lexers = "Solidity", projects = "OpenZeppelin/openzeppelin-contracts Uniswap/v3-core transmissions11/solmate" }
+infrastructure = { files = "tf hcl yml yaml dockerfile", lexers = "Terraform Docker Puppet Nginx ApacheConf Yaml Makefile CMake", projects = "terraform-aws-modules/terraform-aws-vpc cloudposse/terraform-null-label Azure/terraform-azurerm-aks bitnami/charts helm/helm docker/compose prometheus/prometheus kubernetes/examples docker/awesome-compose grafana/helm-charts actions/starter-workflows argoproj/argo-cd traefik/traefik mastodon/mastodon bitwarden/server" }
+styles = { files = "css scss sass less html htm", lexers = "Css Scss Sass Less Html", projects = "twbs/bootstrap tailwindlabs/tailwindcss jekyll/jekyll django/django rails/rails shadcn-ui/ui mastodon/mastodon BookStackApp/BookStack monicahq/monica" }

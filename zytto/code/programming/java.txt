@@ -1,0 +1,3 @@
+# Words of java: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+closeables configurers customizers ibatis jspecify liquibase lombok mybatis pageable rawtypes strictfp userdetails webmvc

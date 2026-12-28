@@ -1,0 +1,4 @@
+# Words of objectivec: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+archiver autoresizing bgra bzero ctm expectation1 expectation2 expectation3 expectation4 expectation5 kvo nonnull nsascii nscf nshttpurl nsutf nsuuid
+rdar samplecode sec14 starfield swizzled swizzling unarchive unarchiver wundeclared

@@ -1,0 +1,4 @@
+# Words of zig: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+allowzero anyerror anyopaque anytype callconv comptime errdefer gop linksection longdouble nakedcc noalias rmw stage2 stdcallcc threadlocal ulonglong
+uncancelable xchg ziglang

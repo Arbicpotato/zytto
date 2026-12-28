@@ -1,0 +1,139 @@
+# The most used public packages of python. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+accesscontrol acryl actionlint adbc adbutils adjusttext adk adlfs adminplus adrf aenum agentcore agentmail agentserver agnoctl ahocorasick aimdo
+aioapns aioboto aioboto3 aiobotocore aiocache aioconsole aiocsv aiodataloader aiodns aiodocker aioesphomeapi aiofile aiofiles aiogoogle aiogram
+aiohappyeyeballs aioice aioitertools aiokafka aiolimiter aiologic aiomqtt aiomultiprocess aiomysql aioodbc aiooui aiopg aioquic aioredis aioresponses
+aiormq aiortc aiorwlock aiosignal aiosmtpd aiosmtplib aiosqlite aiostream aiozoneinfo aiplatform airbyte airportsdata aistudio ajsonrpc akshare
+albucore albumentations alchemlyb alephalpha algoliasearch alibabacloud aliyun allauth alloydb alphashape altair amqpstorm anndata ansicolors ansicon
+antlr4 anyascii anybadge anydoc anyio anymail anys anyscale anysqlite anytree anywidget apify apigateway apigatewayv apigatewayv2 apimanagement apispec
+apitools apkinspector appbuilder appconf appconfiguration appcontainers appdirs appengine appier appium applehelp applicationinsights applicationmodel
+appnope apscheduler apsw aqtinstall archspec argcomplete ariadne arize arq arro3 artifactregistry arviz asciimath asciitree asgi asgiref aspose
+assemblyai assertpy asteval astroid astropy asttokens astunparse asyncache asyncclick asyncer asyncinotify asyncio2 asynciolimiter asyncmdnsresolver
+asyncmy asyncssh asyncstdlib asynctest asyncua atomicwrites atpublic audiomentations audioop auditlog auditwheel authlib authres authzed autocommand
+autoevals autoinstaller automat automl autopage autorefs autovizwidget avroschema awesomeversion awscli awscrt awscurl awsiotsdk awslambdaric awsume
+awswrangler awsx azureml backcall backports barcodenumber base58 baseconv basedpyright baselines3 bashkit bashlex batchai bayesian beartype
+beautifulsoup beautifulsoup4 betterproto betterproto2 bgutil bibtexparser bidict bigtable binapy binaryornot biopython biotite biotraj bitarray
+bitsandbytes bitstruct blingfire blis blobfile blosc blosc2 bm25 boltons boostedblob bootstrap5 botbuilder botframework boto boto3 botocore botservice
+boxsdk braceexpand bracex braintrust brotlicffi brotlipy browserbase browserforge browsermob bs4 bsdiff bsdiff4 btsocket bubus buildkite bullmq
+bumpversion cachebox cachecontrol cachelib cacheops cacheout cachetools cadquery cadwyn cairocffi cairosvg camelot camoufox cantools cartesia cartopy
+casadi casbin casefy catboost cattrs causallib cbor2 cccl cchardet ccxt cdp cedarpy cerberus cerebras certifi certvalidator cfgraph cfgrib cfgv cfn
+cftime chainlit chardet chargebee chdb checkdigit checkpointstoreblob chex chispa chonkie chromadb chromedriver chronos chz circuitbreaker cityhash
+ckzg clamd clandestined clarabel cleanco clevercsv clickclick cligj cloudcruise cloudevents cloudinary cloudpathlib cloudpickle cloudscraper
+cloudsplaining cloudtrail cloup cma cmarkgfm cmd2 cmdstanpy cmeel cmplr coacd cocotb codebuild codeguru codemagic codepipeline codetiming codewords
+codspeed coincurve collectfasta coloraide colorcet colorclass coloredlogs colorfield colorlog comfyui commentjson commitizen commonmark comms
+complexipy composio comtypes configargparse configcat configobj configparser configupdater confusable connectorx connectrpc connexion containerinstance
+containerregistry containerregistrytasks containerservice contentsafety contentunderstanding contextlib2 contextvars contourpy contree convertdate
+cookie3 cookiecutter coolname coolprop copybutton coreapi coredis coreforecast coremltools coreschema cosmosdb countryinfo courlan cpplint cpsat
+cpuinfo cpuinfo2 cramjam crashtest crawlee crccheck crcmod crewai crfsuite croniter cronsim cssbeautifier csscompressor cssselect cssselect2 cssutils
+csvw ct3 ctranslate ctranslate2 ctrf cu11 cu12 cu13 cubin cublas cuda13 cudnn cufft cufile cuid2 culsans cupti cupy curand curlify cusolver cusparse
+cusparselt customerio cvss cvxopt cvxpy cwevals cycler cyclopts cymem cytoolz dacite dafnyruntimepython dapr daqp darabonba darkdetect dashscope
+databento datacatalog datacompy datacontract datacube datafactory dataform dataframely datahub datalake datamigration dataplex datapoints dataproc
+dataproperty dataprotection datasketch datasketches datatransfer datefinder dateparser dateutils daytona dbapi dbfread dbn dbos dbutils ddgs ddsketch
+ddt ddtrace deadfixtures debtcollector debugpy debugtoolbar decli decopatch decord deepagents deepdiff deepeval deepgram deepl deepmerge deepspeed
+defusedcsv defusedxml deltalake deltalite demucs deploymentscripts deploymentstacks deptry depyf descope devhelp deviceid devspaces devtestlabs
+dialogflow dictdiffer dicttoxml didyoumean diffusers dingtalk directsearch dirhash dirtyjson discoveryengine dishka diskcache distlib
+djangorestframework djlint dkimpy dlinfo dlpack dnslib dnspython docformatter doclang documentai documentintelligence docxcompose docxtpl dogpile dohq
+domainregistration domdf donfig dotmap dparse dpkt dqx draccus draftjs dramatiq drawsvg drf dspy dukpy dulwich dunamai dupekit durationpy dydantic
+dynaconf earcut easydict easygui easyocr ebooklib ecc eccodes eccodeslib eckitlib ecos edgartools edgegrid editables editdistance efs eigenpy einops
+einstats einsum einx elasticache elbv elbv2 elementpath elevenlabs embreex empy emr encutils engineio entraid enum34 envier envyaml ephem esign
+espeakng esprima etils etuples evdev eventgrid eventhub eventlet eventsource ewmhlib exceptiongroup exchangelib execnet exifread expandvars expecttest
+expiringdict extendedlocation extruct eyecite ezdxf factoryboy faiss fakeredis falconpy falkordb fancycompleter farama fastar fastavro fastcore fastcrc
+fastembed fastexcel fastjsonschema fastmcp fastparquet fastrlock fastsafetensors fastspec faststream fasttext fasttransport fastuuid fastwarc
+featurestore feedparser fernet ffmpy filterbanks filterpy findlibs findpython findspark firecrawl firehose fixedint fixit fla flagsmith flakefinder
+flasgger flashinfer flashtext flatdict flattener flexcache flexparser flufl flupy flyteidl fnv fnvhash folium forbiddenfruit formrecognizer formtools
+fpdf2 frappe fredapi freetype freezegun frictionless frostwork frozenlist fsspec ftfy fts4 fugashi funcsigs funcy furo fuzzywuzzy gbq gcovr gcsfs
+gdbmongo gdcm geckodriver gemmi gen3 generativeai generativelanguage gensim genutils geoalchemy geoalchemy2 geocode geographiclib geohash2 geoip2
+geolite geolite2 geomet geonamescache geopandas geopy gevent geventhttpclient ghapi ghp gidgethub gitdb github3 githubkit gitpython giturlparse
+glcontext glfw glightbox glom gmsh googleads googlemaps googlesearch googletrans gotrue gpustat gputil gpytorch gradio grandalf granian graphemeu
+graphene graphframes graphifyy graphiti graphrbac gremlinpython griffe griffecli griffelib grimp groq growthbook grpcio grpclib gspread gssapi gtts
+gurobipy gviz habluetooth hanaonazure hanzidentifier harfile hashids hatchling haversine hbreader hcl2 hdbcli hdbscan hdijupyterutils hdinsight
+hexbytes hidapi highspy hijridate hiredis hishel hjson hmsclient hnswlib hogql homeassistant homoglyphs htmldate htmlmin htmlmin2 htmltools htmx
+httpcore httpcore2 httplib httplib2 httpsclient httptools httpx2 httpxthrottlecache humanfriendly hvac hybridcompute hypercorn hyperframe hyperopt
+hyperpyyaml hyperscan icalendar icdiff icecream icmplib iers ifaddr ifcopenshell igraph imagebuilder imagecodecs imagehash imageio imagesize imapclient
+imghdr immutabledict impit impyla imutils infisicalsdk inflate64 iniconfig inngest inputimeout inquirerpy inscriptis insightface instafail
+instanttensor instrumentator intelhex interegular intersystems intervaltree iopath iotcentral iothub ipdb ipware ipwhois ipy ipykernel ipympl
+ipywidgets iregexp irispython isal iso639 isoduration isoweek itables itemadapter itemloaders iterfzf itsdangerous itypes jaconv janaf jaraco
+javaproperties jaxlib jaxtyping jaydebeapi jcs jdcal jedi jeepney jh2 jieba jiter jiwer jmespath jobflow joblib johnnydep josepy joserfc jpholiday
+jplephem jproperties jpype jpype1 jsbeautifier jschema jsii jsmath jsmin jsonalias jsonargparse jsonasobj jsonasobj2 jsonata jsoncomparison
+jsonconversion jsondiff jsonfield jsonlines jsonmerge jsonpatch jsonpickle jsonpointer jsonref jstyleson junitparser justext jwcrypto jwskate kagglehub
+kagglesdk kaitaistruct kaleido kconfiglib kedro kestra keycloak keyrings keystoneauth keystoneauth1 keystoneclient keyvault kfp kgb kiota kiwisolver
+knockapi kokoro kombu kornia krisp lakeformation lakefs lameenc lancedb langcodes langdetect langfuse langgraph langid langmem langsmith laspy
+latexcodec launchdarkly lazify lazrs ldap3 ldaptor leb128 leidenalg libarchive libclang libcloud libcoal libcst libjpeg libpass libpff libpython
+librosa librt libsass libtmux libtpu libusb libusb1 liccheck lightkube linecache linecache2 lingua linkify linkml lintrunner litellm liteparse
+literalai litestar lithic livekit llamaindex llguidance llvmlite lmdb lml lmnr localflavor localstack loganalytics logfire logfury loginas logistro
+loguru logutils logzero logzio loky looptime looseversion lovelyplots lpips lsprotocol lsql lunardate luqum lxml machinelearningcompute macholib maggma
+magicattr magika mailjet makefun managedkafka managedprivateendpoints managementgroups managementpartner mapbox markdown2 markdownify markersets
+marketplaceordering markupsafe marqo mashumaro mathdx mathruler maxminddb mbstrdecoder mcap mcpo mcpylib mdformat mdit mdurl mdutils mecab mediapipe
+mediapy meilisearch memcache mergedeep mergepythonclient mermaid2 meshio metastore methodtools metricflow mgrs mido milvus mimeparse mimesis miniaudio
+minikanren mirakuru misaki mistralai mistune mixpanel mizani mkdocstrings mla mleap mlm mmh mmh3 modelarmor modelscope modeltranslation moderngl
+mongoengine mongomock moocore morecantile moreorless mouseinfo moviepy moyopy mpire mpmath mptt mrkdwn mrml msal msgraph msgspec msk mslex msoffcrypto
+msrest msrestazure mujoco multidict multipledispatch multiselectfield multiurl multivolumefile murmurhash music21 mutf8 mutmut mwparserfromhell
+mysqlclient mysqlflexibleservers myst nabucasa nameparser namex nanoarrow nanobind nanoid nbclassic nbclient nbformat nbqa nbsphinx nbstripout nccl
+ncclient ndg nebius netaddr netcdf4 netifaces netmiko networkx nevergrad nh3 nibabel nicegui niquests nltk nodeenv notificationhubs novtk nspkg ntc
+ntplib nuitka nulltype numba numcodecs numexpr numkong numpy2 numpydoc numtowords nvd nvd3 nvdisasm nvjitlink nvrtc nvshmem nvtx nvvm oapi oauthlib
+objgraph objprint objsize obspy obstore ocp ocpsvg ocspbuilder ocspresponder octomap odfpy office365 olefile oletools omegaconf omnibase omnidoc
+oneofschema onepassword onnxconverter onnxscript openapiv openapiv2 opencage opencc opencensus openevals openexr openfeature openfga openhands
+openinference openjpeg openlineage openmed openmp openpyxl opensandbox openstacksdk opentracing openvino opik opsgenie optax optree optuna oracledb
+orbax orderedmultidict orjson orloge ormsgpack ortools oscrypto oslo osqp oss2 owlrl oxmsg oyaml packageurl paddleocr paddlepaddle paddlex paho pairmux
+palettable pamqp pandasql pandera pandocfilters panzi papermill parametermanager paramiko parsedatetime parsel parselmouth parso parsy partd
+partialjson partiql parver passivestamp passlib pastedeploy patchelf patchright pathable pathlib2 pathops pathspec pathvalidate patito paypalhttp
+paypalrestsdk pbr pcodedmp pdbpp pdfkit pdfminer pdfplumber pdfrw pdoc pdpyras pedalboard pefile peft pep517 perplexityai petl petname pex pexpect pfzy
+pgactivity pgeocode pghistory pglast pglock pgmigrate pgpy pgqueuer pgserver pgtrigger pgvector phonemizer phonenumber phonenumbers phonenumberslite
+picklefield pickleshare piexif pikepdf pinecone ping3 pipdeptree pipecat pixelhog pixelmatch pjrt pkgconfig pkuseg plac platformdirs playa plotext
+plotnine pluggy pluginbase plumbum plyfile pmdarima pocketsphinx poethepoet pointcloud polib policyinsights polling2 polyfactory polyleven portalocker
+portkey portpicker postgrest posthog posthoganalytics postmarker potracer powerbiembedded powertools ppft pprintpp praw prawcore prefixcommons
+prefixdate prefixmaps premailer preshed presidio prettytable primepy privatedns probableparsing proclimits proglog progressbar2 promql propcache
+properdocs protego protobuf3 protobufs protovalidate psmpy psutil psycogreen psygnal ptyprocess pubchempy publicsuffix publicsuffix2 publicsuffixlist
+pubsublite puccinialin puremagic pvlib pwdlib pwntools pyactiveresource pyaes pyahocorasick pyairtable pyaml pyannote pyannoteai pyarrow pyasn pyasn1
+pyasynchat pyasyncore pyathena pyaudio pyautogui pyawscron pybacklogpy pybase pybase62 pybase64 pybcj pybind pybind11 pybreaker pybtex pybytebuffer
+pycairo pycapnp pycares pycarlo pycasbin pycdlib pycep pyclipper pycocotools pycognito pycollada pycomposefile pycountry pycparser pycrdt pycreds
+pycron pycrypto pycryptodome pycryptodomex pycurl pydash pydata pydeck pydeequ pydeprecate pydeseq pydeseq2 pydevd pydicom pydispatcher pydocket
+pydoclint pydot pydruid pydub pydyf pyecharts pyee pyelftools pyenchant pyerfa pyexcel pyexiftool pyfakefs pyfarmhash pyfiglet pyftpdlib pygame pygdbmi
+pygelf pygeohash pygetwindow pygit pygit2 pygithub pyglet pygls pygltflib pygsheets pygtrie pyhamcrest pyhanko pyhcl pyhive pyhocon pyhumps pyhwp
+pyiceberg pyicumessageformat pyinotify pyinstrument pyjpegls pyjsg pyjson pyjson5 pyjsparser pyjwt pykakasi pykwalify pylance pylatex pylatexenc pyleak
+pylev pylib pylibjpeg pylibsrtp pylink pyloudnorm pylsqpack pyluach pymarkdownlnt pymatgen pymatting pymavlink pymc pymdown pymediainfo pymeeus
+pymemcache pymeshlab pymeta pymeta3 pymilvus pymodbus pymonctl pymongo pymongocrypt pymoo pymp pymp4 pympler pympp pymsalruntime pymsgbox pymssql
+pymsteams pymupdf pymupdfb pynacl pynamodb pynetbox pyngrok pynndescent pynose pynput pynvml pynvvideocodec pyobjc pyocse pyod pyodbc pyogrio pyomo
+pyopengl pyopenssl pyotp pyoxigraph pypandoc pyparsing pypdf pypdf2 pypdfium pypdfium2 pyperclip pyphen pypi1 pypi2 pypika pypinyin pypiwin pypiwin32
+pypng pyppmd pyproj pypsrp pyqrcode pyqt pyqt5 pyqt6 pyqtgraph pyquaternion pyquery pyqwest pyrage pyrate pyrdfa pyrdfa3 pyreadline pyreadline3
+pyreadstat pyrect pyrefly pyrfc pyric pyroaring pyroscope pyroute pyroute2 pyrsistent pysam pysaml pysaml2 pysbd pyscaffold pyscreeze pyserde pyserial
+pysftp pysha pysha3 pyshacl pyshark pyshex pyshexc pyshp pyside pyside6 pyslang pysmb pysnmp pysocks pyspark pyspellchecker pyspnego pysqlite pysqlite3
+pystac pystache pystack pystemmer pystoi pystray pyswisseph pytablewriter pyte pytelegrambotapi pytensor pytesseract pythainlp pythonlibcore pythonnet
+pytimeparse pytimeparse2 pytokens pytoolconfig pytrec pytrends pytube pytweening pytype pytzdata pyudev pyunormalize pyupgrade pyusb pyvers pyvips
+pyvirtualdisplay pyvis pyvisa pyvista pyviz pyvmomi pywavelets pywebpush pywebview pywhispercpp pywin pywin32 pywinauto pywinbox pywinctl pywinpty
+pywinrm pyxdg pyxirr pyxlsb pyxtal pyyaml pyzbar pyzipper pyzmq pyzstd qdldl qdrant qh3 qiskit qpsolvers qt5 qt6 qtconsole qthelp qtpy quadprog
+questionary queuelib quickjs randomname rangefilter rangehttpserver rapidfuzz rapidjson rapidocr rarfile rasterio ratelim ratelimiter rawpy razorpay
+rbloom rcssmin rdbms rdflib rdkit reactivex readabilipy readchar readerwriterlock recaptcha recordlinkage recoveryservices recoveryservicesbackup
+redbeat redhatopenshift redisenterprise redisvl reductoai reedsolo reimplemented rembg remorph remoulade reportlab reportlog reportportal repoze
+rerunfailures resampy reshaper resiliparse resolvelib resourcedetector resourcegraph resourcegroupstaggingapi respx restrictedpython restx resvg retry2
+rewardkit rignore ringcentral rioxarray rjsmin rleveldb rlpycairo robotframework rocksdict rollbar ros2 rosbags rpds rpmfile rpyc rstr rtd rtfde rtoml
+ruamel rulesconfig runtype rustworkx ruyaml sacrebleu sacremoses safedelete safehttpx sagemaker saxonche scanpy scantree scapy scenedetect schedula
+schemaregistry schemathesis schwifty scikit scim2 scmrepo scons scooby scourgify scramp scrapling screeninfo scrubadub scverse scylla secretstorage
+securesystemslib securetar securitydomain sedona seekpath selectolax seleniumbase seleniumlibrary semchunk semgrep sempy sentencepiece sentencex
+serializinghtml serversdk servicebus servicefabric servicelinker servicemanagement servicer sesv sesv2 setctime setproctitle sftpserver sgmllib sgp
+sgp4 sgqlc shap shareplum sharepy shellescape shellingham shexjsg shiboken shiboken6 shopifyapi shortuuid shtab sigfig signalr signxml sigv sigv4
+silero simpleeval simpleitk simplejson simplejwt simsimd singledispatch skia skillsaw skl skops skypilot slackblocks slackclient slowapi slugid
+smartlingapisdk smartsheet smbprotocol smdebug smg smmap snakeviz sniffio snitun snowballstemmer snowpark socketio socksio sortable2 sortedcontainers
+sounddevice soundfile soupsieve soxr spacy spake2 spandrel sparkdantic sparkmeasure sparqlslurper sparqlwrapper sparsediffpy speechbrain
+speechrecognition spglib sphinxcontrib sphn splink splitio splitters sqlacodegen sqladmin sqlakeyset sqlalchemy2 sqlfmt sqlglot sqlglotc sqlglotrs
+sqlitedict sqllineage sqlmodel sqlparams sqlparse sqltrie sqlvirtualmachine srsly sseclient sshconf sshpubkeys sshtunnel stactools standardwebhooks
+stanio starkbank starlette statsd statsforecast statshog statsig statsmodels stdlibs stdnum stemmers stepfunctions stix2 storage3 stpyv stpyv8 strenum
+strictyaml stringcase stringzilla striprtf structlog stubgen stytch submitit substrait subunit sudachidict sudachipy sunau supafunc surt svgelements
+svglib svgpathtools svgwrite svix swebench syllapy sympy synapseml syncer systemrdl tableauhyperapi tableauserverclient tabledata tables2 tablib tach
+taggit tantivy taskcluster taskgroup taskipy taskiq tavily tblib tcmlib tcolorpy techdocs telesign telesignenterprise telnetlib telnetlib3 telnyx
+templater templatespecs tempora temporalio tencentcloud tensorboard tensorboardx tensordict tensorlake tensorstore tentaclio teradatasql
+teradatasqlalchemy termcolor terminado terminaltables tesserocr testclient testenv testfixtures testinfra testmon testpath testtools textanalytics
+textblob textdistance textfsm textparser textract textractor textstat texttable texttospeech thefuzz thinc thop threadpoolctl threejs thriftpy
+thriftpy2 tibs tifffile tiktoken tilelang timeago timesfm timestamper timezonefinder tinycss tinycss2 tinydb tinyhtml tinyhtml5 tinytag tinyxml
+tinyxml2 tldextract tokenspeed tomli tomlkit toolbelt toolz toons torchao torchaudio torchcodec torchdata torchdiffeq torchmetrics torchsde torchvision
+tortoiseorm towncrier traceback2 traceloop tracerite trafaret trafficmanager trailrunner traitlets translationstring treebeard treelib treescope
+trianglesolver trino triton tritonclient trl trustcall trustme truthound tsdownsample tuf turbopuffer tuspy tuspyserver tvm tweepy twirp txaio txtorcon
+typedload typeguard typepy typesense typish tzfpy tzlocal uamqp uart ubjson ufmt uharfbuzz uiautomator uiautomator2 uipath ujson ultralytics umap
+ummalqura unclecode unicodecsv unicodedata2 unidecode unidic unidiff unixsocket unixsocket2 unleashclient unpaddedbase unpaddedbase64 unsloth upstash
+urdfdom uritemplate uritools urlextract urwid usaddress usearch utilsforecast uuid6 uuid7 uvloop uwsgi vad vadersentiment vasprun vcr vcrpy vcversioner
+vectorsearch venusian verifiers versioneer versioningit verspec vertexai vhacdx videointelligence viztracer vobject vosk voyageai vtk vtracer vuetify
+wandb warcio wasmtime wassima watchfiles watsonx wcmatch wcwidth weaviate web3 webargs webcolors webdataset webdavclient webdavclient3 webencodings
+webengine webob webrtcvad webtest webui webvtt whatthepatch whitenoise widgetsnbextension winrt wirerope wmill wordfreq workalendar workos wrapt wslink
+wsproto wtforms wurlitzer xarray xdoctest xet xformers xgrammar xlrd xlsxwriter xlutils xlwings xlwt xmlfile xmlsec xmltodict xmod xsdata xxhash
+xyzservices yacs yamale yamlfix yappi yarl yasg yaspin yattag ydoc yfinance yggdrasil yourdfpy yoyo yson ytdlp ytsaurus zeep zenpy zensical zhon zict
+zipcodes zipfile36 zipstream zope zss zstandard zthreading zxcvbn zxing

@@ -1,0 +1,7 @@
+# Words of solidity: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+bloemen bytes20 bytes32 bytes4 calldata calldatacopy calldataload calldatasize callvalue chainid codecopy copyof create3 dappsys delegatecall
+downcasted ecrecover eip eoa erc erc165 erc20 erc721 evm extcodecopy extcodesize gasleft gwei ierc initcode int24 int256 int56 jumpi keccak keccak256
+mload mstore mstore8 muldiv mulmod openzeppelin permissioned permissionless preimage push1 raphson remco returndatasize rlp sloads solady sstore
+staticcall tkn toint128 toint256 touint160 typehash uint104 uint112 uint120 uint136 uint144 uint152 uint160 uint168 uint176 uint184 uint192 uint200
+uint208 uint216 uint224 uint232 uint24 uint240 uint248 uint256 uint40 uint48 uint56 uint72 uint80 uint88 uint96 uniswap vlt wei* weth weth9

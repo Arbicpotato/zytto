@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol as Interface, final
 
-from .. import WINDOWS
+from .. import WINDOWS, code as code_mode
 from ..check import PLAIN, RANDOM, UUID, Blocked, refuse_private, verify
 from ..collect import texts
 from ..engine import Engine
@@ -43,10 +43,10 @@ class Notes:
     paths: str = ""  # when the conversation holds paths of files
 
     def wanted(self, engine: Engine, paths: bool = False) -> list[str]:
-        return [note for note, on in ((self.paths, paths), (self.general + (TYPING if engine.approve else ""), True)) if note and on]
+        return [note for note, on in ((self.paths, paths), (self.general + (TYPING if engine.approve else "") + (code_mode.NOTE if engine.code else ""), True)) if note and on]
 
     def all(self) -> frozenset[str]:
-        return frozenset({self.general, self.general + TYPING, self.paths} - {""})
+        return frozenset({self.general, self.general + TYPING, self.general + code_mode.NOTE, self.general + TYPING + code_mode.NOTE, self.paths} - {""})
 
 
 class Tools:

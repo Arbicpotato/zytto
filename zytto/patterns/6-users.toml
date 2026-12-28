@@ -1,0 +1,94 @@
+# User names: after a word that says so, in the path of a home folder, in a link to a profile.
+
+[words]
+login_name = ['user\\?[ _-]?name', 'log-?in name', "nome utente", 'nome de usu[aá]rio', "nombre de usuario", "usuario", "benutzername", '''nom d['’]utilisateur''', "identifiant", "gebruikersnaam"]
+variable = ["self", "this", "config", "settings", "args", "env"]  # config.user_name is code
+file_type = ["py", '[jt]sx?', "json", 'ya?ml', "toml", "md", "txt", "csv", "sql", "sh", 'html?', "css", "go", "rs", "java", "cs", "php", "rb", "log", "xml", "id", "name", "email"]  # main.py is no user name, nor user.name
+ls_line = '(?m)^[ \t]*(?:\d+[\t→])?[-dlbcps][rwxsStT-]{9}[.+@]?[ \t]+\d+[ \t]+'
+site_page = ["features", "pricing", "login", "settings", "marketplace", "about", "explore", "anthropics", "orgs", "topics"]
+no_login = '(?i)user|name|^{variable}\.|\.{file_type}$'
+
+[[rule]]  # the owner of a file in ls -l, and the group if it has the same name
+label = "USERNAME"
+pattern = '{ls_line}([A-Za-z_][\w.-]{2,31})(?= )'
+group = 1
+
+[[rule]]
+label = "USERNAME"
+pattern = '{ls_line}([A-Za-z_][\w.-]{2,31})[ \t]+(\1)(?= )'
+group = 2
+
+[[rule]]  # "l'utente gferri82 e la password"
+label = "USERNAME"
+pattern = '''(?i)\b(?:l['’]utente|utente|username|user name)[ \t]+(?=[\w.-]*[\d._-]\w)([a-z][\w.-]{3,38}\w)(?![\w(\[/])'''
+group = 1
+unless = '(?i)\.{file_type}$'
+
+[[rule]]  # "with user g_ferri pass Tiger-22"
+label = "USERNAME"
+pattern = '(?i)\b(?:user|utente|login)[ \t]+([a-z][\w.@-]{2,39})[ \t,]+(?:(?:and|e|with|con|la)[ \t]+){0,2}(?:pass|pwd|password)\b(?=\W{1,4}[^\s\d]*\d|\W{1,4}\w+[^\w\s]\w)'
+group = 1
+
+[[rule]]  # login('gferri', 'Tiger2022')
+label = "USERNAME"
+pattern = '''(?i)\b(?:log_?in|sign_?in|authenticate)\(\s*(["'])([\w.@+-]{3,60})\1\s*,\s*["']'''
+group = 2
+
+[[rule]]
+label = "USERNAME"
+pattern = '''(?i)\b(?:user(?:name)?|utente|login)(?:=|["']?: ?|\s+(?:è|e'?|is)\s+)(?:["']|(?!{variable}\.))([\w.-]{3,40})(?![\w(\[])'''
+group = 1
+needs = '[\d_.-]\w'
+unless = '^\d+$'
+
+[[rule]]  # **User Name:** joan1997, <UserName>joan1997</UserName>, | Username   | joan1997 |, nome utente: g.ferri
+label = "USERNAME"
+pattern = '''(?i:(?<![a-z]){login_name})\\?["'*_`]{0,3}[ \t]{0,60}(?:[:=|>]|(?:is|è|es|ist|est|é)(?=[ \t]))[ \t"'*_`]{0,4}([^\W\d_][\w.-]{1,38}\w)(?![\w(\[/@\\]|\.\w)'''
+group = 1
+needs = '\d|[._-]\w'
+unless = '{no_login}'
+
+[[rule]]  # "your user name, vw9824, to", "a user name such as g_ferri"
+label = "USERNAME"
+pattern = '''(?i:(?<![a-z]){login_name})(?:,? (?:such as|like|come|wie|como|comme)|(?:(?<= name)|(?<= utente)),)[ \t]+["'`]?([^\W\d_][\w.-]{1,38}\w)(?![\w(\[/@\\]|\.\w)'''
+group = 1
+needs = '\d|[._]\w'
+unless = '{no_login}'
+
+[[rule]]  # "User gf1977 has logged in"
+label = "USERNAME"
+pattern = '''(?i)\b(?:user|utente|benutzer|usuario|utilisateur|usuário)[ \t]+(?:(?:named|called|di nome)[ \t]+)?["'`]?([a-z]{2,20}[._-]?\d{2,6})(?![\w(\[/@=-]|\.\w)'''
+group = 1
+unless = '{no_login}'
+
+[[rule]]  # "la password è Napoli-Rosso-171 e l'utente ltrevisani"
+label = "USERNAME"
+pattern = ['''(?i)\b(?:password|passwd|pwd|pass)\b[^\n]{0,60}?[^\W\d]{0,40}\d[^\s,]{0,64},?[ \t]+(?:e|and|con|with|per|for)[ \t]+(?:l['’]|the[ \t]+)?''',
+           '(?:utente|user(?:name)?|login)[ \t]+(?:(?:è|is)[ \t]+)?([a-z]{5,24})(?=[ \t]*(?:[,.;)\n]|$))']
+group = 1
+unless = '(?i)^(?:{dummy}|{types})\Z'
+
+[[rule]]  # /users/g.ferri
+label = "USERNAME"
+pattern = '/users/([a-z]{1,20}\.[a-z]{2,20}\d{0,4})(?![\w.-])'
+group = 1
+unless = '{no_login}'
+
+[[rule]]
+label = "USERNAME"
+pattern = '(?i)\b(?:user(?:name)?|login)=([a-z]{6,40})(?![\w(\[.])'
+group = 1
+unless = '(?i)^{types}\Z'
+
+[[rule]]
+label = "USERNAME"
+pattern = ['(?i)\b(?:github\.com|gitlab\.com|bitbucket\.org|x\.com|twitter\.com|instagram\.com|facebook\.com|tiktok\.com|t\.me|linkedin\.com/in|medium\.com|dev\.to)/',
+           '@?([\w.-]{2,60}[\w-])/?(?![\w/.-]*[\w/])']
+group = 1
+unless = '(?i)^{site_page}\Z'
+
+[[rule]]  # a Windows home folder is often a full name with spaces. In JSON its backslashes are doubled
+label = "USERNAME"
+pattern = '''(?:/home/|/Users/|[A-Za-z]:\\{1,4}Users\\{1,4})([^\W\d_][\w.'-]*(?: [A-ZÀ-Þ][\w.'-]*){1,3}(?=[\\/])|[\w.-]+)'''
+group = 1
+unless = '(?i)^(?:user|username|shared|public)\Z'

@@ -1,0 +1,13 @@
+# The most used public packages of rust. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+adler2 adler32 ahash anstream anstyle arraydeque arrayvec autocfg axum backon bincode bitflags bitvec block2 bumpalo bytecheck bytecount bytemuck
+cbindgen cesu cesu8 cexpr ciborium codespan colorchoice corasick cpufeatures crossterm cssparser ctrlc ctutils dalek dashmap deadpool debugid defmt
+dispatch2 displaydoc dotenvy enumflags enumflags2 etcetera euclid fastrand fdeflate fixedbitset flate2 foldhash fsevent funty fxhash getrandom ghash
+gimli git2 globset gloo gnullvm hashbrown hashlink hdrhistogram heapless httparse humantime indenter indexmap indicatif indoc insta ipnet ipnetwork
+jemalloc jemallocator jobserver jsonptr lazycell libgit libgit2 libloading libm libredox libsqlite libsqlite3 libyaml lite86 litemap litrs locid maplit
+matchit matrixmultiply memmap memmap2 memoffset miniz mockall moka moxcms nohash ntapi objc2 oorandom ordinalize outref owo pastey pathdiff pemfile
+petgraph phf pkcs1 powerfmt ppv prettyplease primeorder proptest pxfm pyo3 rawpointer rcgen redox reqwest rkyv rmp roxmltree rstest rusqlite rusticata
+rustix rustls salsa20 schannel schemars scopeguard sct seahash sec1 simdutf simdutf8 siphasher slotmap smawk ssooidc stringprep strsim synstructure
+sysinfo tagptr termtree thiserror tikv tinystr tinytemplate tinyvec triomphe tungstenite twox typenum tzdb unarray ureq urlencoding vsimd vte wasip
+wasip2 wasip3 wasite wasmparser webpki weezl wincon winreg wiremock write16 wyz xmlparser xorshift xoshiro yansi zbus zerocopy zerofrom zerotrie
+zerovec zmij zune zvariant

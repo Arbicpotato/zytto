@@ -1,0 +1,25 @@
+# Companies and brands of the tech world. In a CV or a contract they can say where somebody works: untick this file to hide them.
+
+# big platforms
+microsoft google alphabet amazon apple meta facebook netflix nvidia intel amd arm qualcomm broadcom ibm oracle sap salesforce adobe
+openai anthropic claude* chatgpt deepmind huggingface cohere perplexity xai
+
+# computers, phones and parts
+acer asus asustek dell* hp hpe lenovo msi gigabyte asrock toshiba dynabook fujitsu nec panasonic sharp samsung lg sony huawei honor xiaomi oppo
+oneplus realme nokia motorola blackberry htc zte tcl hisense philips siemens bosch ericsson hitachi mitsubishi ricoh canon nikon epson brother
+kyocera xerox lexmark logitech razer corsair steelseries hyperx kingston crucial sandisk seagate micron kioxia hynix tsmc globalfoundries
+mediatek realtek marvell nxp infineon stmicroelectronics renesas supermicro zotac evga sapphire* palit noctua benq viewsonic aoc eizo wacom
+garmin fitbit gopro sonos bose* jabra plantronics sennheiser raspberry arduino espressif adafruit synology qnap wd
+
+# network and security
+cisco juniper netgear tplink ubiquiti mikrotik aruba dlink linksys zyxel fortinet paloalto checkpoint sophos kaspersky bitdefender avast avg eset
+symantec crowdstrike sentinelone okta auth0 zscaler cloudflare akamai fastly f5 yubico duo lastpass bitwarden
+
+# cloud, hosting and services
+aws azure gcp digitalocean linode vultr hetzner ovh ovhcloud scaleway rackspace heroku vercel netlify fly godaddy namecheap ionos aruba
+snowflake databricks cloudera teradata mongodb elastic confluent datadog splunk newrelic dynatrace pagerduty sentry hashicorp redhat suse canonical
+vmware citrix nutanix netapp veeam docker atlassian github gitlab bitbucket jetbrains twilio sendgrid mailchimp mailgun stripe paypal adyen
+shopify squarespace wix wordpress zendesk freshworks servicenow workday hubspot zoho intuit quickbooks docusign dropbox box
+slack zoom webex skype discord telegram whatsapp signal wechat snapchat tiktok instagram twitter linkedin pinterest reddit youtube twitch spotify
+uber lyft airbnb booking ebay alibaba aliexpress tencent baidu bytedance yahoo bing duckduckgo mozilla opera brave figma canva notion asana trello
+monday airtable miro evernote grammarly accenture capgemini cognizant infosys wipro tcs deloitte kpmg pwc gartner forrester

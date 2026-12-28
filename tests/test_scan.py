@@ -7,7 +7,7 @@ from unittest import mock
 
 from zytto import adapters, privacy, scan
 from bench.through import anonymize_request
-from zytto.engine import Engine
+from zytto.engine import Engine, SpanCache
 from zytto.spans import Span
 
 
@@ -24,6 +24,7 @@ class Tests(unittest.TestCase):
         e = Engine([], b"k" * 32)
         e.hide_always({"Testelli": "PERSON", "Banca Rossa": "ORG", "2031_AB_004711": "ID"})
         text = "Relazione_Testelli.pdf TESTELLI banca\n rossa 2031_AB_004711_e, Testellis"
+        e.name_score["relazione"] = -9
         sent = e.anonymize_many([(text, True)])[0]
         for word in ("Testelli.", "TESTELLI", "rossa", "004711"):
             self.assertNotIn(word, sent)
@@ -65,7 +66,7 @@ class Tests(unittest.TestCase):
             with mock.patch.object(scan, "STORE", store), mock.patch.object(scan.load, "__defaults__", (store,)), \
                     mock.patch.object(scan.save, "__defaults__", (store,)), mock.patch.object(scan, "window", window):
                 e.ask = scan.asker({})
-                text = "Studio Esempio, vedi Relazione_Testelli.pdf"
+                text = "Studio Esempio, vedi Relazione_Testelli.pdf, Testelli, Ferretti"
                 with self.assertRaises(scan.Refused):  # window closed: nothing may leave
                     anonymize_request(request("Bilancio_Ferretti.pdf", text), e)
                 with self.assertRaises(scan.Refused):  # a retry by the CLI does not open it again
@@ -77,11 +78,121 @@ class Tests(unittest.TestCase):
                 self.assertEqual(asked[0], asked[1])  # asked again after a refusal
                 self.assertIn("Testelli", asked[1])
                 self.assertIn("Ferretti", asked[1])  # user text shares the review with tool output
+                self.assertFalse({"Bilancio", "Relazione"} & {*asked[1]})
                 self.assertNotIn("Testelli", str(body))
                 body = request("Testelli", text + " Testelli")
                 anonymize_request(body, e)
                 self.assertEqual(len(asked), 2)
                 self.assertNotIn("Testelli", str(body))
+
+    def test_words_in_file_names_are_hidden_there_without_a_question(self):
+        text = "Referto_Visentin.pdf\nFATTURA-ZORZAN_2026.docx\nAllergology Visentin2.pdf\nThe allergology report. Allergology is on the first floor."
+        got = scan.candidates(Engine([], b"k" * 32), [text], [])
+        self.assertEqual([c["value"] for c in got if scan._to_ask(c)], [])
+        whole = Finds(Referto_Visentin="PERSON")
+        got = scan.candidates(Engine([whole], b"k" * 32), ["Referto_Visentin.pdf"], ["Referto_Visentin"])
+        self.assertEqual([c["value"] for c in got if scan._to_ask(c)], [])
+        for models in (True, False):
+            e = Engine([], b"k" * 32)
+            sent = e.anonymize_many([(text, models)])[0]
+            self.assertNotRegex(sent, "(?i)visentin|zorzan")
+            self.assertRegex(sent, r"^REF_\w{8}_REF_\w{8}\.pdf\nREF_\w{8}-REF_\w{8}_2026\.docx\n")
+            self.assertEqual(e.restore(sent), text)  # the client opens the files
+            later = "Allergology: see Allergology.pdf"
+            self.assertRegex(e.anonymize_many([(later, True)])[0], r"^Allergology: see REF_\w{8}\.pdf$")
+            # A name that the text confirms is hidden everywhere.
+            e.detectors = [Finds(**{"Dario Visentin": "PERSON"})]
+            self.assertRegex(e.anonymize_many([("Dario Visentin came. Visentin left.", True)])[0], r"^PERSON_\w{8} came\. PERSON_\w{8} left\.$")
+            again = e.anonymize_many([("Lettera_Visentin.pdf", True)])[0]
+            self.assertRegex(again, r"^REF_\w{8}_PERSON_\w{8}\.pdf$")
+            self.assertEqual((e.restore(again), e.restore(sent)), ("Lettera_Visentin.pdf", text))
+        e = Engine([], b"k" * 32)
+        e.shown.add("visentin")  # not ticked by the user
+        self.assertEqual(e.anonymize_many([("Referto_Visentin.pdf", True)])[0].split("_", 2)[2], "Visentin.pdf")
+
+    def test_the_model_tells_names_from_words_in_file_names(self):
+        class Judge(Finds):
+            asked = []
+
+            def name_scores(self, words):
+                self.asked += words
+                return [-9 if w in ("Referto", "Visita") else 2 for w in words]
+        with tempfile.TemporaryDirectory() as d:
+            for _ in range(2):  # the second session has the answers in the cache
+                e = Engine([Judge()], b"k" * 32, SpanCache(Path(d, "s.sqlite"), b"k" * 32))
+                text = "Referto_Visentin.pdf VISITA_ZORZAN.pdf. Visita di Rossi"
+                self.assertRegex(e.anonymize_many([(text, True)])[0], r"^Referto_REF_\w{8}\.pdf VISITA_REF_\w{8}\.pdf\. Visita di Rossi$")
+                got = scan.candidates(e, [text], ["Referto_Visentin", "VISITA_ZORZAN"])
+                e.cache.db.close()  # Windows deletes no folder with an open file
+                self.assertEqual([c["value"] for c in got if scan._to_ask(c)], [])
+        self.assertEqual(Judge.asked, ["Referto", "Visentin", "Visita", "Zorzan"])
+
+    def test_a_title_with_a_dot_is_no_file_name(self):
+        for name in ("Dr.ssa Zorzanelli", "Dott.ssa Zorzanelli", "Prof.ssa Zorzanelli", "Sig.ra Zorzanelli", "D.ssa Anna Zorzanelli", "Dr. Zorzanelli"):
+            text = f"19/07/2023 FORNITURA {name} 450,00. Zorzanelli"
+            engine = Engine([Finds(**{name: "PERSON"})], b"k" * 32)
+            self.assertEqual([c["value"] for c in scan.candidates(engine, [text], []) if scan._to_ask(c) and name in c["value"]], [])
+            self.assertRegex(engine.anonymize_many([(text, True)], documents={text})[0], r"^19/07/2023 FORNITURA PERSON_\w{8} 450,00\. PERSON_\w{8}$")
+        for name in ("app.py", "Main.kt", "console.log Verdi"):
+            text = f"see {name} now"
+            self.assertEqual(Engine([Finds(**{name: "PERSON"})], b"k" * 32).anonymize_many([(text, True)])[0].count("PERSON_"), 0, name)
+
+    def test_asks_only_about_what_would_be_sent(self):
+        text = "paziente Giorgia Pavanellato, GIORGIA PAVANELLATO, foto MarioTonellotto_CI_fronte.jpg, Ferretti e Zanella, poi studio-Ferretti"
+        found = Finds(**{"Giorgia Pavanellato": "PERSON", "Giorgia": "PERSON", "MarioTonellotto_CI_fronte": "PERSON"})
+        doubt = mock.Mock(detect=lambda t: [Span(t.index(w), t.index(w) + 8, "PERSON", "doubt", .4) for w in ("Ferretti", "Zanella,") if w in t], spec=["detect"])
+        with tempfile.TemporaryDirectory() as d:
+            store, asked = Path(d, "known.json"), []
+            with mock.patch.object(scan.load, "__defaults__", (store,)), mock.patch.object(scan.save, "__defaults__", (store,)), mock.patch.object(scan, "STORE", store), \
+                    mock.patch.object(scan, "window", lambda items, env: asked.extend(c["value"] for c in items) or []):
+                e = Engine([found, doubt], b"k" * 32)
+                e.name_score |= {"mario": 3, "tonellotto": 3, "fronte": -2.9}
+                e.ask = scan.asker({})
+                sent = e.anonymize_many([(text, True)], documents={text})[0]
+        self.assertEqual(asked, ["Ferretti"])  # a doubt is hidden in the whole text, but not joined to another word
+        self.assertNotRegex(sent, "(?i)giorgia|pavanellato|mario|tonellotto|zanella")
+        self.assertIn("Ferretti", sent)  # left unticked
+
+    def test_a_trial_changes_nothing(self):
+        e, text = Engine([Finds(Zorzanelli="PERSON")], b"k" * 32), "Zorzanelli e Brugnaro"
+        before = {k: v.copy() for k, v in vars(e).items() if isinstance(v, (dict, set)) and k != "_recent_models"}
+        self.assertRegex(e.trial([text], {"Brugnaro": "PERSON"}, set())[0], r"^PERSON_\w{8} e PERSON_\w{8}$")
+        self.assertEqual(before, {k: getattr(e, k) for k in before})
+        self.assertRegex(e.trial([text], {}, {"zorzanelli"})[0], "e Brugnaro$")
+
+    def test_file_names_do_not_change_other_texts(self):
+        e = Engine([Finds(Milano="CITY")], b"k" * 32)
+        self.assertRegex(e.anonymize_many([("Referto_Milano.pdf", True)])[0], r"^REF_\w{8}_REF_\w{8}\.pdf$")
+        self.assertEqual(e.anonymize_many([("The office in Milano is open.", True)])[0], "The office in Milano is open.")
+
+    def test_a_folder_with_thousands_of_files(self):
+        class Judge(Finds):
+            asked = 0
+
+            def name_scores(self, words):
+                self.asked += len(words)
+                return [-9] * len(words)
+        letters = "bcdfghlm"
+        names = [f"{a.upper()}{b}{c}{d}" for a in letters for b in letters for c in letters for d in "ae"]
+        judge = Judge()
+        e = Engine([judge], b"k" * 32)
+        sent = e.anonymize_many([("\n".join(f"{n}.pdf" for n in names), True)])[0].split("\n")
+        self.assertEqual((judge.asked, sum(s.startswith("REF_") for s in sent)), (300, len(names) - 300))
+
+    def test_file_names_in_any_alphabet(self):
+        words = lambda text, small=False: [w for w, _ in privacy.filename_words(text, small)]
+        self.assertEqual(words("Şahin_ReferToVisentin_PDFRossi_ČAPEK.pdf Отчет_Иванов.pdf"), ["Şahin", "Refer", "Visentin", "PDF", "Rossi", "ČAPEK", "Отчет", "Иванов"])
+        self.assertEqual(words("Mu\u0308ller.pdf"), ["Mu\u0308ller"])
+        self.assertEqual((words("referto_visentin.pdf"), words("referto_visentin.pdf", True)), ([], ["referto", "visentin"]))
+        e = Engine([], b"k" * 32)
+        self.assertEqual(e.anonymize_many([("hero_banner.png", True)])[0], "hero_banner.png")
+        e.name_score |= {"visentin": 1, "referto": -9, "nota": -3}
+        self.assertEqual(e.anonymize_many([("nota.png", True)])[0], "nota.png")
+        self.assertRegex(e.anonymize_many([("see nota.pdf", True)])[0], r"^see REF_\w{8}\.pdf$")
+        text = "referto_visentin.pdf nota.png Nota.png"  # hidden with a capital, so also without in the same text
+        sent = e.anonymize_many([(text, True)])[0]
+        self.assertRegex(sent, r"^referto_REF_\w{8}\.pdf REF_\w{8}\.png REF_\w{8}\.png$")
+        self.assertEqual(e.restore(sent), text)
 
     def test_asks_only_what_changes_something(self):
         found = Finds(**{"via dei Glicini": "STREET", "via dei Glicini 14": "ADDRESS", "Verdi": "PERSON", "Ltd": "ORG", "Claude Opus 5.6": "PERSON", "Ancona": "CITY", "Banca Rossa": "ORG"})
@@ -125,7 +236,7 @@ class Tests(unittest.TestCase):
         self.assertNotRegex(e.anonymize_many([("Berliner Straße 12, WEISS & CO, Weiß & Co", True)])[0], "(?i)berliner|wei")
         loud = Engine([Finds(**{"Bianchi Rossi": "ORG"})], b"k" * 32)
         self.assertNotRegex(loud.anonymize_many([("Bianchi Rossi, BIANCHI ROSSI", True)])[0], "(?i)bianchi")
-        items = [c for c in scan.candidates(Engine([], b"k" * 32), ["Bilancio_Ferretti.pdf"], []) if c["value"] == "Ferretti" and scan._to_ask(c)]
+        items = [c for c in scan.candidates(Engine([], b"k" * 32), ["Bilancio_Ferretti.pdf, Ferretti"], []) if c["value"] == "Ferretti" and scan._to_ask(c)]
         shown = []
 
         def run(command, env, folder):
@@ -185,6 +296,8 @@ class Tests(unittest.TestCase):
         name = Finds(Ferri="PERSON")
         name.detect = lambda text, find=name.detect: find(text) if "\n" not in text and text.startswith("Ferri") else []  # only in the list of names
         got = scan.candidates(Engine([name], b"k" * 32), ["see Ferri.pdf"], ["Ferri"])
+        self.assertEqual([c["value"] for c in got if scan._to_ask(c)], [])
+        got = scan.candidates(Engine([name], b"k" * 32), ["see Ferri.pdf of Ferri"], ["Ferri"])
         self.assertEqual([c["value"] for c in got if scan._to_ask(c)], ["Ferri"])
 
         class Doubts:
@@ -298,7 +411,7 @@ class SharedChoices(unittest.TestCase):
                     e.hide_always(scan.load()["hide"])
                     e.ask = scan.asker({})
                     for prefix in ("first", "second"):
-                        text = prefix + " Verdi.pdf · Rossi.pdf"
+                        text = prefix + " Verdi.pdf · Rossi.pdf, Verdi and Rossi"
                         sent = e.anonymize_many([(text, True)], documents={text})[0]
                         self.assertNotIn("Verdi", sent)
                 self.assertEqual(window.call_count, 1)

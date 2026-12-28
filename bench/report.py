@@ -185,11 +185,11 @@ def leaks(version, values):
     return "\n".join(lines) + "\n"
 
 
-def put(path, block):
+def put(path, block, mark="results"):
     text = path.read_text(encoding="utf-8")
-    new, n = re.subn(r"(?s)(<!-- results -->\n).*?(\n<!-- /results -->)", lambda m: m[1] + block + m[2], text)
+    new, n = re.subn(rf"(?s)(<!-- {mark} -->\n).*?(\n<!-- /{mark} -->)", lambda m: m[1] + block + m[2], text)
     if n != 1:
-        raise SystemExit(f"{path.name}: the marks <!-- results --> are missing")
+        raise SystemExit(f"{path.name}: the marks <!-- {mark} --> are missing")
     path.write_text(new, encoding="utf-8")
 
 

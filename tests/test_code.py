@@ -1,0 +1,387 @@
+"""--zytto-code: the general rules, the files with specific ones, the languages, and that the normal mode does not change."""
+import json
+import re
+import sys
+import tempfile
+import time
+import unicodedata
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from unittest.mock import patch
+
+from bench.compare import HARD
+from bench.code import built_in
+from bench.through import agy_request, anonymize_request
+from zytto.code import config, dictionary, files, mode, rules
+from zytto.engine import Engine
+from zytto.policy import PLACEHOLDER
+from zytto.restore import restore_input
+
+FOLDER = Path(mode.__file__).parent
+
+
+def engine(which=None, hide=frozenset()):
+    e = Engine([], b"k" * 32)
+    e.code = which or built_in(hide)
+    return e
+
+
+def sent(text, e=None, hide=frozenset()):
+    """What the provider gets, with every placeholder cut to its name, and proof that all of it comes back."""
+    e = e or engine(hide=hide)
+    body = anonymize_request({"messages": [{"role": "user", "content": text}]}, e)
+    out = body["messages"][0]["content"]
+    assert e.restore(out) == text, (text, out)
+    return PLACEHOLDER.sub(lambda m: m[0][:-9], out)
+
+
+def own(folder, name, text):
+    path = Path(folder, name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+class GeneralRules(unittest.TestCase):
+    def check(self, cases, **kw):
+        for text, wanted in cases.items():
+            with self.subTest(text):
+                self.assertEqual(sent(text, **kw), wanted)
+
+    def test_words(self):
+        self.check({"the invoice for ferretto is late": "the invoice for WORD is late", "Ferretto called": "NAME called", "Don't move it, we won’t": "Don't move it, we won’t", "name='Ferretto'then": "name='NAME'then",
+                    "please ask Grant about the grant": "please ask NAME about the grant", "a word like Zürich or Łódź": "a word like NAME or NAME"})
+
+    def test_a_known_word_inside_a_longer_one_stays(self):
+        self.check({"open HouseOfFerretto": "open HouseOfNAME", "getFerrettoInvoice()": "getNAMEInvoice()", "src/ferretto_backup.py": "src/WORD_backup.py",
+                    "class InvoiceParser": "class InvoiceParser", "MarioFerretto": "NAME"})
+
+    def test_numbers(self):
+        self.check({"222 files on port 8080": "222 files on port 8080", "row 0425 555 018 x": "row PHONE x", "customer 4821337 pays 1,250.00": "customer ID pays 1,250.00", "version 1.2": "version 1.2",
+                    "(656.1KB)": "(656.1KB)", "wait 1250ms": "wait 1250ms", "scan_48213377.png": "scan_ID.png", "invoice4821337 x": "invoiceID x"})
+        self.check({"22 files": "22 files", "222 files": "ID files"}, e=engine(mode.Mode(replace(built_in().rules, hide_from_digits=rules.SETTINGS["hide_from_digits"]), built_in().dictionary)))  # its file unticked
+
+    def test_numbers_as_code_writes_them(self):
+        for text in ("color: #FF5733;", "border: #a1b2c3 480px", "mask = 0xFF12", "eps = 1e-09, big = 1e400", "sleep(1250ms)"):
+            with self.subTest(text):
+                self.assertEqual(sent(text), text)
+        self.check({"id = 0xA1B2C3D4E5": "id = ID", "ask #Ada": "ask #NAME", "part 12345678Z": "part ID"})
+
+    def test_letters_and_digits_in_one_piece(self):
+        self.check({"account FR76-2005-1234-5678": "account ID", "user sc1995 x": "user USERNAME x", "part sc1995 x": "part ID x", "use K7m!R2n@P5t#9 now": "use SECRET now", "use 'Blue%42Sky' now": "use 'SECRET' now", "plate GX471KD": "plate ID",
+                    "utf8 and sha256 on x86": "utf8 and sha256 on x86", "step 2b": "step 2b"})
+
+    def test_maths_is_no_password(self):
+        for text in ("let t=x0*Width+y0%H2", "s+=0.5*Amp1*dt", "$Price2 = !isV2", "const e=x1!.Name", "Math.abs(x1-X2)*10+y*H2"):
+            with self.subTest(text):
+                self.assertNotIn("SECRET", sent(text))
+        self.check({"password: !Pass12": "password: SECRET", "use Tulip!77river": "use SECRET"})
+
+    def test_a_login_that_is_an_ordinary_word(self):
+        self.check({"cd /home/rose/app, a rose": "cd /home/USERNAME/app, a rose", "cd /home/admin/app": "cd /home/admin/app"})
+
+    def test_numbers_that_everybody_uses(self):
+        self.check({"LIMIT = 2147483647": "LIMIT = 2147483647", "customer 48213377": "customer ID", "password: 2147483647": "password: SECRET"})
+
+    def test_short_options_of_a_command(self):
+        self.check({"tar -xzvf file": "tar -xzvf file", "ls -ltr": "ls -ltr", "run -ferretto": "run -WORD"})
+
+    def test_letters_and_digits_that_belong_together(self):
+        self.check({"'3f2b8c1a-799b-55e7-8eff-0c1d2e3f4a5b'": "'ID'", "wait 100ms-200ms or 1e-400": "wait 100ms-200ms or 1e-400"})
+
+    def test_a_reference_is_no_password(self):
+        for text in ("DB_PASSWORD=${DB_PASSWORD}", "password: <password>", "password = read(file)"):
+            with self.subTest(text):
+                self.assertEqual(sent(text), text)
+
+    def test_a_row_with_a_number_after_it(self):
+        self.assertNotRegex(sent("'Via dei Mulini 88'"), "Mulini|88")
+        self.assertNotRegex(sent("Apri la porta della camera e la finestra: Via dei Mulini 88"), "Mulini|88")  # an Italian word there
+        self.check({"Step 1": "Step 1", "Windows Server 2019": "Windows Server 2019"})
+
+    def test_names_in_small_letters_in_data(self):
+        for text in ('["fontana", "villa", "ferri"]', '{"players": {"fontana": {"nota": "ha vinto la partita"}}}', "Il cliente apre la finestra: fontana_id"):
+            with self.subTest(text):
+                self.assertNotIn("fontana", sent(text))
+
+    def test_one_paragraph_does_not_show_what_another_one_hid(self):
+        italian, e = "Ho lavato la fontana e poi anche il giardino.", engine()
+        self.assertEqual(sent(italian), italian)
+        self.assertEqual(sent("model: x-6-fontana", e), "model: x-6-WORD")
+        self.assertEqual(sent(italian, e), italian.replace("fontana", "WORD"))
+        self.assertIn("finestra", sent("open the finestra now please"))  # it can be no name
+
+    def test_names_in_a_row(self):
+        self.check({"Redwood Ferretto Systems": "NAME NAME NAME", "742 Ferretto Terrace, Apt": "NAME NAME NAME, Apt", "Carol Page-Singh": "NAME NAME-NAME",
+                    "Ask Giulia about GDPR": "NAME NAME about GDPR", "TODO ask Ferretto": "TODO ask NAME", "Step 1": "Step 1", "HTTP 404": "HTTP 404", "Date of Birth": "Date of Birth", "Error in Step 2": "Error in Step 2"})
+
+    def test_names_in_a_sentence(self):
+        self.check({"she works at Blue River Group today\nBlue River Group is big": "she works at NAME today\nNAME is big", "at Key Bank": "at NAME", "Wooden Table S.p.A.": "ORG", "See the U.S. version": "See the U.S. version", "he left the Bank of the West": "he left the NAME", "we run it on Microsoft Azure": "we run it on Microsoft Azure",
+                    "Terms of Use": "Terms of Use", "only in TORCH_STABLE_ONLY or TORCH_TARGET_VERSION": "only in TORCH_STABLE_ONLY or TORCH_TARGET_VERSION"})
+
+    def test_every_general_rule_can_be_switched_off(self):
+        plain = mode.Mode(rules.Rules((), {}, **rules.SETTINGS), built_in().dictionary)
+        self.check({"Redwood Ferretto Systems": "Redwood NAME Systems", "at Blue River Group": "at Blue River Group", "12 Wooden Table": "12 Wooden Table", "use K7m!R2n@P5t#9": "use K7m!R2n@P5t#9"}, e=engine(plain))
+        some = mode.Mode(rules.Rules((), {}, **rules.SETTINGS | {"hide_from_digits": 5}), built_in().dictionary)
+        self.check({"port 8080 and 48213": "port 8080 and ID"}, e=engine(some))
+
+    def test_everything_comes_back_exactly(self):
+        for text in ("", " ", "\0", "a\r\nb\tFerretto\r\n", "e\u0301 Peru\u0300gia", "NAME_1a2b3c4d and WORD_", "\\nFerretto\\tRossi", "🙂Ferretto🙂 12345🙂", "Ferretto" * 50, "ſtraße ŉ ﬁne İstanbul", "x" * 5000 + " 1" * 2000):
+            sent(text)  # it checks that itself
+
+    def test_no_text_is_slow(self):
+        e = engine()
+        for name, text in HARD.items() | {"signs": "a1!" * 15_000, "rows": "Green Hill of the " * 3_000, "links": "x-" * 25_000 + "1", "mails": "a.b@" * 12_000, "paragraphs": "il conto è pronto\n\n" * 3_000}.items():
+            with self.subTest(name):
+                began = time.process_time()
+                e.code.spans(text, [], {})
+                self.assertLess(time.process_time() - began, 5)
+
+
+class Files(unittest.TestCase):
+    def test_what_they_describe(self):
+        for text, wanted in {"write to info@green-hill.test now": "write to EMAIL now", "from 10.20.30.40": "from IP", "password: sunflower.": "password: SECRET.", "dbPassword: sunflower": "dbPassword: SECRET", "DB_PASSWORD=sunflower": "DB_PASSWORD=SECRET", "the password River#Cabin, ok": "the password SECRET, ok",
+                             "User Name: ross_peppers": "User Name: USERNAME", "call +1 (555) 014-2277.": "call PHONE.", "VAT 12345678903": "VAT PIVA", "GB82 WEST 1234 5698 7654 32": "IBAN",
+                             "la password è girasole": "la password è SECRET", "password reset link": "password reset link", "the password was changed": "the password was changed"}.items():
+            with self.subTest(text):
+                self.assertEqual(sent(text), wanted)
+
+    def test_dates_are_the_choice_of_the_user(self):
+        year = time.localtime().tm_year
+        for text in (f"on {year}-05-12 at 10:30", f"on 12 May {year}", f"May {year}", f"ieri 12 maggio {year} è arrivata la fattura", f"on {year}-05-12T10:30:00Z"):
+            with self.subTest(text):
+                self.assertEqual(sent(text), text)
+                self.assertIn("WHEN", sent(text, hide={"dates"}))
+                self.assertNotRegex(sent(text, hide={"dates"}), r"\d")
+        self.assertEqual(sent("born 12 May 1984"), "born WHEN")  # so old that it can be a birth date
+
+    def test_found_once_hidden_everywhere(self):
+        e = engine(hide={"dates"})
+        year = time.localtime().tm_year
+        body = {"system": f"Reply to maria@green-hill.test. Today is {year}-05-12.", "messages": [{"role": "user", "content": f"I am maria@green-hill.test, {year}-05-12"}]}
+        out = anonymize_request(body, e)["system"][0]["text"]
+        self.assertNotIn("green-hill", out)
+        self.assertIn(f"{year}-05-12", out)  # the instructions of the client must keep the date of today
+
+    def test_what_only_looks_like_a_date_or_an_address(self):
+        for text, wanted in {"account 48-92-7731": "account PHONE", "call 06.12.24.56.78 now": "call PHONE now", "paid 06.12.24": "paid 06.12.24", "part 99/99/2026": "part ID"}.items():
+            with self.subTest(text):
+                self.assertEqual(sent(text), wanted)
+
+    def test_an_ordinary_word_as_a_password_is_hidden_only_there(self):
+        self.assertEqual(sent("password: window\nid: window"), "password: SECRET\nid: window")
+        e = engine()
+        sent("the password is Ferretto77", e)
+        self.assertNotIn("Ferretto77", sent("log in with Ferretto77", e))
+
+    def test_paths_and_line_breaks_in_code(self):
+        self.assertEqual(sent(r"open C:\Users\ferretto\file.txt"), r"open C:\Users\USERNAME\file.txt")
+        self.assertEqual(sent(r'{"a": "x\nFerretto\tthe end"}'), r'{"a": "x\nNAME\tthe end"}')
+
+    def test_names_as_keys(self):
+        e = engine()
+        body = {"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "X", "input": {"Mario Ferretto": 10, "file_path": "a"}}]}]}
+        out = json.dumps(anonymize_request(body, e))
+        self.assertNotIn("Ferretto", out)
+        self.assertIn('"file_path"', out)
+
+    def test_words_of_the_user_are_names_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = rules._read("a", own(d, "a.toml", 'names_in_a_row = true\n[[rule]]\nname = "CLIENT"\nwords = ["Acme"]\n'))
+        m = mode.Mode(rules.combine([f]), built_in().dictionary)
+        self.assertEqual(sorted(s.label for s in m.spans("Redwood Acme Systems", [], {})), ["CLIENT", "NAME", "NAME"])
+
+    def test_words_of_the_user_inside_names_of_code(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = rules._read("a", own(d, "a.toml", '[[rule]]\nname = "CLIENT"\nwords = ["bluebird"]\n'))
+        m = mode.Mode(rules.combine([f]), built_in().dictionary)
+        for text, found in {"class BluebirdClient": "Bluebird", "getBluebird()": "Bluebird", "bluebird_limit": "bluebird", "BLUEBIRD_URL": "BLUEBIRD", "bluebirds": ""}.items():
+            with self.subTest(text):
+                self.assertEqual("".join(text[s.start:s.end] for s in m.spans(text, [], {}) if s.label == "CLIENT"), found)
+
+    def test_a_known_name_inside_an_email(self):
+        e = engine()
+        e.hide_always({"Ferretto": "PERSON"})
+        self.assertEqual(sent("mail to Anna.Ferretto@green-hill.test (Ferretto)", e), "mail to EMAIL (PERSON)")
+
+    def test_files_of_the_user(self):
+        with tempfile.TemporaryDirectory() as d:
+            own(d, "patterns/a.toml", '[[rule]]\nname = "CLIENT"\nwords = ["Blue River", "Acme"]\n[[rule]]\nname = "TICKET"\npattern = \'TK-\\d+\'\nchoice = "tickets"\n[[rule]]\nname = "BADGE"\ndigits = [5, 6]\n')
+            found = [rules._read(key, path) for key, path in files.find("patterns", ".toml", [Path(d)])]
+            self.assertEqual([f.error for f in found], [""])
+            self.assertEqual(rules.choices(found), {"tickets": "tickets"})
+            with patch("zytto.policy.LABELS", ["CLIENT"]):
+                for hide, ticket in ((set(), "TK-77"), ({"tickets"}, "TICKET")):
+                    m = mode.Mode(rules.combine(found), built_in().dictionary, hide)
+                    text = "blue  river and Acme, TK-77, 48213"
+                    spans = sorted(m.spans(text, [], {}), key=lambda s: s.start)
+                    self.assertEqual([s.label for s in spans], ["CLIENT", "CLIENT", *(["TICKET"] if hide else []), "BADGE"])
+
+    def test_a_mistake_is_never_left_out_silently(self):
+        for text in ("[[rule]]\nname = 'x'\ndigits = 3", "[[rule]]\nname = 'AB'", "[[rule]]\nname = 'AB'\npattern = '('", "[[rule]]\nname = 'AB'\npattern = 'a*'", "[[rule]]\nname = 'AB'\nwords = []",
+                     "[[rule]]\nname = 'AB'\ndigits = 3\nwords = ['a']", "hide_from_digits = 0", "hide_from_digits = true", "names_in_a_row = 1", "unknown = 1", "[[rule]]\nname = 'AB'\ndigits = 3\nother = 1", "not toml"):
+            with self.subTest(text), tempfile.TemporaryDirectory() as d:
+                f = rules._read("patterns/own/a.toml", own(d, "a.toml", text))
+                self.assertTrue(f.error)
+                with self.assertRaises(SystemExit) as e:
+                    files.used([f], set())
+                self.assertIn("zytto config", str(e.exception))
+                self.assertEqual(files.used([f], {"patterns/own/a.toml"}), [])  # the user can go on without it
+        for text in ("green-hill", "12345*", "a_b"):
+            with tempfile.TemporaryDirectory() as d:
+                self.assertTrue(dictionary._read("x", own(d, "a.txt", text)).error, text)
+
+    def test_the_files_of_zytto_are_right(self):
+        for f in (*rules.files(), *dictionary.files()):
+            self.assertEqual(f.error, "", f.key)
+        names = rules.names()
+        self.assertTrue(all(PLACEHOLDER.fullmatch(f"{name}_1a2b3c4d") for name in names), names)
+
+    def test_nothing_specific_in_the_code(self):
+        """Lists of streets, companies, titles and kinds of numbers belong in the text files."""
+        for path in FOLDER.glob("*.py"):
+            code = re.sub(r'""".*?"""|#.*', "", path.read_text(encoding="utf-8"), flags=re.S)
+            self.assertNotRegex(code, r"(?i)\b(?:street|avenue|piazza|gmbh|ltd|piva|iban|january|gennaio|password|email|phone)\b", path.name)
+
+
+class Languages(unittest.TestCase):
+    TEXT = "Il contratto di locazione è stato firmato ieri mattina dal nuovo inquilino."
+
+    def test_a_paragraph_is_read_in_its_language(self):
+        self.assertEqual(sent(self.TEXT), self.TEXT)
+        self.assertEqual(sent(self.TEXT + "\n\nPlease send the signed contract to the office today."), self.TEXT + "\n\nPlease send the signed contract to the office today.")
+
+    def test_a_name_that_is_a_word_there(self):
+        self.assertEqual(sent("Ho parlato con Fontana della fontana in giardino."), "Ho parlato con NAME della fontana in giardino.")
+        self.assertIn("NAME", sent("Please ask Fontana to send the contract today."))
+        self.assertIn("WORD", sent("Please ask fontana to send the contract to the office today."))  # English: the Italian words do not count
+
+    def test_names_and_technical_words_say_nothing_about_the_language(self):
+        self.assertIsNone(built_in().dictionary.language("Conti, Villa, Ferri, Fontana"))
+        text = "Il server di staging usa docker e il deploy parte da github"
+        self.assertEqual(sent(text), text)
+
+    def test_accents_in_two_characters(self):
+        text = unicodedata.normalize("NFD", "il contratto è pronto perché la casa è libera")
+        self.assertEqual(sent(text), text)
+
+    def test_too_short_to_say(self):
+        self.assertEqual(sent("fontana"), "WORD")  # what can be a name is rather hidden
+        self.assertEqual(sent("contratto"), "contratto")
+        self.assertEqual(sent(self.TEXT + "\n\nContratto"), self.TEXT + "\n\nContratto")  # the text around it says it
+
+    def test_without_the_language(self):
+        only = dictionary.Dictionary([f for f in dictionary.files() if f.language != "it"])
+        self.assertEqual(only.languages, {})
+        self.assertNotIn("contratto", sent(self.TEXT, engine(mode.Mode(built_in().rules, only))))
+
+    def test_the_files_of_the_user_decide_first(self):
+        mine, theirs = dictionary.File("whitelist/own/a.txt", Path("a"), names=frozenset({"spring"})), dictionary.File("whitelist/b.txt", Path("b"), plain=frozenset({"spring"}))
+        self.assertFalse(dictionary.Dictionary([mine, theirs]).base.readable("Spring"))
+        self.assertTrue(dictionary.Dictionary([theirs]).base.readable("Spring"))
+
+    def test_a_whitelist_wins_over_a_mark(self):
+        with tempfile.TemporaryDirectory() as d:
+            en = dictionary._read("languages/en.txt", own(d, "en.txt", "grant* rose* house"))
+            mine = dictionary._read("whitelist/own/a.txt", own(d, "a.txt", "Grant  # a comment\nacme jenkins*"))
+            base = dictionary.Dictionary([mine, en]).base
+        self.assertEqual([base.readable(w) for w in ("Grant", "Rose", "rose", "ACME", "Jenkins", "jenkins", "x", "other")], [True, False, True, True, False, True, True, False])
+
+
+class Config(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.file = Path(folder.name, "zytto", "config.json")
+        for p in (patch.object(config, "FILE", self.file), patch("sys.stdin.isatty", return_value=True), patch("sys.stdout.isatty", return_value=True), patch("zytto.scan.FZF", Path(sys.executable)), patch("builtins.print")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_every_file_is_listed_and_ticked_at_first(self):
+        rows = config.rows()
+        self.assertEqual({key for kind, key, *_ in rows if kind == "file"}, {f.key for f in (*rules.files(), *dictionary.files())})
+        self.assertTrue(all(on == (kind == "file") for kind, _, on, _ in rows))
+        built = {str(p.relative_to(FOLDER)).replace("\\", "/") for folder, ending in (("patterns", "toml"), ("languages", "txt"), ("programming", "txt"), ("whitelist", "txt")) for p in (FOLDER / folder).glob(f"*.{ending}")}
+        self.assertLessEqual(built, {row[1] for row in rows})
+
+    def test_untick_and_tick(self):
+        rows = config.rows()
+        leave = [n for n, row in enumerate(rows) if row[1] not in ("patterns/2-internet.toml", "languages/it.txt")]  # the dates are ticked too
+        with patch("zytto.scan.tick", return_value=("save", "", leave)):
+            self.assertEqual(config.main([]), 0)
+        self.assertEqual(config.load(), ({"dates"}, {"patterns/2-internet.toml", "languages/it.txt"}))
+        m = mode.load()
+        self.assertEqual((m.hide, "EMAIL" in {r.name for r in m.rules.rules}, "it" in m.dictionary.languages), ({"dates"}, False, False))
+        with patch("zytto.scan.tick", return_value=None):
+            config.main([])
+        self.assertEqual(config.load()[0], {"dates"})  # Esc changes nothing
+
+    def test_a_damaged_file_stops(self):
+        self.file.parent.mkdir()
+        for text in ("{", "[]", '{"hide": 3}'):
+            self.file.write_text(text)
+            with self.assertRaises(SystemExit):
+                config.load()
+
+    def test_clear_keeps_the_choices(self):
+        from zytto import STATE
+        self.assertFalse(Path(config.__dict__["DATA"], "zytto", "config.json").is_relative_to(STATE))
+
+
+class BothModes(unittest.TestCase):
+    TEXT = "The invoice for ferretto, 48213"
+
+    def test_the_normal_mode_does_not_change(self):
+        e = Engine([], b"k" * 32)
+        self.assertIsNone(e.code)
+        self.assertEqual(anonymize_request({"messages": [{"role": "user", "content": self.TEXT}]}, e)["messages"][0]["content"], self.TEXT)
+
+    def test_the_instructions_of_the_client_stay(self):
+        e = engine()
+        body = {"system": "Use the frobnicate tool 12345.", "messages": [{"role": "user", "content": self.TEXT}], "tools": [{"name": "frobnicate", "description": "Frobnicate it", "input_schema": {"type": "object"}}]}
+        out = anonymize_request(body, e)
+        self.assertIn("Use the frobnicate tool 12345.", out["system"][0]["text"])
+        self.assertEqual(out["tools"][0]["description"], "Frobnicate it")
+        self.assertNotIn("ferretto", json.dumps(out["messages"]))
+
+    def test_the_rest_of_zytto_uses_only_the_front_door(self):
+        """zytto/code can be removed: see its README.md."""
+        users = set()
+        for path in FOLDER.parent.rglob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            if FOLDER in path.parents:
+                continue
+            self.assertNotRegex(text, r"from \.+code[. ]", path)
+            if re.search(r"import .*\bcode\b|\.code\b", text):
+                users.add(str(path.relative_to(FOLDER.parent)).replace("\\", "/"))
+        self.assertEqual(users, {"cli.py", "collect.py", "engine.py", "policy.py", "typed.py", "formats/__init__.py"})
+
+    def test_passwords_are_found_as_in_the_normal_mode(self):
+        for text in ("password: bQENtPvFL!%BDs", "the gate code is 4821", "DATABASE_URL=postgres://app:Tulip77river@db/x"):
+            with self.subTest(text):
+                self.assertIn("SECRET", sent(text))
+
+    def test_other_clients_are_refused(self):
+        from zytto import adapters, cli
+        for name, options in (("agy", {"--zytto-code"}), ("codex", {"--zytto-code"}), ("claude", {"--zytto-code", "--zytto-strict"}), ("claude", {"--zytto-code", "--zytto-images"})):
+            with self.subTest(name), self.assertRaises(SystemExit):
+                cli.check_options(options, adapters.load(name))
+
+    def test_what_the_user_types_reaches_a_search(self):
+        e = engine()
+        e.receives = frozenset({"mail"})
+        anonymize_request({"messages": [{"role": "user", "content": "find the mail from Ferretto"}]}, e)
+        tag = e.by_value["Ferretto"]
+        self.assertEqual(restore_input(e, "mcp__mail__search", {"query": tag})["query"], "Ferretto")
+        self.assertEqual(restore_input(e, "mcp__other__search", {"query": tag})["query"], tag)
+
+    def test_an_edit_finds_the_real_text(self):
+        e = engine()
+        anonymize_request({"messages": [{"role": "user", "content": "class HouseOfFerretto(Base): id = 4821337"}]}, e)
+        old = f"class HouseOf{e.by_value['Ferretto']}(Base): id = {e.by_value['4821337']}"
+        self.assertEqual(restore_input(e, "Edit", {"file_path": "/a.py", "old_string": old, "new_string": "x"})["old_string"], "class HouseOfFerretto(Base): id = 4821337")
+
+
+if __name__ == "__main__":
+    unittest.main()

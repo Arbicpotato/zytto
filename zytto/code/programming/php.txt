@@ -1,0 +1,51 @@
+# Words of php: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+addcslashes adddecryptkey addencryptkey addinfo addsignkey addslashes adosc adrlist adx adxr algos apcu apo* arcn aroon aroonosc arsort asnum asort atr
+autoloader avgprice bbands bcadd bccomp bcdiv bcmod bcmul bcpow bcpowmod bcscale bcsqrt bcsub bdiff bindec bindtextdomain bodystruct boolval bpatch
+bzclose bzcompress bzdecompress bzerrno bzerror bzerrstr bzflush bzopen bzread bzwrite cascadetrain cci ccl cdl cdlabandonedbaby cdladvanceblock
+cdlbelthold cdlbreakaway cdlclosingmarubozu cdlconcealbabyswall cdlcounterattack cdldarkcloudcover cdldoji cdldojistar cdldragonflydoji cdlengulfing
+cdleveningdojistar cdleveningstar cdlgapsidesidewhite cdlgravestonedoji cdlhammer cdlhangingman cdlharami cdlharamicross cdlhighwave cdlhikkake
+cdlhikkakemod cdlhomingpigeon cdlidentical cdlinneck cdlinvertedhammer cdlkicking cdlkickingbylength cdlladderbottom cdllongleggeddoji cdllongline
+cdlmarubozu cdlmatchinglow cdlmathold cdlmorningdojistar cdlmorningstar cdlonneck cdlpiercing cdlrickshawman cdlrisefall cdlseparatinglines
+cdlshootingstar cdlshortline cdlspinningtop cdlstalledpattern cdlsticksandwich cdltakuri cdltasukigap cdlthrusting cdltristar cdlunique cdlupsidegap
+cdlxsidegap cdup checkdate checkdnsrr checkpurpose chgrp chroot cleardecryptkeys clearencryptkeys clearflag clearsignkeys clearstatcache closelog
+closepath clrbit cmit cmsg code3 codeset columnprivileges compressedsize compressionmethod connx correl createmailbox ctermid cubrid curveto cyr* dbase
+dcgettext dcngettext dcperiod dcphase decbin dechex decoct decryptverify deletemailbox dema* dgettext diskfreespace divexact dngettext doubleval
+dunglas ema* encryptsign endforeach endphp eqv ereg eregi errormsg escapeshellarg escapeshellcmd exop fallocate fann* fbird fcache fchmod fchown
+fdatasync fdiv fetchbody fetchheader fetchmime fetchstructure fetchtext fgetcsv fgetss fileatime filectime filegroup fileinode filemtime fileowner
+fileperms fillable findfont firstkey floatval foreignkeys fpassthru fput fputcsv frenchtojd fsockopen fstatvfs ftok futime gcdext generichash geoip
+getacl getallheaders getcontent getcsv getegid getengineinfo geterror geterrorinfo getgid getgrgid getgrnam getgroups gethostbyaddr gethostbynamel
+getimagesize getimagesizefromstring getlastmod getloadavg getlogin getmailboxes getmxrr getmygid getmyinode getmypid getmyuid getnext getpgid getpgrp
+getpos getppid getpriority getprotobyname getprotobynumber getprotocol getpwnam getrandmax getregs getrusage getservbyname getservbyport getsid
+getsubscribed gettypeinfo gmdate gmmktime gmp gmstrftime gpc gregoriantojd gzclose gzcompress gzdecode gzdeflate gzencode gzeof gzfile gzgetc gzgets
+gzgetss gzhandler gzinflate gzopen gzpassthru gzputs gzread gzrewind gzseek gztell gzuncompress gzwrite hamdist headerinfo hebrev hebrevc hexdec hkdf
+hostbased hotcopy htmlentities htmlspecialchars ibase idate imageaffine imageaffinematrixconcat imageaffinematrixget imagealphablending imageantialias
+imagearc imageavif imagebmp imagechar imagecharup imagecolorallocate imagecolorallocatealpha imagecolorat imagecolorclosest imagecolorclosestalpha
+imagecolorclosesthwb imagecolordeallocate imagecolorexact imagecolorexactalpha imagecolormatch imagecolorresolve imagecolorresolvealpha imagecolorset
+imagecolorsforindex imagecolorstotal imagecolortransparent imageconvolution imagecopy imagecopymerge imagecopymergegray imagecopyresampled
+imagecopyresized imagecreate imagecreatefromavif imagecreatefrombmp imagecreatefromgd imagecreatefromgd2 imagecreatefromgif imagecreatefromjpeg
+imagecreatefrompng imagecreatefromstring imagecreatefromtga imagecreatefromwbmp imagecreatefromwebp imagecreatefromxbm imagecreatefromxpm
+imagecreatetruecolor imagecrop imagecropauto imagedashedline imagedestroy imageellipse imagefill imagefilledarc imagefilledellipse imagefilledpolygon
+imagefilledrectangle imagefilltoborder imagefilter imageflip imagefontheight imagefontwidth imageftbbox imagefttext imagegammacorrect imagegd imagegd2
+imagegetclip imagegetinterpolation imagegif imagegrabscreen imagegrabwindow imageinterlace imageistruecolor imagejpeg imagelayereffect imageline
+imageloadfont imageopenpolygon imagepalettecopy imagepalettetotruecolor imagepng imagepolygon imagerectangle imageresolution imagerotate imagesavealpha
+imagescale imagesetbrush imagesetclip imagesetinterpolation imagesetpixel imagesetstyle imagesetthickness imagesettile imagestring imagestringup
+imagesx imagesy imagetruecolortopalette imagettfbbox imagettftext imagetype imagetypes imagewbmp imagewebp imagexbm initgroups inq iptcembed iptcparse
+ireplace isodate isp itemorder jacobi* jddayofweek jdmonthname jdtofrench jdtogregorian jdtojewish jdtojulian jdtounix jewishtojd juliantojd kama*
+keyinfo kronecker krsort langinfo lastupdate launchlink lcfirst lcg lchgrp lchown legendre* levenshtein linearreg lineto linkinfo listmailbox listscan
+listsubscribed loadwav lob2 locallink longreadlen lsub macd macdext macdfix mailboxmsginfo mailparse makespotcolor mavp maxindex mcrypt mdecrypt mdtm
+medprice meminfo memzero merge3 metaphone mfi mhash midprice mimeheader minindex minmaxindex mknod mlsd monolog moveto mppe mqseries mse msgno
+multisort mutf mutf7 mysqli natcasesort natr natsort netspeedcell nextkey nextprime ngettext nlist npending nready nreqs ntop numericentity numfields
+numrecords obv ocache octdec opcache openal openlog oplog pasv pclose pcntl pconnect pdflink pdo pfsockopen phasor phpcredits phpdbg phpinfo phpversion
+powm ppo primarykeys privatekey procedurecolumns prtlen pspell publickey put1 pwhash pwl qprint quickprop quotaroot quotemeta rabdiff rawlist
+rawurldecode rawurlencode readahead readfile readgzfile recvfrom recvmsg rekey renamemailbox rewinddir roc* rocp rocr rocr100 rootrem rot13 rplist
+rpmaddtag rpmdbinfo rpmdbsearch rpminfo rpmvercmp rprop rrd rrdc rsi rsort runkit runkit7 runtogether sapi sar* sarext sarprop savebody scache
+scalarmult scan0 scan1 scanmailbox scryptsalsa secretbox secretkey secretstream seek64 sendmsg setacl setarmor setbit setcolor setcookie setdash
+setegid seterrormode seteuid setflag setflat setfont setgid setgray setlinecap setlinejoin setlinewidth setmiterlimit setoption setoverprintmode
+setpgid setpolydash setpos setpriority setrawcookie setsid setsignmode setuid shfill shmop shorthash show2 sigtimedwait sigwaitinfo size64 sma snmp2
+snmp3 snmpget snmpgetnext snmprealwalk snmpset snmpwalk snmpwalkoid soundex specialcolumns spki sqlsrv sqrtrem ssh2 statvfs steepnesses stoch* stochf
+stochrsi strcoll strcut strimwidth stringwidth stripcslashes stripos stripslashes stristr strnatcasecmp strnatcmp strncasecmp strpbrk strrev strrichr
+strripos strtok strtotime strwidth superglobals swoole syncfs systype tableprivileges taf tell64 tema* tempnam testbit textdomain tidyhandler trange
+trendline trendmode trima trix tsf ttyname txn2 typeinfo typprice uasort uassoc ucache ucwords udiff uintersect ukey uksort ultosc undelete uniqid
+unixtojd unpad unserialization untrace uopz urldecode utf7 uudecode uuencode valueretrieval vprintf vsprintf wclprice wddx weblink wifstopped willr
+wincache wma wordlist wordwrap wsaprotocol wstopsig xattr xchacha xdebug xdiff xfer xmlrpc xport xxh xy2 yaz zend zval

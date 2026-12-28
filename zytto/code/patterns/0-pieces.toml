@@ -1,0 +1,3 @@
+# Letters and digits in one piece, passwords: FR76-2005-1234, sc1995, K7m!R2n@P5t#9
+# If they are no words, all of it is hidden. So is a piece with a capital, a small letter, a digit and a sign such as ! or @, because passwords look like that.
+mixed_pieces = true

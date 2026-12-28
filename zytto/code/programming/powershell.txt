@@ -1,0 +1,4 @@
+# Words of powershell: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+authenticode bigendianunicode ceq cim cmdlet cmdlets createdefault2 dynamicparam hashtables lastexitcode notlike notmatch nuspec parameter1 paramter
+pscustomobject psd1 psgallery psobject pssa psv psv3 psv5 runspace runspaces scriptblock testdrive testfunction2 uiculture vso whatif win10 windir wmi

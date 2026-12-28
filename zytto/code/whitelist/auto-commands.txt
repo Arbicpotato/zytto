@@ -1,0 +1,326 @@
+# Commands of Linux, macOS and Windows and the words of their examples, from tldr-pages. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+aa1 aapt abcde123 abduco abiversion abroot abstraction1 abstraction2 abv ac3 ac97 acad accdb accent7 accessanalyzer accessorysensormgrd accountname
+aconnect acountry acpi acpipowerbutton activewindow adapter1 adapter2 addcomputer addcurrent adddev addif addin addl addmedia addn addon1 addon2
+addpvid addrblob addrepo addtag addworkspace adguardhome adig adobeflate adprivacyd adscript aef aeiou aen aencoder aeo aes67 afconvert afile afinfo
+afplay afstats agent2 agentd agentlib agetty ahmia ahost aiac aiag aider aircrack airdecap aireplay airmon airodump airpaste airportd airshare ajson
+akmods albumart allb allimages allinst allpresets allrepos alolan alphamask alphaout alphapam alr alsa alsamixer alwaysonexclavesd amazonec2 amcheck
+amfid amiga amixer ananicy anbox andmask andmasks androguard animdl anki ansiutf ansiutf8 ansiweather antichrist antsa anytopnm apachectl aperf apfsd
+apg apim apiroutes apitoken apiver apkeep apkid apkleaks apks apktool aplay apparmor appconfig appid appinstalld appinstaller applecamerad appleeventsd
+appman appmgr apport apprun appsleepd apptainer appx appxpackage apr1 apx archinstall archiso archive1 archive2 archivecleanup archivemount archs
+archwiki arecord aregister argos argospm argument1 argument2 aria2 arionum armv arpaname arping arpspoof arptables arthas artist1 artist2 asciiart
+asciidoctor asciinema asciiquarium asciitopgm asdeps asexplicit asff asg ashx askpass aslookup asnmap aspath asreproast assemblyref assetnote assimp
+assoclist assumeyes astroterm astyle asusctl atari atd atdt atk atktopbm atmega atomupd atool atoum atp atq atrm atuin audio1 audio2 audiobook audiocd
+audioconvert audiodriver audiomixer audiotestsrc auditctl auditd audtool augs aur auracle aureport aurman aurpublish aurvote ausearch ausyscall
+authconfig authdb authfile authmethod authname autoaudiosink autoclean autoconnect autoconsole autocopy autoexpect autoflake autofsd autohide autohint
+autoindent autoinstall autojump automake automanagedmods automountd automounts autoneg autonuke autopep autopep8 autopkgtest autopoweroff autopsy64
+autoraise autorandr autorecon autoremove autorot autoskip autossh autostart autoupdate autovideosink autowrite autozoom auvaltool auxtrees auxww avahi
+avb avbdeviced avc avd avifdec avifenc avrdude avu avy awslogs awww axfr axml azcopy azurecr azureuser azurite babeld backlight backup1 backup2 backupd
+backupdir badblocks badbytes badging baidupcs balancesheet balena balenaos balias balooctl bamtobed bandwhich bangkok bank1 bank2 barotrauma basebackup
+basefolder basenc baseport bashmarks basicmaker bastet bat0 batcat battop baudrate bbl bbonly bbp bcachefs bcanalyzer bcdboot bcf bcftools bchunk bclm
+bcolor bcomps bcp bdaddr bde bdelete bdepend bdfr bduss beaf beakerlib beanstalkd bedtools behat benchtime bestaudio bestvideo betterdiscordctl
+betterlockscreen beyondleft beyondright bfg bfs bgamma bgm bgpgrep bgr binary1 binary2 bindfs binpath binstall binwalk biome biomesyncd biometrickitd
+bionic64 bioradtopgm biosample biosdisk bioticslab birdc bitcode bitcoind bitrate bitscore bkeymap blackboxai blackfire blackwhite blahaj blake2 blake3
+blastn blastoise blastp bleachbit blinkenlights blist blkdiscard blkid blkpr blockdev blockmap blockout blockout2 blockquery bluebuild bluered
+bluetoothctl bluetoothd bluetui blurlock bmap bmaptool bmark bmon bmptopnm bmptoppm bnepd boltctl bootable bootc bootctl bootdebug bootefi bootid
+bootinfo bootloader bootloaders bootmenu bootnum bootorder bootx bootx64 botan bothshown bottomfirst bottomleft bottomright boundscheck boxxy bpftool
+bpftrace bpgkta bpkg bpm bpp bpy bpython bpytop br0 braintree branch1 branch2 brctl brg brightnessctl broot browserify browsh brt brushtopbm bruteforce
+brv bsdp bshell bsod bsp bspc bspwm bssh bsub btf btih btm btop btrbk btrfs bugreport bugreportz builddep buildfile buildinfo buildkitd buildpack
+buildpackage buildscm buildsystems buku bundletool bunfig bunx bunzip bunzip2 bup burndown burpsuite busctl busid buzzphrase bvnc bwa bwd bwlimit bwrap
+byengine byfmt byobu byteamount bytenr bytype byzanz bz3 bzcat bzegrep bzfgrep bzgrep bzip3 caa cacaclock cacademo cacafire cacaview cachegrind
+caffeinate cafile calcfreq calcurse caldav calibredb caligula calligraflow calligrasheets calligrastage calligrawords calw canonic capsfilter capture1
+capture2 capturefile carbonyl card1 carthage casesensitive catchup categoryname1 categoryname2 catimg cavif cbatticon cbonsai cbt ccache ccomps cd33
+cdaudio cdb cdda cdemu cdk cdparanoia cdrdao cdrecord cdrom cec centiseconds ceph cephadm certbot certificaterequest certinfo certonly certtool
+certutil cewl cfdisk cfind cfprefsd cfssl cfv cgclassify cgcreate cgexec cgls cgroups cgtop chafa chage chaincode chainctl changemaxval changevm
+channelname charizard chattr chcat chcon chcpu chd chdman cheatshh checkconfig checkinstall checklevel checkov checksec checkstyle checkupdate
+checkupdates checkvm chezmoi chflags chfn chgexit childitem chkconfig chkdsk chkfont chkrootkit chmem chntpw choco choice1 choom chpass chpasswd chr1
+chr2 chrom chrome58 chronyc chrt chsh chvt ci4 cie cifs cinst ciphertext circup citool civis cjf cjpeg cjxl cksum clamav clamdscan clamscan clangd
+classdata classes1 classes2 classname1 classname2 cle cleaner1 cleaner2 cleanmgr cleanprof cleanresume clearev clearsign clhsdb clhy cli0 cli4 cli53
+cliconf clido clifm clinfo cliphist cloc clonevm clou cloud9 cloudd cloudflared cloudinit cloudphotod cluster1 clusterbomb clusterdata clusterdb
+clustername cmap16 cmark cmctl cmdhelp cmdkey cmstp cmus cmusfm cmuwmtopbm cnorm cnw cobertura cocoapods codacy codeartifact codeberg codeclimate
+codecommit codecrafters codecview codeshare codesign codespace codespell codium cognitiveservices cognito cohort1 cohort2 cointop colab colcrt collectd
+collection1 collection2 collectionmethod colocate color1 color2 colordiff colorls colormode colorpicker colorscheme colorspacetags colorvalue colrm
+column3 combinebackup combo00 combo01 command3 commit1 commit2 committerdate commoncrawl compiledb compinit compopt composetyped compseq compsize
+condabin condreload condrestart condstop confdir confettysh confext configtest conky conkyrc connectaddress connectport connstr conntrack contactsd
+containall controldata controlvm convmv cop1 cop2 copr copyall copyq coreaudiod coreautha coreauthd corebrightnessd coredatad coredumpctl coreelements
+coreutils correctedonly corto countrule coverfile cowsay cowthink cpdf cpky cplus cppcheck cppclean cppcoreguidelines cpuctl cpufreq cpulimit
+cpunodebind cpupower cpusets cpush cramfs createcd createdomuser createhd createpub createrepo createrole createsubscriber createvm creinstall crf
+crictl criu croc crond croneval cropb cropbottom cropl cropleft cropr cropright cropt croptop crossplay crt1 crti crtn crtsh crun cryfs cryptcat
+crypted cryptenroll cryptsetup crypttab csplit csrftoken csrutil cssh csshx csslint cstrike csum csv1 csv2 csvclean csvcut csvformat csvgrep csvlook
+csvpy csvsort csvsql csvstat csvtool ctags ctf ctkd ctop ctrlaltdel ctrls ctty cuninst cuninstall cupsaccept cupsctl cupsd cupsdisable cupsenable
+cupsreject cupstestppd curlie curseforge cursortheme cutline cuyo cvfsck cvsexportcommit cvv cvzf cwebp cxxflags cyclonedx czf czkawka czvl dacl daddr
+daemonsets dalfox dalvikvm dap daps darkhttpd database1 database2 datadir dataflow datamash datamodel datashader dateformat davinci davs dbaas dbcache
+dbclient dbcontext dbdir dbeaver dbf dbfile dbfs dbml dbonly dbpass dbpassword dbpath dbuser dbx dcfldd dcg dcgmi dcif dcmake dcode dconf dconvert
+ddcutil ddev ddgr ddi ddif ddrescue deafbeef deallocvt dearmor deathmatch deauth debchange debman debootstrap deborphan debsecan debtap debugaddr
+debugd debugfs debuginfo debuginfod debuild decamerone deck16 decodebin decompile decryptfile dedupproperties deemix deeplink deepseek deezer deffile
+defkeymap defragment deintegrate deldev deleteall deleteduplicates delif delnode delpart delpvid delsnapshot deluser demux deobf depclean dependency1
+dependency2 dependency3 dependencyinsight depgraph depinst deplist deployables deployctl deployto depmod depotdownloader deprovision deptest depyx
+describepod deskew desktopapplications desktoptheme destination1 destination2 destport detailedsummary deu devcontainer devenv devfsadm device1 device2
+devid devmode devno devpod devspace dexdump dfc dfsadmin dfsg dfstab dgav dget dhclient dhcp4 dhcpcd dhcpig dhcpservers dhcpwn dhhmm di1 di16 diagram1
+diagram2 diceware dictionary1 dictionary2 diff3 diffedit diffimg diffoscope diffprog diffstat difft difftool diffupdate dimms dir3 dirb dirbuster
+dircolors directcolor director2 directory1 directory2 directory3 direnv dirsearch disableldapauth disableuser disassembler disk0 disk1 disk2 disk3
+disk4 diskonaut diskpart disksleep diskutil displaydns displaysleep displaysleepnow distcc distccd distfiles distnoted distrib distrobox djpeg djxl
+dkms dkq dkr dlna dlp dlt dlv dmd dmenu dmesg dmidecode dmon dmstats dmypy dnf4 dnf5 dnote dnsdomainname dnskey dnsmap dnsmasq dnsrecon dnssleep
+dnstracer dnswalk dnsx doas docconfig docencoding docintel dockdiver dockerbuild dockerd dockerfile1 dockerfile2 dockutil docling docm docopt docsify
+doctl doctum doggo dokku dolos domain1 domain2 domaincontrollers domblkinfo domblklist dominfo dontstarve doption dosbox dotenvx dotfile dotfile1
+dotfile2 dotnetsay dotoutput downlimit downloadgps downmix doxx dpapi dpd dphys dpigs dpms dport dracula dracut drivemount driverquery drm dropbear
+dropbearconvert dropbearkey dropdb dropdtd dropuser drun drush drutil dsd dsdplay dsf dsft dstat dstatus dtach dtarget dtb dtbo dtc dtdvalid dti dtrace
+dtruss dtrx duckdb duf dumpall dumpcap dumpdir dumpe dumpkey dumpkeys dumplease dumpntlminfo dumpstate dumpsys dumpwallet dumpxml dunstctl dunstify
+duperemove duplicacy dusage dust2 duti dutree dvc dvdmaker dwebp dxb dysk dzdo eb55 ebook ebu ebuild ebup eclean ecpg edge16 edgepaint edid editall
+editenv edquota efi efibootdump efibootmgr efivar efivars eglinfo eicar eim einfo eksctl electrum elfedit elinks elv elvish emacsclient emaint
+embedfile emptydir en0 enabledcryption enablekrb enablekrb5 enableldapauth enablelocauthorize enablenis enableuser enablewinbindauth enca encfs encinfo
+encplay enddate endpos endsouth engrampa enm enm365 enp ens244 enscript enumdomusers enumprivs environment1 environment2 envycontrol eoc eog eopkg eow
+epel epsg equery erlc erofs errorlist escherichia escp escp2 escp9 esearch eselect espanso espeak esptool essid etcdctl etckeeper eth1 ethernets
+ethtool euid euse euser evaltrace evdo eventcreate evolog evtest ewf eww excludefile execdir execpod exename exenv exercism exfat exfatlabel exiftool
+exim exiqgrep exitfirst exiv exiv2 exo expac expiredate explodepkg expression1 expression2 exrates exrex ext2 ext3 ext4 extension1 extension2 extoff
+extpack extpacks extrace extractcd extracthd extraskip extrepo extundelete eyed3 eyuv eyuvtoppm eza factorio fadefactor fadvise fahrenheit faillock
+fakeroot fakesink faketime family1 family2 fancontrol fancyhdr farge fasta fastboot fastd fastdeploy fastfetch fastlane fastmod fastq fasttrack fat16
+fat32 fatlabel fatrace fbgrab fbi fbset fc1 fcb fccky fch fclones fcolor fcontext fcrackzip fdeps fdesetup fdfind fdisk fdoc fdpass fdroid fdroidcl
+fdupes feature1 feature2 fedoraproject feedreader feroxbuster ff02 ffplay ffprobe ffsend fftest ffuf fgconsole fgrep fiascorc fiascotopnm fibbo fido
+fido2 figlet figlist file0 fileaccdb filecheck filecontext filecoordinationd filefrag filehash fileicon fileio filelist filen filename1 filepattern
+filesets filesink filesrc filestatus filesystem1 filesystem2 filesystemtype fillrows fincore findfs findmnt findpod fintfc fio firecfg firefox57
+firejail firstboot firstisdefault firstline fishfile fitpaper fitstopnm fixfiles fixplanes fkill flags2 flagstat flameshot flarectl flashfactor
+flashrom flate flatgrass flatpakref flatpakrepo flexget flf flipx flite flitevox floppy1 floppy2 flox fls fluidsynth flushbufs flushdns flutterfire
+fluxctl flyctl fmtutil focal64 folder1 folder2 folderoutput fonly font1 font2 fontd fontdiff fonttools footclient forcerestart forcesig forceupdate
+forfiles formfeed formula1 formula2 fping fprintd fpsync framebuffer framerate freedesktop freeramdisk freesize freqlist freshclam frp frpc frps fsadm
+fsck fscrypt fsdax fsearch fsf fsfreeze fsinfo fstab fstopgm fstrim fstype fsutil fswatch fswebcam ftxdiff fullchain fullnode fullres fulltimes
+fullwindow functionapp funzip fuseiso fuser fusermount fuz fuzzel fvm fwconsole fwine fwupdmgr fwupdtool gabecube gacutil game1 game2 gameid gamemode
+gamemoderun gamescope gammastep ganache garrys gatsby gbase gbase32 gbase64 gbasename gbasenc gbk gbr gcal gcalcli gcat gcb gchcon gchgrp gchmod gchown
+gchroot gcksum gcloud gcomm gcov gcpdiag gcr gcrane gcsplit gcut gdal gdaladdo gdalbuildvrt gdaldem gdalinfo gdalwarp gdate gdbus gdc gdd gdebi gdf
+gdir gdircolors gdirname gdisk gdm gdm3 gdmsetup gdnsdomainname gdown gdrive gdu gecho ged gedit gegrep gemma3 gemma4 gemtopbm gemtopnm gencert gencode
+gencrl gencsr gendesk generator1 generator2 genfstab gengar genisoimage genkernel genkey genkeypair genpkey genprof genpsk genspider genv geojson
+geolocation geoserver geotags getactivescheme getactivewindow getadusers getairportnetwork getarch getblockchaininfo getcap getconf getenforce getent
+getfacl getfattr getfileinfo geth gethashtypes gethelpcmd getifaddr getiflist getip getln getmac getnetworkinfo getnpusers getopenfilename getpbsz
+getpkgbuild getpostman getprop getpublic getsebool getst getsz gettextize gettgt getuserinfo getuserinfort getuserlist getuserspns getvcp getwalletinfo
+gexpand gexpr gfactor gfalse gfgrep gfind gfmt gfold gfortran gftp gfxcard ggamma ggrep ggroups gguf gguf2 ghci ghcid ghcup ghdl ghead ghostid
+ghostname ghostty ghq ghw ghy gifconfig gifdiff gifsicle giftopnm gii gindent gingham2 gingham3 ginstall gio gita gitk gitleaks gitlint gitmoji gitpod
+gitsome gitstats gitui gitwatch gixy gjoin gkbled gkbmeta gkbmode gkill gksu gksudo gladtex glibtool glibtoolize glink glitchpct gln glocate glogger
+glogname glxgears glxinfo gmd gmkdir gmkfifo gmknod gmktemp gml gmon gmssl gmv gnatmake gnatprep gnice gnl gnmic gnohup gnomon gnproc gnuarch gnub
+gnubase gnubase32 gnubase64 gnubasename gnubasenc gnucash gnucat gnuchcon gnuchess gnuchgrp gnuchmod gnuchown gnucksum gnucomm gnucp gnucsplit gnucut
+gnudate gnudd gnudf gnudir gnudircolors gnudirname gnudu gnuecho gnuenv gnuexpand gnuexpr gnufactor gnufalse gnufmt gnufold gnugo gnugroups gnuhead
+gnuhostid gnuid gnuinstall gnujoin gnulink gnuln gnulogname gnuls gnumd gnumfmt gnumkdir gnumkfifo gnumknod gnumktemp gnumv gnunice gnunl gnunohup
+gnunproc gnunumfmt gnuod gnupaste gnupathchk gnupinky gnupr gnuprintenv gnuprintf gnuptx gnupwd gnureadlink gnurealpath gnurm gnurmdir gnuruncon gnuseq
+gnusha gnushred gnushuf gnusleep gnusort gnusplit gnustat gnustdbuf gnustty gnusum gnusync gnutac gnutail gnutee gnutest gnutimeout gnutouch gnutr
+gnutrue gnutruncate gnutsort gnutty gnuuname gnuunexpand gnuuniq gnuunlink gnuusers gnuvdir gnuwc gnuwho gnuwhoami gnuyes goaccess gobuster gocr
+gocryptfs godlovedc goenv gofmt goimports goku golangci goldeneye golint gomi gomoku goobook googler gopass gopls gops goreload gotelemetry gotty
+gouldtoppm gource govulncheck gox gpasswd gpaste gpathchk gpclient gpg2 gpgconf gpgv gphoto gphoto2 gping gping6 gpinky gpkg gprbuild gprclean
+gprinstall gprintenv gprintf gprof gpttombr gptx gpuid gpupdate gpus gpwd grabc grantable gray8 graylevel grb grcp grdctl gre greadlink grealpath
+greenterm grepable grepip greppable gresource grex grexec gridview grlogin grm grmdir gropdf grops group3 groupdel groupmod growpart grpck grpcurl grsh
+grub2 grubenv grumphp gruncon gruntfile grype gsed gseq gsettings gsextra gsha gshadow gshred gshuf gsleep gsplit gstat gstdbuf gstty gsutil gsync gtac
+gtail gtalk gtee gtelnet gtest gtftp gtimeout gtop gtouch gtraceroute gtrash gtrue gtruncate gts gtsort gtty gtube guacd guake guetzli guix guname
+gunexpand guniq gunits gunlink gup gupdatedb guptime gusers gvcolor gvdir gvedit gvgen gvim gvmap gvpack gw4 gw6 gwc gwhich gwho gwhoami gwhois gxargs
+gxl gyb gyes gzexe hadolint hakyll halfduplex hamif handbrakecli handlr hardinfo hardlinks hashcat hashdump hashes1 hashes2 hashfile hashid hashlog
+hashwindow haveged haxelib hci hci0 hcitool hcloud hctosys hda hdd1 hdds hddtemp hdfs hdid hdiutil hdmi2 hdparm hdtv headerdump headerskip headful
+helmfile helmrelease helmreleases helpfile helpformat herdr herokuapp hexchat hexedit hexo hexonly hexstring hexyl hfs hhb hidd hidenodata hidraw hiera
+highscores highstate hijri hillshade hipstopgm histo hiv hiveconf hiveql hlds hledger hlint hlsq hme holehe homectl homeserver homeshick homoplasy
+hoogle hookhelp hookscript hostapd hostdev hostednetwork hostlast hostname1 hostname2 hostnamectl hostonlyifs hostpci hostx hostx64 hoursgraph hoverlap
+hping hping3 hscsd hsd hsdpa hsmauth hsw htex htmlq htpdate httparchive httpflow httpie httping httprobe httpry httpx httrack huesaturation huev
+huevalue humansize hunspell hvq hwaddr hwclock hwdb hwfreq hwinfo hwlimits hwloc hyperfine hypervlibvirt hyprctl hyprcursor hypridle hyprlock hyprpaper
+hyprpicker hyprpm hyprshot hyprsunset hzcwo iac iamcu ibmcloud ibt icalbuddy icat icmpid icoextract icolist iconspacing icontopbm icr icsv id128
+idevice idevicebackup idevicebackup2 idevicecrashreport idevicedate idevicediagnostics ideviceimagemounter ideviceinfo idevicename idevicepair
+idevicescreenshot idevicesetlocation idevicesyslog idf idlist idnits idtool idutils idv idxstats iesetup ietcd iewzd iexplore iexpress ifacr ifconfig
+ifd ifdata ifdown ifile ifmetric ifname ifreload ifstat ifstatus iftop ifup iglob igmp ignoreempty ignorekeyboard ignorercfiles igtv ijson ikaros ilbm
+ilbmtoppm illegalonly iltsv image3 imageh imageheight imagename imager imagetools imagew imagewidth imapsync imerge imgcat imgmount imgp imgsize
+imgtoppm imhex immich impacket importctl importdisk importovf imv iname inc1 inc2 includedir incomestatement incus indev influxql infoname informix
+ingroup initramfs initrd initrd1 initrd2 inkfile inkmake inkview inodes inotifywait inpkey inprivate inputattach inputfile insmod installdir installpkg
+instaloader instanceurl instaweb interdiff interface1 interface2 internetsharing intf1 intgosize inxi iodepth ioengine ionice ioping iotop ip1
+ipaggcreate ipaggmanip ipcalc ipcmk ipconfig ipcrm ipcs iperf iperf3 ipfs iphoneos ipinfo ipk iplayer ipmi ipmidrv ipmitool ipp ippeveprinter ippfind
+ipptool iproxy ipscan ipset ipsumdump ipsw iptables ipxnet iqn irqsoff irssi iscc iscsiadm isec ish1 ish2 isisdl isoinfo isomp isomp4 isosize ispell
+istats itl itunes iverilog ivpn iwad iwconfig iwctl iwinfo iwlist iwpc iwr jackd jadx jarsigner javap jbang jcal jco jdeps jdk1 jdl jdupes jdwp jekyll
+jello jenv jetifier jfrog jhat jhead jhipster jhsdb jid jjava jkmn jless jmap jmeter jmeterproperty jmtpfs jobid jobname joption josm journalctl
+jpegoptim jpegtopnm jpegtran jps jrnl jscript json5 jsonc jstack jtbl jti jtl jupyterlab jupytext jvstack jxlinfo kafkacat kaggle kahlan kargs kbdinfo
+kbdx kbit kcadm kcat kcm kcmshell kcmshell6 kdash kdeconnect kdenlive kdesrc kdewallet kdialog kdig kdocker keepass keepass2 keepassxc keephues
+kerneldir kernelstub kernname kexec kext key0 keyb keybase keybinds keychains keycodes keyctl keyd keyevent keyfiles keyidx keyname keypasswd keyscan
+keyserver keysig keytab keytool keyword1 keyword2 kglobalaccel kickstart killall killperson kinesis kinfocenter kinit kioclient kirbi kitebuilder
+kiterunner kitex kjv kldload kmix kmod kmph kmscon kmsconvt kmsg kmutil knockd knotc knsv koboldai koboldcpp komac kompose konsave konsole kopia
+kosmorro kotlinc kpackagetool kpackagetool5 kpackagetool6 kpartx kpsewhich krdc krdpserver kreadconfig kreadconfig5 krew krfb krunner krunvm kscreen
+kscreenctl ksvgtopng ksvgtopng5 kty kubeadm kubecfg kubeconfig1 kubeconfig2 kubectx kubens kubeseal kubetail kustomizations kver kwallet kwin kwinrc
+kwrite kwriteconfig kwriteconfig5 language1 language2 larasail lastb lastcomm lastday lastlog lastmonth lastsession lastweek lastyear latexdiff latexmk
+latexpand launchctl launchd lavat lavd laydown layout1 layout2 lazydocker lazygit lbzo lchage lci lckdo ldapdomaindump ldaps ldapsearch ldconfig ldd
+lddd leaftoppm lebab ledctl leds left1 leftmargin leftright legacy09 legalonly lerna lesskey lettercase lfcrlf lfsconfig lftp lgi lgtm lha lhost libaio
+libc6 libcamera libcamerasrc libfile libinput libopus library1 library2 librewolf libtool libtoolize libuser libvpx libx libx264 licensor lightdm
+lightsail limactl limine lineartobt lineartobt709 linenos lineterminator linfo linkchecker linkpkg links2 linodes lintian linux32 lipo liquidctl lispm
+lispmtopgm listaddresses listall listallnetworkservices listcfg listdelim listenaddress listenport listenvs listexport listext listfile listhooks
+listinstalled listlvs listmidi listnetworks listnics listpatterns listsnapshot liststartupdisks listunspent listvg litert litertlm littleendian litwo
+livewire lke lladdr llama2 lldb lldpctl lldpd lli llvd lmhash lmms lmstudio lmtp lnav lndir lnx loadfix loadhigh loadkeys loadtest localcfg localectl
+localedef localedir localgroup locallist localnet localsock locustfile logarchive logcat logfil logfiles logicapp loginctl logmark logname logonid
+logonpasswords logpriority logprof logread logsave logwatch lolcow longbridge longoptions lookandfeel lookandfeeltool lookupid losetup lowdisk lp0
+lpadmin lpass lpinfo lpmove lpoptions lport lpq lprm lpstat lrunzip lrzip lrztar lrzuntar lsadump lsappinfo lsar lsattr lsblk lscpu lsd lsdev lsf lsfd
+lshw lsign lsinitcpio lsinitrd lsipc lsix lslocks lslogins lsmem lsmod lsns lsof lspace lspath lspci lsscsi lstopo lsusb lsvirtualenv lsyncd ltrace
+luac lualatex luanti luantiserver ludusavi luks2 luksformat lutris lv1 lvchange lvconvert lvcreate lvdisplay lvds lvds1 lvextend lvm lvmconfig
+lvmdevices lvmdiskscan lvmdump lvmpartition lvmpersist lvmpolld lvmsadc lvmsar lvmthin lvreduce lvremove lvrename lvresize lvs lvscan lxc lxcpath lxd
+lxi lxterminal lychee lynis lzcat lzcmp lzdiff lzegrep lzfgrep lzgrep lzip lzless lzmore lzo lzop lzw macchanger macchina machdep machine1 machine2
+machinectl machinereadable macinit macp macports macptopbm macrofile maddress mado maestral mageia maigret mailcap maildir mailgateway mailinfo mailmap
+mailsy mailx mainnet maint mainwin makebuildserver makeconf makehardlinks makehybrid makensis makepasswd makepkg makestep makesymlinks makoctl mandb
+mangohud manim manpath manualeject mapfile marimo markdownlint markitdown marzban mashtree maskfile masscan massdns master4 master6 masterkey matchdirs
+matchpathcon mathlib matrix1 matrix2 matrixfile matroska matroskamux matryoshka max1 max2 maxchars maxconn maxcrop maxdays maxdelay maxlat maxlon
+maxplanes maxplayers maxval maxwidth mbit mbr mbw mcat mcespc mcfly mcli mconvert mcookie mcopy mcs md013 md4 mda mdadm mdatopbm mdbook mdfind mdk mdk4
+mdls mdmp mdns mdp mdsum mdutil mediainfo mediamtx medium1 medium2 megadl megatools meggsimum membind memgraph mempool memray memstats meowth
+mergedconfig mergefile mergeprof mergetool meshlabserver meshnamed metadataignore metaedit metaflac meteo meterpreter mfbds mgag mgag200 mgrtopbm mhe
+mhwd microcom microk micromamba mididump midiplay midirecord midv midvalue mimikatz minbase minchars mindepth mindustry minecraft minetest
+minetestserver miniapp miniapps minicom minidlna minidot minidump minifab minimumpriority minipro miniserve minisign minlat minlon minneighbors mintty
+minval mip mirrord mirrorlinks mirrorlist mirrorselect misconfig mispipe missingcolor mitigations mitmdump mitmproxy mitmweb mitsu mixxx mjpg mkarchiso
+mkcert mkconfig mkdocs mke mkfile mkfont mkfs mkhomedir mkid mkimage mkinitcpio mkinitfs mkisofs mklabel mklost mknodes mkosi mkpart mkpasswd mkrelpath
+mkrescue mksquashfs mkstandalone mkswap mkswapfile mktable mktexfmt mktorrent mktree mktx mkvextract mkvirtualenv mkvmerge mkvpropedit mlabel
+mlartifacts mlflow mlpds mlr mlt mlx mmc mmcli mmd mmdb mmdblookup mmdc mmdebstrap mmls mmp mmpz mmv mnp mobi mobilegestalt mocp modalias modcache
+mode1 mode2 modelfile modetest modifyvm modinfo modprobe modrinth modulepath modutil modversion mogrify moja mojave mokutil mongod mongodump
+mongoexport mongoimport mongorestore mongosh monit monodevelop monodis monokai monop mopac morty moshimoshi mosquitto mountd mountpoint movevm moviemk
+mozillavpn mp0 mp1 mpath mpd mpg123 mpg321 mpic mpicc mpicxx mpiexec mpijavac mpirun mplayer mpls mpnf mpremote mpstat mpv mresources mrm mrt mrv
+msaccess msbds mscore msedge msedit msfconsole msfvenom msgattrib msgfmt msginit msgmerge msgunfmt msiexec msix msmtp mssh mssqlclient mswmm mtas mtm
+mtp mtpfs mtr mtriple mtunnel mtv mtvtoppm mtwrf mugration mullvad multiallelics multiparts multipass multiscan multitail multiword mupdf musage
+musescore music1 music2 musicbrainz mutool mwa mwa0 mxml mycli mycontainer mycrack myenv myfunction myhosts myinbox myip myjob mylv mymodule mypassword
+mysides mysite mysqlbinlog mysqlcheck mysqld mysqldump mysqlpass mysqlsh mysten mytop myusername myvrf naabu nagbar nagios2 nagios3 nagios4 namcap
+namei nameserver namesilo narm nativefier nbad nbap nbc nbconvert nbdstop nbm nbt nbtscan nbyte ncal ncat ncc ncdb ncdu nchoice2 nchoice3 nci ncmpcpp
+ncnn ncspot ncu ndctl neato needrestart nemotron nemotron3 neofetch neomutt neotoppm nerdctl net0 netboot netc netcat netcheck netconf netconnection
+netdelay netdiscover netem netexec nethogs netperf netplan netselect netserver netsh netspeed netstats nettacker nettop networkctl networkquality
+networksetup newcolor newcolor1 newcolor2 newkey1 newkey2 newrole newsboat newtab newtext newuse nex nextclade nextflow nfc1 nfcb nfcd nfit nfoobar
+nfsstat nftables ngg ngl ngrep ngrok ngs nhentai nikto niri nitcount nixpkgs njobs nkf nla nload nls nlx nmake nmblookup nmcli nmconn nmi nmon nmtui
+nmu nntp noalpha noantialias noarch noautoconnect nobackups nobinary nobmap nobuild nochange nochunks noclose nocommit nocompress nodaemon node12 node3
+nodebalancer nodebalancers nodecorations nodegroups nodeinstalllocation nodemon nodenv nodepool nodetach nodeversion nodeversions nodisp nodisplay
+nodrag noecho noedges noedit nofade nofilter nofix noglob nographic nogui noheader noheading noheadings nohidden nohires nohome noidle noindent noissue
+nojob noload nologin nomail nomap nometadata nonfree nongui nonstopmode nooverlay nopack nopager nopause nopersist noplugins noprompt noquit norc
+nordvpn norepeat noreset norestart norle norop nortscts norun nosb noseyparker noshell noshow nosocket nosource nospace nosplash nosslcheck nostdlib
+nostop nosuid nosymlinks nosys notest notheme notifyd notrans notray notruncate nouchg noupdate nousb nouse novendor noview nozero npcs nping nproc
+nprs npsl nrecords nrepl nrm nrpe nrv nrv2 nsecondline nseconds nsems nsenter nsi nsnake nsob nspawn nst nstat nsxiv ntasks ntfsfix ntfy ntfyme nthash
+ntpctl ntpd ntpdata ntpdate ntpq ntsc nuccore nucleo nud nudoku nullrenderer numactl numbat numcpus numfmt numjobs numlockx nup nushell nvcc nvcodec
+nvda nvr nvr1 nvr2 nvram nvtop nwipe nwy nxc nxcdb nxy nyc1 nyxt oathtool oauth1 obabel objcopy objectrotate90 ocamlc ocamlfind ocamlopt ocrmypdf ocspd
+ocspdump ocsprefresh ocspserve ocspsign ocsv octez octo odps odpscmd offbootdir officeactivationscenario offlineimap offwindir ofile oggmux ogr ogrinfo
+ogrmerge ohdear oif ojczyzno ojson okular oldcolor oldcolor1 oldcolor2 oldkey olevba omf omz onboot onefetch onefile oneliner onepage oneserver
+onionsearch oniux onlyin onlyvisible onmicrosoft onum oo0 ood oomctl ooni ooniprobe ooxx openclaw opencode openconnect opendiff openfortivpn opengpts
+openocd openpgp openrgb openrouter openscad opensnoop openstack openttd openurl openvex openvpn3 operation1 operation2 opi opkg opml opnums opprint
+optimus optind optipng opusenc opw orca orgn orgname ormask osabi osarch osascript osd osint osirrox osm ospp osquery ostree osv osw othertask otx
+ourkey outdev outfmt outform outlookcalendarchecktask output1 output2 outputfile outstem ovf09 ovf10 ovf20 ovl ovmf ovpn owut oxipng pabcnetcclear
+pacaur paccache paccapability paccheck pacconf pacdiff pacfile pacgraph pacinfo pacinstall package1 packagename packageversion packbits packetinfo
+packtpub packwiz paclock paclog pacremove pacrepairdb pacrepairfile pacreport pacsift pacstall pacstrap pacsync pactl pactrans pactree padd pageres
+pagestyle pakdir palmtopnm palworld pamac pamarith pambackground pambrighten pamcomp pamcrater pamcut pamdeinterlace pamdepth pamdice pamditherbw
+pamedge pamenlarge pamexec pamfile pamfix pamfixtrunc pamflip pamfunc pamixer pammixinterlace pamnoraw pamoil pampick pampop pampop9 pamrgbatopng
+pamscale pamshadedrelief pamslice pamsplit pamstack pamstretch pamtofits pamtogif pamtopam pamtopng pamtopnm pamtoqoi pamtosrf pamtotga pamtotiff
+pamtouil pamtowinicon pamtoxvmini pamundice pamvalidate pangolearn pangolin panicgate panscan paperkey papermc par2 parameter2 paramgen parquet1
+parquet2 parsable2 partclone partition1 partition2 partitiondisk partlabel partprobe partscan partset parttype partuuid partx paru passalgo passcode
+passname passphrased passwd123 passwordfile pasuspender patator patfile path123 pathchk pathping paths1 paths2 patool paxs payload1 payload2 pbcopy pbf
+pbmclean pbmlife pbmmake pbmmask pbmnoise pbmpage pbmpscale pbmreduce pbmtext pbmtextps pbmto pbmtoascii pbmtoatk pbmtobbnbg pbmtocmuwm pbmtoepsi
+pbmtoepson pbmtoescp pbmtoescp2 pbmtogem pbmtogo pbmtoicon pbmtolj pbmtomacp pbmtomda pbmtomgr pbmtonokia pbmtopgm pbmtopi pbmtopi3 pbmtoplot pbmtoppa
+pbmtoptx pbmtosunicon pbmtowbmp pbmtox pbmtoxbm pbmtoybm pbmtozinc pbmupc pbpaste pbuilder pbzip pbzip2 pc98 pcap pcapfix pcapng pcd pcdindex
+pcdovtoppm pclxl pcrextend pcrread pcrreset pcx pcxtoppm pdbedit pdfattach pdfbook pdfbook2 pdfcrop pdfdetach pdffonts pdfgrep pdfimages pdfinfo pdfjam
+pdfjoin pdflatex pdfposter pdfs pdfseparate pdfsettings pdftex pdftk pdftocairo pdftohtml pdftoppm pdftotext pdfunite pdfwrite pdfxup pdl pdml pecl
+peerflix peerindex peertube peludna pentest pep257 perlbrew permset permsetname persistentvolumeclaims petitpotam petstore pev pf2 pfctl pfetch pfpod
+pgadget pgbench pgc pgcli pgdata pgh pgmbentley pgmcrater pgmdeshadow pgmedge pgmenhance pgmhist pgmkernel pgmmake pgmnoise pgmnorm pgmoil pgmramp
+pgmslice pgmtexture pgmtofs pgmtolispm pgmtopbm pgmtopgm pgmtoppm pgmtosbig pgmtost pgmtost4 pgrep pgrp phar phind phing phive phobos photoanalysisd
+photolibraryd photorec php71 phpbu phpcbf phpcpd phpcs phpdismod phpdox phpenmod phpenv phpize phploc phpmd phpquery phpspec phpt phpunit physcpubind
+physicalextentsize physlock pi1 pi3 piactl picgo picocom picom picotool picttoppm pident pidof pidstat piecesize pigz pihole pijul pikman ping6 pinky
+pinout piodebuggdb pip3 pipetron pipewire pipewiresink pipewiresrc pipwin pirut piv pivpn pixelart pixelformat pixi pixiecore pixterm pjtoppm pjxl pkce
+pkcon pkcs11 pkexec pkeyopt pkg1 pkg2 pkg3 pkgadd pkgctl pkgdiff pkgfile pkgid pkgin pkginfo pkglist pkgmanagers pkgmk pkgrm pkgspec pkgstats pkgtool
+pkgz pkill pkl pkr pkw plackup plankcountry planmaker plantuml plasmashell plasmax plasmax11 platform1 platform2 platformio playbin playerctl
+playlistid1 playpath playpause plenv plesk plocate pluginid plutil pm2 pm7 pmd pmdx pmkid pmount pmset pmu pngcheck pngcrush pngenc pngquant
+pngthreshold pngtopam pngtopnm pnmalias pnmarith pnmcolormap pnmcomp pnmconvol pnmcrop pnmcut pnmdepth pnmenlarge pnmfile pnmflip pnmgamma pnmhisteq
+pnmhistmap pnmindex pnminterp pnminvert pnmmargin pnmmercator pnmmontage pnmnlfilt pnmnorm pnmpad pnmpaste pnmpsnr pnmquant pnmquantall pnmremap
+pnmrotate pnmscale pnmscalefixed pnmshear pnmsmooth pnmsplit pnmtile pnmtoddif pnmtofiasco pnmtofits pnmtojpeg pnmtopalm pnmtopclxl pnmtoplainpnm
+pnmtopng pnmtopnm pnmtops pnmtorast pnmtorle pnmtosgi pnmtosir pnmtotiff pnmtotiffcmyk pnmtoxwd pnp pnpdevice pnputil pnpx po1 pocount podlet pokeget
+pokego pokemon polkit polybar pomodoros poolmetadata poolname popeye port3 portablectl portageq portnumber portproxy portscan porttree postconf
+postdata postid postinstall postrouting potm powercfg powermetrics poweroff powerpnt powerprofilesctl powersave powerstat powertop ppd ppid ppk
+ppmbrighten ppmchange ppmcie ppmcolormask ppmdim ppmdist ppmdither ppmdraw ppmfade ppmflash ppmforge ppmglobe ppmhist ppmlabel ppmmake ppmmix ppmnorm
+ppmntsc ppmpat ppmquant ppmquantall ppmrainbow ppmrelief ppmshadow ppmshift ppmspread ppmtoacad ppmtoapplevol ppmtoarbtxt ppmtoascii ppmtobmp ppmtoeyuv
+ppmtogif ppmtoicr ppmtoilbm ppmtojpeg ppmtoleaf ppmtolj ppmtomap ppmtomitsu ppmtompeg ppmtoneo ppmtopcx ppmtopgm ppmtopi ppmtopi1 ppmtopict ppmtopj
+ppmtopjxl ppmtoppm ppmtopuzz ppmtorgb ppmtorgb3 ppmtosixel ppmtospu ppmtoterm ppmtotga ppmtouil ppmtowinicon ppmtoxpm ppmtoyuv ppmtoyuvsplit ppmtv
+ppmwheel ppn pppd pptm pptview pqh pql prdx preact prebuild preemptirqsoff preemptoff prefix0 prefix00 prek premajor preminor prename prepatch prepipe
+preseed presenterm preset1 preset2 presign prettyjson pridecat printjobcount printsrcinfo privkey prlimit processid processname procfile procstat
+proctl product1 product2 profile1 profile2 prognoza progpilot program1 program2 progress2 progressbar projectdiscovery projecthelp projucer promisc
+promtool propelauth property2 prosodyctl proteome protocol1 protocol2 protontricks protonvpn provisioner1 provisioner2 proxify proxychains prql prqlc
+prstat prt ps0 ps3 ps4 ps5 pseudodepth psexec psgrep psidtopgm psl pslist psnr psping psr12 pssh pstoedit pstopnm pstree psup psversiontable
+pswindowsupdate pswu psykorebase psysh ptargrep ptb ptghci pth ptpython ptpython3 ptt ptyxis pubfile publicip publiclobby publicport publicshare pubmed
+pubout pubring pueue puinmf pulse8 pulseaudio pulsesrc puml puppetserver purejpg pushln puzz pvchange pvck pvcreate pvdisplay pve pveam pveapi pvecm
+pvenode pveperf pvesh pvesm pvesubscription pveum pveversion pvevm pvid pvremove pvs pvscan pwa pwatch pwck pwdump pwdx pwgen pwlauncher pwo pwpolicy
+pwprompt pwqgen pws py27 py36 py39 pyats pycodestyle pycowsay pydocstyle pyflakes pygbag pygmentize pyinfra pyinstaller pylintrc pylock pyrit pystun
+pystun3 pythonbin qalc qcow qcow2 qcp qdbus qdisc qdtq qend qeq qgis qgroup qgz qir qjoypad qlen qlmanage qmake qmerge qmltypes qmmp qmrestore qmv qoi
+qoitopam qownnotes qpa qpdf qqm qqu qrcode qrcp qrencode qrt qrttoppm qseqid qstart qsub qsv qtchooser qtcreator qtdq qtgrace qtiitg qtile quad9
+qualifier1 qualifier2 quartile queryfile queryformat querytags queryuser quickadd quickdraw quickemu quickget quicksight quotacheck quotechar
+quotestring qutebrowser qwen qword rabbitmqctl rabin2 radare radare2 radeontop raid1 raid6 rainbowstream ramdisk randread randrw ranklist rankmirrors
+rarcrack rargs raspi raspinfo rasttopnm rauc raucb rawtopgm rawtoppm rbash rbenv rbg rbt rcat rcfile rclone rcs rcsdiff rcsmerge rdepends rdesktop
+rdfind rdfxml rdiff rdpsign readarray readcd readelf readpe readscan reauthor receivewal recsel recvlogical recyclebin reexec reference1 reference2
+reflac reflog reflogs refname refspec regex1 regex2 registervm regtest reindexdb reiserfs rekor relativehumidity relaxng releasever releng reloadcmd
+reloaddns reloadxml relocs remirepo removekey removemedia removepkg removerepo removeworkspace remsh rendertracks renice repairtype repart repo1 repo2
+repoid repokey repomix repoquery reportbug reporterurl reportfile reportformat repository1 repository2 reposync repquota repren reptyr repurpose
+rereplicate rerere resave resc resetwal resizefs resizepart resolvconf resolvectl resolveip resouce resource2 resourcegroups respectfillorder restic
+resticprofile restorecon restorecond restow restrictor resu retroarch retrofit2 reuptake rev1 rev2 revision1 revision2 revset revset1 revset2 revsets
+rewritemeta rexec rfbport rfetch rfile rfkill rfunction rga rgpt rgrep rhash rhosts right1 rigol ripemd ripemd160 ripmime rkdeveloptool rkhunter rkt
+rlatopam rletopnm rlog rlogin rlwrap rmam rmc rmcup rmgr rmlint rmmod rmpc rmvirtualenv rnano rndrd rndrw rndwr rni rnm rns roave robo robocopy rofi
+role1 role2 rolldice rootfs roothash rootpath ropgadget ropper route53 routel rowskip rpcclient rpcdump rpcinfo rpcmap rpi rpicam rpk rpmbuild rpmconf
+rpmfusion rpmkeys rpms rpmspec rrcreate rrdelete rrggbb rsactftool rscp rsh rsn rspamc rsql rsstail rsu rsyncssh rtcwake rtl433 rtmon rtmpdump rtorrent
+rtsp rtspclientsink rtv ruget rule1 rule2 ruleset1 ruleset2 rumdl run0 runas runc runcon runfiles runit runlevel runlim runningvms runsv runsvchdir
+runsvdir runuser rusnapshot rustscan rval rvm rzeszow sacct sacctmgr safari11 safeejectgpu safemode safeonly sagerun sageset sambapipe sample1 sample2
+samplerate samply samtools saracmd sars satis sattach savefile savemem saveto sb16 sbatch sbcast sbcl sbctl sbig sbigtopgm sbpctl sbuild scalafmt
+scalameta scancel scancode scancodes scanfile scanimage scanline scanme scannow scap scb sccache sccmap scdoc schmetterling schroot scic scic0 scim
+scontrol scope1 scope2 scpi scpt scrapy scrcpy screencap screencapture screenfetch screenkey screenrecord screenshooter screentime script1 script2
+scriptfile scriptlive scriptreplay scrontab scrot scrun scsi scsi0 scsi1 sctp scutil sda1 sda2 sdb sdb1 sdc sdc3 sdcard sdcv sddm sdef sdelete64 sdeps
+sdiag sdist sdkmanager sdr sdx1 sealedsecret sealert seance searchdesc searchsploit secon secret1 secret2 secrethub secretsdump secretsmanager secrkey
+secureboot securemode securityd sekurlsa selfsign selftest selfupdate selinuxenabled semanage semodule sendkey sendtargets sendtoaddress seqrd seqrewr
+sequelize seqwr serialver serverbin serverconfig serverid serverinfo servernum serverroot service2 servicename sesearch sesh sestatus setab
+setactivationskip setactive setaf setairportnetwork setalias setalloweddays setarch setcap setenforce setfacl setfattr setfile setfiles sethst setleds
+setlockouttype setmod setnetworktimeserver setprt setra setremotelogin setrestartfreeze setrestartpowerfailure setro setrw setsebool setserial setsleep
+setstartupdisk setsteamaccount setterm settimeleft settimelimits settimelimitweek setusingnetworktime setvcp setxkbmap setxorg sf2 sfdisk sfdk sfdp
+sfill sfv sgdisk sgf sgitopnm sgpt sgr0 sha265 sha3 sharedir sharename shazam shc shellcraft shfmt shiftleft shiftright shiori shmem shmems shnsplit
+shntool shortlog shotcut showall showcerts showcmd showconf showfigfonts showhist showhold showkey showmanual showme showmount showsdks showsrc
+showvminfo showwallet showwpm shpool shrinkwrap shstk shuf shuffledns si42 sigalg signin signmessage signout sigopt silentcast silverlight
+simplehttpserver sinfo singlefile sipcalc sirtopnm sizesort skaffold skb skel skicka skipbadlayers skipchecksums skipfirst skiplauncher skiplock
+skiplockstorage skippgpcheck skopeo sks slabtop slackbuild slackbuilds slackcat slackware slapt sld sldtoppm sleepstudy slimrb slmgr slocate slurmctld
+slurmd slurmdbd slurmrestd slurmstepd sm2 sm3 smalltalkci smallupdate smam smartctl smb3 smbcacls smbclient smbget smbmap smbnetfs smbnt smbpasswd
+smbserver smcup smem smf sms4 snake4 snakefile snakefmt snapshot1 snapshot2 sncl sngrep snk snmpbulkget snmpdf snmpnetstat snmpstatus snmptable
+snmptest snowsql snps sntp sntpd snyk soa socat socket2 sockstat soffice softwareupdate softwrap solcjs somefile someflag somepage sonoma sortby sortd
+soundcard soundfont soundfonts soupault sourcestats soxi sparsify spctl spctoppm speedcrunch speedread speedtest spf spfquery spheal spicetify spidev
+spidev0 spindump spk splitspread spn spotdl spottopgm sprio sprof spu sputoppm spwwz spx sqfscat sqfstar sqlfluff sqlmap sqlx sqsc squashfs squeak64
+squeue sr0 sram srbds srcds srcinfo sreport srftopam srgbtobt srgbtobt709 srm srpm srs ssd1 sseqid sset ssf sshare sshd sshfs sshlogin sshpass
+sshpublickey sshserver sshuttle ssimulacra ssimulacra2 sslkeylogfile sslscan sslstrip ssm sstart sstat standup starbound starship startable startapp
+startbackup startintray startkderc startproject startrecording startreplaybuffer startserver startstreaming starttime startvm startx stdbuf stdpalette
+steamcmd steamos steamosctl steghide stegofile stegsnow stemcell stepid stolonctl ston stopbackup stopserver storagectl storepasswd stormlock stratisd
+streamlink streamlit stressapptest strigger string3 stringbinding stringparam stripchart stripspace stty stuxnet stylua subfinder suboption subpage
+subreddit subrepos substring1 subtractor subvol sudir sudoedit sulogin sunicontopnm sunos supabase superblock supernet supervisorctl supervisord
+surfraw suspendwake svcadm svccfg svcs svgcleaner svgo svgr svgtopam sview swaks swapfile swaplabel swapoff swapon swaybg swayidle swaylock swaymsg
+swaynag swc swcrc swipl switcheroo switcherooctl swupd swww sxiv syft symptomsd symroot syncdeps synctex syncthing synopkg synoupgrade synsr sysbench
+sysdig sysext sysf sysfs sysinstall syskeygen sysprep systemctl systeminfo systemsettings systemsetup systemsoundserverd systemtime systohc systool
+sysup sysupgrade sysusers sysv syu syua taginfo tagsfromfile tailcat tailf tailnet tailpod tailscale takeo takeodd takeown talosctl tap0 tap13 target1
+target3 targetname targetusername tarsnap taskkill tasklist taskmgr taskset tbf tbi tccutil tcpclientsink tcpclientsrc tcpflow tcpick tcpkill tcpreplay
+tcpserversink tcpserversrc tcptraceroute tdf teamsaddinscenario tegrastats telinit tempfiles tenfoot term1 term2 termdown terminalizer termshark
+termusic terragrunt terramate terraria testbed testcache testdisk testmethod1 testnet testpass testpypi testssl texconfig texcount texdoc texlive
+texliveonfly texmf texmfhome text3 textmaker texto textql textualize textutil tfenv tfplan tfstate tftest tgatoppm tgcloud tginfo tgpt tgsend tgutil
+thefuck theharvester theme2 thinkjettopbm thinpool thirdparty thismonth thresholding thunar ticketconverter tifftopnm tig timedatectl timekpra
+timesheet timeshift timesort timesync timew timg timingfile tldr tldr001 tldr002 tldrl tlmgr tlnet tload tlp tlpdb tls1 tlsa tlsx tmdx tmega tmpfiles
+tmpfs tmpmail tmr tmsu tmt tmutil tmuxinator todoist todoman toggleconsume togglepause togglerepeat togglesebool toipe tokei token123 tokyonight tookie
+toolsversion topbottom topgrade topmargin topspeed topuser topydo tor66 torify torproject torsocks torvalds toupgrade toybox tping tpm2 tpng tproxy
+tput tracediff tracelb tracepath tracepoint traceroute tracert trackfetch trackid2 trafilatura transcoder transcrypt transfersh transformation1
+transformation2 translationd traytoggle trdsql tred treemd treetime tring trivy trizen truetransparent trufflehog trufflesecurity ts8 tsacert tsakey
+tshark tsince tskey tskill tsort tspin tsq tsr ttc tte ttlexp tty1 tty12 tty13 tty3 tty5 ttyacm0 ttyd ttyplot ttys0 ttyusb0 tuc tuckr tuir tuitube
+tulpne tun0 tun1 tunelp tunt tuntap tupletype tuptime turbostat turnkeylinux tuxi tvar2 tvf tvnu tvvp twm twopi twr twrfile twurl txpowerlist txtfile
+txz typeconfig typefind typeinc typeorm typst tzconfig tzdata tzselect tzutil uberjar ubus ucc uchg uci udemy udev udevadm udevmon udid udiskie
+udisksctl udp4 uf2 ufraw ufw ugrep uil uilname uinput uki ukify uname26 unar unbanip unbundle unbury uncordon uncrustify undeaf undeploy undoc unesc
+unexpand unfunction ungron unicodes unimatrix unit1 unit2 universalaccessd unlzma unm unmerge unmute unopkg unoptimize unp unpersist unpkey unrar
+unreach unregistervm unrtf uns unschedule unsetopt unshadow unsign unsquashfs unstar unsync unused0 unused1 unvote unxz unzipsfx unzstd updatectl
+updatedb updatekeys updatepo updaterev updmap updog updpkgsums upgradable upgradeall upgradepkg upk uplimit uploader upn upnpc upower uprecords
+upstream1 upt upw upx uridecodebin url64 urlscan urpme urpmf urpmi urpmq urxvt usbip usbipd usbx usecd useperfthreads useragents userdbctl userdel
+userfile userfilter usermod username1 username2 usernoted userparameter userpass usersfile userslist userspec usertoadd usertree userxjava2 usql utimes
+utmpdump uuid2 uuidd uuidgen uuidparse uvcdynctrl uvx uwfmgr vaapi vacuumdb vainfo valac valheim variable1 variable2 variable3 varnishlog vbguest
+vboxmanage vbr vbs vbscript vcfstats vcgencmd vcluster vclusters vcpkg vcpus vcsh vcvarsall vda vdi vdo vegeta velero ventoy veracrypt verifybackup
+verifyfile verifymessage verifyonly verifysource verilator versioncheck versionlock verylong verylowdisk vfat vfy vg1 vg2 vga1 vgcfgbackup vgcfgrestore
+vgchange vgcreate vgdisplay vgextend vgmstream vgname vgremove vgrep vgs vgscan vhalf vhci vhd vhosts vhs video0 videoconvert videolan videorate
+videoscale videotestsrc vidir viewnior viewonly vifm vigr viins vimdiff vimtutor vinmap vipe vipw virsh virtio virtiofs virtqemud virtualboxvm
+virtualenvs virtualenvwrapper virtualmonitor visudo viu vkcube vkpurge vladimyr vlan1 vlock vma vmbr vmbr0 vmdk vmid vmlinuz vmstat vmstate vmtouch vmx
+vmxnet vmxnet3 vncproxy vncserver vncviewer vnet vnstat vnstati volid volinfo vorbis voverlap vp9 vpcs vpnc vpnd vra vrde vrf vrms vrt vrtnodata vsce
+vsix vswhere vtoycli vty vulkanh vulkaninfo vulkanupload vuln vulns vus vvvvv vzcf vzdump vztmpl vzu wacaw wacli waf wafs wafw waifu waitforcert
+waitready wajig wakeonlan waldump walfile wallpaperimage walltime walmart walsummary wami wapm warmd warndays warningyesnocancel warpd wartscat
+wartsdump wartsfilter wartsfix warum watchdogd watchexec watchfd watchlistd wavfile wayback waybar waydroid waymore waypipe wbmp wbmptopbm wbpm wcurl
+wdctl wdiff weasyprint webadmin webdav webinspectord webpmux webport webrequest webroot webscraper website1 website2 webtorrent weechat wev wfile wfuzz
+wget2 whatchanged whatis whatwaf whatweb whiptail whoknows whoneeds widthtype wifimacaddr wifite wifivelocityd wikiman wikit willneeded win11
+windowfocus windowname windowsfeatures windspeed wine64 wineboot winecfg winedbg winedump winepath wineprefix wineserver winetricks winexe winicontopam
+winicontoppm winrm winword winxp wipeclean wipefs wireplumber wishlist withcomments withspaces witr wkhtmltopdf wlan0 wlan1 wlc wlcrosshair
+wlcrosshairctl wld wlsunset wlx wmctrl wmic wmpconfig wmplayer wmpnscfg wmpskin wms wmtp wodim woeusb wofi womp wondershaper word2 wordgrinder
+wordlists workgroup workmail workon wpa wpaclean wpakeys wpctl wpexec wpm wpscan writeconf writelang wrk wrl wscript wsgifunc wsi wtmp wtype
+wuapiversion wuhistory wusettings wuzz wwan wwand xar xartstorageremoted xauth xbacklight xbanish xbmtopbm xbps xcaddy xcframework xclip xclock
+xcodebuild xcodeproj xcodes xcowsay xcrun xctool xcursor xcursorgen xcv xcworkspace xdelta xdelta3 xdot xdotool xdp xed xen xephyr xetex xev xeyes
+xfce4 xfr xfreerdp xfreerdp3 xgettext xhost xidel xim ximtoppm xip xjvm xkbcli xkcdpass xkill xlarge xlf xlib xlocal xlsclients xmake xman xmgr xmind
+xml1 xmllint xmln xmlstarlet xmlto xmodmap xmount xnu xoff xoffs xonsh xormask xorriso xpath1 xpath2 xpdf xplr xpmtoppm xpos xpr xprop xrandr xray xrdb
+xres xresource xresources xrm xsan xsand xsc xsel xsetwacom xshift xsltproc xsp xsv xsx xteddy xtiles xtrace xtrlock xvf xvfb xvid xvminitoppm xwdtopnm
+xwininfo xwinwrap xxd xxhc xxhsum xydy xyfill xyfit xzcat xzcmp xzdiff xzegrep xzfgrep xzgrep xzless xzmore yabai yacas yad yadm yakuake yamllint
+yaourt yapf yarac yazi ybacklight ybm ybmtopbm ycn ydelta ydotool ydotoold yek yesod yetris yii ykinfo ykman yoff yoffs ypchfn ypchpass ypchsh yplan
+ypos yres ysc ysh yshift ysi ytfzf ytiles ytmdl yumdownloader yuv yuv420 yuvsplittoppm yuvtoppm yuy yuy2 yyyymmd yyyymmddhhmm zandronum zapier zathura
+zbarcam zbarimg zcat zcmp zdb zdump zeditor zegrep zeisstopnm zek zellij zenity zeroclaw zeroconf zeroize zerologon zerotier zfgrep zforce zformat
+zgrep zinit zipalign zipcloak zipgrep zipinfo zipnote zipsplit zizmor zle zless zlz zmap zmodload zmore zmv znc znew zomboid zoneadm zonewalk zopfli
+zopflipng zosia zotero zoxide zpaq zram zramctl zrok zrun zstdcat zstdchunked zstdless zstdmt zsteg zstyle zsync zuc zutil zvh zyedidia zypper

@@ -1,0 +1,9 @@
+# Words of julia: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+abs2 addenv adjoint autodiff baremodule broadcastable ccall cchar cdot cdouble checkdocs cholesky cintmax clong clonglong complexf16 complexf32
+complexf64 cptrdiff cshort csize cssize cuchar cuint cuintmax culong culonglong cushort cvoid cwstring deploydocs displaysize documenter dropdims
+eachcol eachindex eachmatch eachrow eltype findfirst finiteness firstindex fix2 getfield getindex getproperty ghs hasproperty hcat heatmap ignorestatus
+ijulia inf16 inf32 inf64 invokelatest isapprox isassigned isbits isconcretetype isdefined isequal isexpr ismutable isnothing isone iswindows jacobian
+jldoctest jll juliahub julialang keepempty lastindex macrocall makedocs mapreduce mathbf mersenne mkpath mktempdir nan16 nan32 nan64 nospecialize
+ntuple objectid occursin oneunit operatorname overfitting parsefile permutedims pkgdir pkgversion popfirst precompiling prettyurls prevind printstyled
+pushfirst qquad rpad setdocmeta setindex showerror sitename softplus threadid timholy typemax typemin walkdir withenv ylabel

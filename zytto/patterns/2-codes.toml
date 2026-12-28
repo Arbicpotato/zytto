@@ -1,0 +1,94 @@
+# Numbers that open something: PINs, codes of doors and alarms, codes to sign in. In seven languages.
+
+[words]
+is = ["is", "are", "was", "è", "e'", "era", "sarà", "es", "ist", "lautet", "war", "est", "é", ":"]
+one_code = ['''\d{4,8}''', '\d{3}[ -]\d{3}', '\d{3,5}[A-Z]\d?']
+counted = ['lines?', "righe", "zeilen", "lignes", "líneas", 'bytes?', '[kmg]b', "mm", "cm", "m", "€", 'euro?', "usd", "%"]  # 4821 bytes is no code
+counted_more = ['lines?', 'rows?', 'bytes?', 'char(?:acter)?s?', 'digits?', 'letters?', 'words?', 'pages?', 'files?', 'tests?', "times", 'items?', 'seconds?', 'minutes?', 'hours?', 'days?', 'tokens?',
+                'errors?', 'points?', "righe", "byte", "caratteri", "cifre", "secondi", "minuti", "ore", "giorni", "volte"]
+code_name = ['(?:front[ -])?(?:door|gate|garage|entrance|entry|lobby|lockbox|locker|intercom|elevator|alarm|access)[ _-]?(?:pass)?code', "digicode",
+             '(?:haus|wohnungs|eingangs)?tür-?code', '(?:eingangs|hof|garagen)?tor-?code', 'alarm-?code', 'zugangs-?(?:code|nummer)', 'zutritts-?code', '(?:voor)?deur-?code', 'poort-?code', 'toegangs-?code',
+             '(?:bestätigungs|verifizierungs|sicherheits|verificatie|bevestigings|beveiligings)-?code',
+             '(?:código|codigo|clave) de (?:acceso|acesso|entrada|verificación|verificacion|verificação|confirmación|confirmação|seguridad|segurança)',
+             '''code (?:d['’]\s?(?:accès|acces|entrée)|de (?:vérification|verification|confirmation|sécurité|securite))''']
+code = ['codes?', "codice", "código", "codigo", "clave", "combination", "combinazione", "combinación", "kode"]
+of = ["of", "for", "to", "the", "my", "our", "your", "per", "di", "del", "della", "dell['’]", "dello", "il", "lo", "la", "l['’]", "de", "des", "du", 'dos?', 'das?', "le", "el", "los", "las", "für", "fur", "zur", "zum",
+      "der", "die", "den", "dem", "das", "van", "voor", "het", "mio", "mia", "nostro", "nostra", "mi", "su", "tu", "notre", "votre", "mon", "ma", "front", "main", "back"]
+place = ["door", "gate", "building", "garage", "entrance", "entry", "lobby", "locker", "lockbox", "safe", "alarm", "elevator", "house", "apartment", "flat",
+         "porta", "portone", "cancello", "cancelletto", "allarme", "antifurto", "cassaforte", "garage", "ingresso", "palazzo", "condominio", "casa", "ascensore",
+         "puerta", "portal", "alarma", "caja fuerte", "garaje", "entrada", "edificio", "ascensor", "porte", "portail", "alarme", 'coffre(?:-fort)?', "immeuble", "entrée", "portão", "prédio", "cofre",
+         '(?:haus|wohnungs|eingangs)?tür', '(?:hof|garagen)?tor', "alarmanlage", "tresor", "haus", "deur", "voordeur", "poort", "kluis"]
+code_place = ["door", "gate", "alarm", "access", "entry", "entrance", "garage", "lock", "lockbox", "safe", "security", "verification", "login", "unlock"]
+# The name of a JSON field or tool argument that holds a short code: door_code, "door code", frontDoorCode; not block_code
+short_code_key = '(?i:passw|pwd|(?:^|_)(?:pin|otp|cvv2?|cvc2?)(?:_?code)?$)|(?:(?<![A-Za-z])|(?<=[a-z])(?=[A-Z]))(?i:{code_place}[ _-]?code$)'
+sign_in_code = '((?:G-)?\d{4,8}|\d{3}[ -]\d{3})(?!\w|[.,-]\d)'
+
+[[rule]]
+label = "SECRET"
+pattern = '(?i)\bpin\b\W{0,6}(\d{4,8})\b'
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = '(?i)\b(?:pin|puk)\b[^.\n\d]{0,60}?\b(?:is|are|was|be|as|è|sarà|era|es|ist|lautet|war|est|é)\b\W{0,6}(\d{4,8})\b(?![.,]?\d)'
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = '''(?:(?<![A-Za-z])(?i:pin)|(?<=[a-z])Pin)(?i:_?code)?\\?["']?\s*[:=]\s*\\?["']?(\d{4,8})\b'''
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = '(?i)\b(?:allarme|antifurto|cancello|portone)\s+(?:si\s+)?(?:toglie|disattiva|apre|sblocca)\s+con\s+(\d{4,8})\b'
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = ['''(?i)\b(?:codice (?:di accesso|d['’]accesso|del cancello|del portone|dell['’]allarme)|access code|alarm code|door code)''',
+           '''(?:\s+(?:è|is|e'))?\s*[:=]?\s*(\d{4,8})\b''']
+group = 1
+
+[[rule]]  # "the gate code is 4821", "le code de la porte est 4821", "Zugangscode: 4821", "tu código de verificación es 482193"
+label = "SECRET"
+pattern = ['''(?i)(?<![^\W_]){code_name}\\?["'*_`]{0,3}(?:[ \t]{1,3}{is}(?![^\W_]))?(?:[ \t]{0,40}[:=|][ \t]{0,3}(?:\r?\n)?)?[ \t"'*_`#]{0,4}''',
+           '({one_code})(?![\w-]|[.,]\d|[ \t]*{counted}(?![^\W_]))']
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = ['''(?i)(?<![^\W_])(?<!source ){code}[ \t]+(?:{of}[ \t]+|(?:dell|l|d|all)['’]){0,3}{place}(?![^\W_])(?:[ \t]+[^\W\d_]{1,15}){0,3}?''',
+           '''(?:[ \t]{1,3}{is}(?![^\W_])|[ \t]?[:=][ \t]{0,3}(?:\r?\n)?)[ \t"'*_`#:]{0,4}''',
+           '({one_code})(?![\w-]|[.,]\d|[ \t]*{counted}(?![^\W_]))']
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = ['(?i)(?<![\w.,-])(\d{4,8}|\d{3}[ -]\d{3})[ \t]+(?:es (?:tu|su|el)|ist (?:ihr|dein|der)|est (?:votre|ton|le)|é (?:o )?(?:seu|teu|o)|is (?:je|uw))[ \t]+',
+           '(?:[^\W\d_]+[ \t]+){0,2}?[^\W\d_]{0,20}(?:código|codigo|code|clave)(?![^\W_])']
+group = 1
+
+[[rule]]  # "il pin della carta è 4821", "CVV 482", "codice OTP: 482913"
+label = "SECRET"
+pattern = ['(?i)\b(?:pin|cvv2?|cvc2?|otp|codice di (?:sicurezza|verifica)|(?:security|verification) code)\b',
+           '''(?:[ \t]+(?:e'|(?:è|e|is|di|del|della|dello|for|the|my|your|mio|mia|tuo|tua|carta|card|bancomat|sim|code|codice|number|numero|sicurezza|accesso|security|access)\b)){0,4}''',
+           '''["']?\s{0,3}[:=]?\s{0,3}["']?(\d{3,8})(?!\w|\.\d)''']
+group = 1
+
+# As mails and messages write them: "482 913 is your WhatsApp code", "Your login code is 482913", "Usa 482913 per accedere"
+[[rule]]
+label = "SECRET"
+pattern = '''(?i)(?<![\w.,-]){sign_in_code}\s+(?:is|è|e')\s+(?:(?:your|il tuo|la tua)\b[^.\n]{0,40}?|the|il|la)\s*\b(?:code|codice|otp|pin|passcode|password)\b'''
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = ['(?i)\b(?:(?:your|tuo)(?: [^\W\d_][\w-]*){0,3}|log-?in|sign-?in|security|confirmation|one-time|single-use|authentication|access|2fa)\s+(?:code|codice|passcode)',
+           '''(?: (?:di|per) [^\W\d_]+)?\s*(?:(?:is|è|e')\s*:?|:)\s*{sign_in_code}(?![ \t]+{counted_more}\b)''']
+group = 1
+
+[[rule]]
+label = "SECRET"
+pattern = ['(?i)\b(?:use|enter|type|usa|inserisci|digita)\s+(?:the code\s+|il codice\s+)?{sign_in_code}\s+(?:(?:as|come)\b[^.\n]{0,30}?\b(?:code|codice|passcode|password)\b',
+           '|(?:to|per)\s+(?:verify|confirm|log|sign|accedere|confermare|verificare|entrare)\b)']
+group = 1

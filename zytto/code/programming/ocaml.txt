@@ -1,0 +1,7 @@
+# Words of ocaml: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+abrt all2 alrm andint asprintf bigarray bigbuffer bigstring blang cmdliner cnum conv1 conv2 conv3 docv esfun existsi exns fieldslib filteri finaliser
+findi fpe get64 hashtbl intf iter2 jsoo kfprintf ksprintf lexbuf lsplit lsplit2 lsr lwt lxor noalloc nonrec notrace ocamlformat ocamlrunparam ocsigen
+odoc ofday opam optint orint partitioni ppf ppx prerr printexc protectx pushback rfindi rsplit2 scanf segv sexplib sexplib0 sexps sigill sigpoll
+sigprof sigsys sigtstp sigttin sigurg sigvtalrm sigxcpu sigxfsz sleepf speclist subbytes subo toploop tstp ttin ttou unstage urg usr1 usr2 utop vbox
+vtalrm xcpu xfsz

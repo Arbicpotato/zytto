@@ -1,0 +1,7 @@
+# Words of javascript: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+abortcontroller allowhttp1 autoprefixer bigints bnpm callbackfn codemods declarator devkit enotfound eqeqeq firstsecond focusin gitignored hoistable
+hydratable ie11 jscodeshift jsdoc juttle kal* languageserver lightningcss llhttp macrotask minifies modulepreload mouseenter mouseout mouseup
+onfulfilled oxfmt oxlint pagehide picocolors pipeable pointerout pointerover ponyfill prerendered quasis recharts refetching reviver rimraf rxjs
+serviceworker setuint16 sharedworker sindresorhus sourcemaps superagent supertest tanstack tdz tinyglobby touchcancel touchend touchmove touchstart
+transpiled treeshake tspan unbracketed uuidv4 workerd

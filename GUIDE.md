@@ -43,7 +43,7 @@ Close running sessions before you update.
 
 Zytto never updates itself. When you start a session it asks PyPI for the newest version number, and tells you in one line if there is a newer one and how to install it. It never waits for the answer. The request holds nothing about you or your files, but like every download it shows PyPI your IP address. `ZYTTO_NO_UPDATE_CHECK=1` in the environment turns it off. On Windows a running program cannot be replaced, so `zytto update` shows the commands to run. Do not use `uv tool upgrade`: it can download several GB of NVIDIA libraries.
 
-Up to 0.3.0b19 `zytto mcp` was called `zytto config`, and a server got the names you type only if you allowed it. Now every server that is on gets them. What was off stays off.
+Up to 0.3.0b19 `zytto mcp` was called `zytto config`, which is now something else: it chooses what `--zytto-code` hides, an experiment. In those versions a server got the names you type only if you allowed it. Now every server that is on gets them. What was off stays off.
 
 Up to 0.3.0b15 Gmail needed the option `--zytto-gmail` and a program that was never published. The option is ignored now: set up your mail once with [`zytto mail`](#mail).
 
@@ -60,6 +60,7 @@ zytto codex exec "Sort customers.csv by city"
 ```
 
 - The launcher always applies automatic masking. Doubtful names, companies and numbers are hidden where they stand. So are the postcode and town beside a street, towns in a text with other private data, and birth dates at least 10 years old. A town that you type yourself stays visible, so that the AI can search for it. A window asks about the few values that are left. Add `--no-review` to skip it. Space toggles a value, Alt-Space enters a space, Ctrl-Y adds typed text, Enter saves, and Esc cancels. Unticked values are remembered. Automatic rules still apply.
+- **File names:** in `Referto_Visentin.pdf` no sentence says what is a name, so GLiNER is asked about each word. What can be a name is hidden there, ordinary words stay, and nothing is asked. Your client still opens the files, because the real names are put back on your computer. `uv run --group bench python -m bench.words` measures it with words that the model was not set with: 82 of 83 names hidden, 62 of 78 ordinary words visible.
 - `--zytto-strict` adds date, partial name and location masking with review. `--zytto-preview` opens the final JSON for each model request, including token counts. Press q to exit the pager, then type SEND to approve.
 - `--zytto-scan=FOLDER` reviews files before starting. Use `zytto scan --all FOLDER` to revisit decisions. It reads `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.html`, `.xml`, `.yaml`, `.log`, `.eml`, `.docx`, `.odt`, PDFs and common images, up to 100 MB each and 100 pages for a PDF. Office files with pictures or embedded objects and emails with attachments cannot be checked this way, and `--zytto-scan` does not start a session while a file of these kinds cannot be read. Other kinds in the folder, such as `.xlsx`, are listed as not checked and do not stop the session, unless there is nothing else to check. It **skips hidden files and folders such as `.env` without a word**. Source code is not scanned in advance, only when the client reads it. OCR and text extraction can omit content.
 - `zytto forget` removes one exact choice. `zytto forget --all` resets decisions. Both reset scan history. Restart active sessions to reload choices.
@@ -119,6 +120,31 @@ By default, the AI never gets the image, screenshot or PDF itself. Zytto reads i
 
 Does the AI need to see the picture, such as a design or a chart? `zytto claude --zytto-images` sends images and PDFs **as they are, unchecked**, for that session.
 
+### Source code without AI (alpha)
+
+`zytto claude --zytto-code` is an experiment for work on source code, for Claude Code only. It can change or disappear. It works the other way round, without AI: in the conversation only the words of its dictionaries and numbers of up to 6 digits stay readable.
+
+- **What it is good at:** a name that no dictionary has, such as a client in `class FerrettoInvoice` or `/srv/ferretto`. The models of the normal mode often take such a name for code.
+- **Company names.** From a declaration like `"company": "Blue River"`, Zytto can also recognize `BlueRiver`, `blue_river` and `blue-river` in the session. A declaration needs a quoted name of two or more words with capitals. One ordinary word is hidden only in that place, because `"company": "String"` would otherwise hide every `string`. The rule is in `2-companies.toml`.
+- **Ordinary words can still get through.** A name like Bluebird is hidden where a field says it is a company, but not in `getBluebird()`. To hide it everywhere from the first request, list it in a file under `~/.local/share/zytto/patterns`, such as `mine.toml`. Names with spaces also match common joined spellings in identifiers.
+
+  ```toml
+  [[rule]]
+  name = "CLIENT"
+  words = ["Bluebird", "Green Energy"]
+  ```
+
+- **New identifier spellings.** When generating a path or code, Claude can ask a local file tool for `{{lower:NAME_1a2b3c4d}}`. Zytto converts the name before the tool runs. The other available conversions are `upper`, `snake`, `camel`, `pascal` and `kebab`. This works on individual name placeholders in file tools only. It does not evaluate expressions, run a shell command or change how external tools receive values.
+- **Hidden numbers cannot be compared.** Claude sees numbers of up to 6 digits. It cannot tell which of two longer ones is larger.
+- **For mails, documents and customer data use the normal mode.** It finds more of them, as the table in the [README](README.md#experimental---zytto-code) shows.
+- Passwords, keys and user names are found by the same rules as in the normal mode.
+- `zytto config` lists every file with rules or words. All are on until you untick them. Without `0-numbers.toml` numbers are hidden from 3 digits, but then the AI cannot compare or sort them. Dates of the last ten years stay readable unless you tick them.
+- The files are plain text: [rules](zytto/code/patterns/README.md), [languages](zytto/code/languages/README.md) (English and Italian), [programming languages](zytto/code/programming/README.md) and [whitelists](zytto/code/whitelist/README.md).
+- It also hides harmless things, such as the names of a project that it does not know.
+- The instructions of Claude Code itself, such as its system prompt, are checked by the fixed rules only.
+
+`uv run --group bench python -m bench.code --normal` measures it next to the normal mode. For names in source code it puts invented ones into real files of public packages.
+
 ## What changes in a session
 
 The interface, login, commands and most options stay the same. Features that would send data around the proxy are off:
@@ -142,6 +168,17 @@ Run `zytto watch` in one terminal and `zytto claude --zytto-log` or `zytto agy -
 
 Each session with `--zytto-log` first deletes the logs of earlier sessions that have ended. Copy a log elsewhere if you want to keep it. The newest session is replayed by default. Use `--history` for all that are still there. **`zytto watch --clear` deletes the logs of all sessions**, including active ones, and the short diagnostic logs, which are otherwise kept. The logs of 0.3.0b5 and older also stay until you do this. Request and reply logs are plaintext. Avoid logging sensitive sessions.
 
+### Look for what got through
+
+`zytto check` reads the log of your last session with `--zytto-log` and asks the same AI which real values it saw. It works with Claude Code and Codex CLI.
+
+- **The AI gets the anonymized text that it was already sent**, from requests that reached it. It uses the account you are signed in with now, so don't change the account in between. All tools and MCP servers are off. As in every session, the client adds its own instructions, such as your CLAUDE.md, anonymized.
+- **Only what really stands in the log** is shown to you. Not checked are the descriptions of tools and names of fields.
+- **You decide.** Tick the private values: they are hidden from the next session on. Values that you don't tick are not remembered.
+- **You get a report** with invented values of the same shape. Read it, then post it if you want. Zytto never posts it.
+- It counts as one to five questions in your account. Of a long session only about 300,000 characters are read, the newest first, and it says so.
+- The AI can miss something too. An empty list is no proof that nothing got through.
+
 The proxy connects directly to the provider. HTTP proxy variables are ignored and custom gateways are refused.
 
 During agy sessions the proxy variables block direct web access, so most commands that need the network fail, and so do [MCP servers](#mcp-servers) on your computer that need it. This is not a firewall: a program that ignores these variables can still connect. Servers started with npx or uvx can delay the first request by a minute. In Codex sessions only Codex itself is cut off like this. Its commands keep your network, but one that uses the network gets no real values.
@@ -161,7 +198,7 @@ State lives in `zytto/state` in the data folder. Models live beside it in `zytto
 `bench/published` holds the results of every version, with [a list of what got through](bench/published/leaks.md). "Asked" adds what the review window offers to hide, so it needs your yes.
 
 <!-- results -->
-Version 0.3.0b24, 2026-12-27, on invented people only.
+Version 0.3.0b28, 2026-12-27, on invented people only.
 
 **Working sessions**: 336 requests of Claude Code and agy with prompts, CSV, logs, SQL, `.env`, diffs and mails. 2,015 private values:
 
@@ -169,7 +206,7 @@ Version 0.3.0b24, 2026-12-27, on invented people only.
 |---|---|---|---|---|
 | Companies | 145 | 98.6% | 98.6% | 2 |
 | Addresses | 163 | 98.7% | 98.7% | 2 |
-| Names | 685 | 99.7% | 99.8% | 1 |
+| Names | 685 | 100% | 100% | 0 |
 | Cards | 46 | 100% | 100% | 0 |
 | Phones | 200 | 100% | 100% | 0 |
 | Passwords and keys | 178 | 100% | 100% | 0 |
@@ -181,29 +218,30 @@ Version 0.3.0b24, 2026-12-27, on invented people only.
 | IBANs | 90 | 100% | 100% | 0 |
 | Italian tax codes | 16 | 100% | 100% | 0 |
 | IP addresses | 7 | 100% | 100% | 0 |
-| **All** | **2,015** | **99.7%** | **99.7%** | **5** |
+| **All** | **2,015** | **99.8%** | **99.8%** | **4** |
 
 **Documents written by others**: 400 from public test sets. This is the better guide to what your own documents would give.
 
 | Documents | Values | By itself | Asked |
 |---|---|---|---|
-| Italian, finance | 430 | 92.3% | 94.6% |
+| Italian, finance | 430 | 92.7% | 94.6% |
 | English, finance | 409 | 97.5% | 97.5% |
 | English, mixed | 382 | 99.4% | 99.4% |
 | English, with user names | 438 | 99.0% | 99.3% |
-| **All** | 1,659 | **97.0%** | **97.7%** |
+| **All** | 1,659 | **97.1%** | **97.7%** |
 
-**Speed** (Linux x86_64, 24 threads, no GPU): a turn waits 175 ms more, 95% of them less than 476 ms. A new file of 10,000 characters takes 3.8 s, a request already seen 0.8 ms.
+**Speed** (Linux x86_64, 24 threads, no GPU): a turn waits 196 ms more, 95% of them less than 525 ms. A new file of 10,000 characters takes 3.7 s, a request already seen 1.2 ms.
 
-**False alarms**: 47 in 152 KB of ordinary source code. File paths are hidden on purpose and not counted.
+**False alarms**: 44 in 152 KB of ordinary source code. File paths are hidden on purpose and not counted.
 
 | Version | Sessions, by itself | Sessions, got through | Public documents, by itself | False alarms in code |
 |---|---|---|---|---|
+| 0.3.0b28 | 99.8% | 4 of 2,015 | 97.1% | 44 |
+| 0.3.0b27 | 99.7% | 5 of 2,015 | 97.0% | 47 |
 | 0.3.0b24 | 99.7% | 5 of 2,015 | 97.0% | 47 |
 | 0.3.0b20 | 99.6% | 6 of 2,015 | 95.7% | 47 |
 | 0.3.0b16 | 99.5% | 4 of 2,015 | 91.7% | 45 |
 | 0.3.0b8 | 99.7% | 4 of 2,113 | 91.4% | 43 |
-| 0.3.0b7 | 94.1% | 96 of 2,113 | 90.9% | 43 |
 
 From 0.3.0b24 on, the public documents include 100 more with user names, which are harder to find. Earlier results had only 18 user names.
 
@@ -211,27 +249,27 @@ Public documents, by kind and by part:
 
 | Kind | Values | Rizzo | GLiNER2 | Rules | All | Asked |
 |---|---|---|---|---|---|---|
-| Names | 485 | 83.5% | 84.9% | 8.0% | 94.8% | 96.2% |
-| Companies | 372 | 34.9% | 72.3% | 11.0% | 95.6% | 96.5% |
-| Addresses | 188 | 87.7% | 90.9% | 1.0% | 98.4% | 98.4% |
-| Phones and emails | 251 | 97.2% | 33.0% | 78.0% | 100% | 100% |
-| Birth dates | 39 | 0.0% | 100% | 0.0% | 100% | 100% |
+| Names | 485 | 83.7% | 85.3% | 18.7% | 95.2% | 96.2% |
+| Companies | 372 | 34.9% | 72.3% | 20.9% | 95.6% | 96.5% |
+| Addresses | 188 | 87.7% | 90.9% | 30.8% | 98.4% | 98.4% |
+| Phones and emails | 251 | 97.2% | 33.0% | 80.4% | 100% | 100% |
+| Birth dates | 39 | 0.0% | 100% | 41.0% | 100% | 100% |
 | Bank data | 59 | 81.3% | 96.6% | 18.6% | 100% | 100% |
-| User names | 161 | 34.7% | 30.4% | 37.2% | 98.1% | 98.7% |
+| User names | 161 | 34.7% | 30.4% | 38.5% | 98.1% | 98.7% |
 | Documents | 25 | 76.0% | 68.0% | 56.0% | 96.0% | 96.0% |
-| Passwords and keys | 79 | 6.3% | 81.0% | 56.9% | 98.7% | 98.7% |
-| **Total** | 1659 | 64.6% | 69.9% | 24.5% | 97.0% | 97.7% |
+| Passwords and keys | 79 | 6.3% | 81.0% | 59.4% | 98.7% | 98.7% |
+| **Total** | 1659 | 64.6% | 70.1% | 34.9% | 97.1% | 97.7% |
 
 Working sessions, by what was sent, the worst first:
 
 | Sent | Values | By itself | Asked | Got through |
 |---|---|---|---|---|
 | `invoice` | 77 | 97.4% | 97.4% | 2 |
-| `file_list` | 72 | 97.2% | 98.6% | 1 |
 | `git_diff` | 72 | 98.6% | 98.6% | 1 |
 | `chat_en` | 207 | 99.5% | 99.5% | 1 |
 | `chat_it` | 201 | 100% | 100% | 0 |
 | `ticket` | 78 | 100% | 100% | 0 |
+| `file_list` | 72 | 100% | 100% | 0 |
 | `escaped_json` | 99 | 100% | 100% | 0 |
 | `yaml_config` | 36 | 100% | 100% | 0 |
 | `medical` | 66 | 100% | 100% | 0 |
@@ -310,12 +348,14 @@ A request goes through these parts, and all but the first two are the same for e
 | `zytto/adapters/` | One file for each client: how it starts, which addresses it may call, how it names its tools |
 | `zytto/formats/` | One file for each message format: which fields hold text and how replies stream |
 | `collect.py` | Gathers the texts of a request and masks them together |
-| `engine.py` | Finds values with `rules.py` and the models in `detectors.py`, and swaps them for placeholders. `policy.py` says which findings to believe and what each tool may see |
+| `engine.py` | Finds values with `rules.py` and the models in `detectors.py`, and swaps them for placeholders. `policy.py` says which findings to believe |
+| `zytto/patterns/` | Text files with everything specific that the fixed rules know: [how they work](zytto/patterns/README.md). `rules.py`, `fields.py` (tables) and `records.py` (`{name: …, phone: …}`) have only the general ways to use it |
 | `check.py` | Looks at the finished request once more, without trusting any of the above |
 | `mail.py` | `zytto mail`, and the MCP server that reads the mail |
 | `servers.py`, `typed.py` | Which MCP servers there are, which are on, and which words the user typed |
 | `proxy.py` | The only part that sends anything |
-| `restore.py` | Puts the real values back into replies and tool calls |
+| `restore.py`, `tools.py` | Put the real values back into replies and tool calls, and decide which tool may get them |
+| `zytto/code/` | The experiment `--zytto-code`. The rest of the program works without it: [how to remove it](zytto/code/README.md) |
 
 `tests/test_connectors.py` runs the same cases through all clients and fails if they mask, ask or restore differently. [Contributing](CONTRIBUTING.md#add-a-client) explains how to add a client or a provider.
 
@@ -328,6 +368,7 @@ uv run python -m unittest discover
 uv run zytto setup                     # the two models, for the benchmarks
 uv run python -m bench.requests
 uv run --group bench python -m bench.compare  # before every push: nothing slower or worse than origin/main
+uv run --group bench python -m bench.code --normal  # --zytto-code next to the normal mode
 uv run python -m bench.run --extended
 uv run python -m bench.offline
 uv run python -m bench.mcp

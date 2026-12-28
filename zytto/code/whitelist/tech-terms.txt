@@ -1,0 +1,36 @@
+# Short forms, file types and words of computing that are in no dictionary.
+
+# general
+api apis sdk cli gui ui ux ide os cpu gpu tpu npu ram rom ssd hdd nvme usb hdmi vga dvi bios uefi tpm pcie sata lan wan* wlan vlan nas nat vpn vps vm vms
+app apps admin admins sysadmin devops devsecops mlops finops gitops sre qa ci cd cicd poc mvp kpi kpis sla slas slo slos sli okr crm erp cms lms hr it
+saas paas iaas faas baas iot ai ml dl nlp llm llms rag ocr tts stt asr agi genai chatbot chatbots cv ar vr xr
+backend frontend fullstack middleware microservice microservices serverless monorepo repo repos codebase refactor refactoring changelog readme
+uptime downtime failover rollout rollback hotfix bugfix changeset teardown runbook playbook onboarding offboarding
+async sync mutex regex boolean enum struct tuple dict int str bool char varchar uint uuid guid nullable stdin stdout stderr stacktrace backtrace
+localhost hostname hostnames username usernames userid filename filenames filepath pathname dirname basename pwd sudo chmod chown mkdir rmdir ls cd cp mv rm
+config configs param params arg args kwargs env dotenv init impl util utils lib libs src dist bin tmp var usr opt etc dev prod preprod staging uat
+auth oauth oauth2 oidc saml sso mfa 2fa totp otp jwt hmac csrf xss sqli cors csp rbac acl ldap kerberos tls ssl ssh sftp ftp smtp imap pop3
+http https http2 http3 url urls uri uris html5 css3 dns dhcp tcp udp ip ipv4 ipv6 mac icmp bgp mqtt amqp grpc rpc rest soap websocket websockets webhook webhooks
+crud orm etl elt olap oltp dba ddl dml acid cap schema schemas timestamp timestamps utc gmt iso ansi ascii unicode utf8 utf16 utf base64 sha1 sha256 sha512 md5
+aes rsa ecdsa ed25519 x86 x64 amd64 arm64 aarch64 i386 riscv simd avx fps dpi ppi rgb rgba cmyk hdr 4k 8k
+kb mb gb tb pb kib mib gib tib mbps gbps kbps mhz ghz khz ms ns petabyte petabytes terabyte terabytes gigabyte gigabytes megabyte megabytes kilobyte kilobytes
+i18n l10n a11y wysiwyg cron crontab daemon daemons webapp webapps webview wifi bluetooth nfc rfid gps lte 3g 4g 5g
+fintech healthtech edtech ehealth ecommerce blockchain bitcoin ethereum crypto nft
+gdpr hipaa soc2 pci dss iso27001 nist owasp cve cves ccpa
+
+# file types
+json yaml yml toml xml csv tsv ini cfg conf env log txt md* rst pdf doc docx xls xlsx ppt pptx odt ods odp rtf epub ics vcf eml msg
+png jpg jpeg gif svg webp bmp tiff ico heic avif psd mp3 mp4 mkv avi* mov wav flac ogg webm m4a aac h264 h265 hevc av1
+zip tar gz tgz bz2 xz 7z rar iso dmg exe msi deb* jar war apk ipa dll so dylib py pyc ipynb js mjs cjs jsx ts tsx sh bat ps1 rs go rb kt cs cpp hpp
+sqlite3 db bak lock pem crt cer csr key pfx p12 pub parquet avro proto protobuf wasm woff woff2 ttf otf
+
+# words of code
+const constexpr consteval nullptr nullopt nullable foreach elif elseif endif endfor endwhile ifdef ifndef typedef typename typeof instanceof sizeof
+namespace namespaces inline noexcept noreturn iterable iterator iterators iter len num idx ptr ref refs addr alloc malloc calloc realloc memcpy strcmp strlen
+printf sprintf println stringify strftime strptime datetime substr substring lowercase uppercase camelcase snakecase whitespace newline newlines
+getter getters setter setters ctor dtor func funcs fn lambda closure closures callback callbacks async awaitable coroutine coroutines goroutine
+kwarg docstring docstrings linter linting formatter lockfile symlink symlinks submodule submodules subprocess subprocesses multiprocessing
+hashmap hashset linkedlist arraylist treemap bitmask bitwise bytecode bytearray checksum checksums deserialize deserialization serializer
+istream ostream iostream fstream sstream vec uint8 uint16 uint32 uint64 int8 int16 int32 int64 float16 float32 float64 bfloat16 complex64
+tensor tensors dataset datasets dataloader hyperparameter hyperparameters tokenizer tokenizers embeddings logits softmax relu sigmoid sharded
+jit aot csrc cuda upsample downsample profiler codegen boilerplate xmlns mailto href xsd xsi

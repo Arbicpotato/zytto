@@ -1,0 +1,9 @@
+# Words of r: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+antialias baseenv binwidth bioconductor boxplot bquote bugzilla3 byrow cbind cex cnd combn cty cyl datatable dcf deparse deparsed deparsing descfile
+df1 dimnames dontrun dplyr emptyenv enclos enexpr enquo enquo0 enquos envir evalq exdir externalptr fileext fmls get0 getlocale gettextf ggplot ggplot2
+globalenv gregexpr grepl gtable hexmode hwy ifnotfound iss4 knitr lapply locf logicals lubridate mapply midwest mtcars mtext newdata newpage nframe
+nlevels nlme nocov noquote npc nse nzchar pairlist pairlist2 paste0 plyr posi qplot quos quosure quosures rbind rcpp rdname regexpr regmatches reshape2
+rlang rmarkdown rnorm rownames roxygen roxygen2 rscript runif rv3 rversion sapply scatterplot sensical seqn setequal setwd signif srcref stopifnot
+strsplit subset2 subsetting system2 tapply testthat tidyverse topenv trimws tzone unclass uneval unlist unname unnamespaced usethis vapply vectorised
+wch withr xintercept xlab xlog xtfrm xvar yintercept ylab ylog yvar

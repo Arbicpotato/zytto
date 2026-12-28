@@ -226,6 +226,12 @@ class Settings(unittest.TestCase):
             self.addCleanup(p.stop)
         for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME"):
             os.environ.pop(name, None)
+        # On Windows this folder is inside the home of who runs the tests, and the clients also look in all folders above.
+        ours = lambda path, *parse, read=servers.read: read(path, *parse) if self.root in path.parents else {}
+        for module in ("agy", "claude", "codex"):
+            p = patch(f"zytto.adapters.{module}.read", ours)
+            p.start()
+            self.addCleanup(p.stop)
 
     def write(self, path, data):
         path = self.home / path

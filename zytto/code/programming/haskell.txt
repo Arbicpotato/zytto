@@ -1,0 +1,6 @@
+# Words of haskell: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+aeson agda anyword8 attoparsec bdy bsd3 contents1 contents2 cryptol crypton decodelatin1 decodeutf8 deepseq dle eithers eqn etb evs fenv filecontents
+ftn galois hident hspec hxt idemp idris* infixr keysym koka* liftm2 many1 mappend mbs mconcat mds menv mfilepath mfp mplus msum mtoken mtype mzero nbs
+nlm noeval ords pandoc rnf rtsopts runhaskell rwst scanl sepby1 soh* stm style1 tle tshow typeable unlines unsnoc unwords walkthrough wincomplete wno
+word64 word8 xst zip3 zipwith3

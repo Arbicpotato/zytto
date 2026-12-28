@@ -1,0 +1,5 @@
+# Words of clojure: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+aget alength apidocs arglists aset butlast clojurescript codox condp definline definterface defmethod defmulti defonce* defproject defrecord defspec
+deftype disj dissoc doall dorun dosync dotimes doto* ffirst fnil fnseq frest genclass juxt keywordize letfn macroexpand mapcat mapv memfn multimethod
+multimethods nses nthrest prn publics redefs rfirst rrest rseq subvec transduce vreset vswap zipmap

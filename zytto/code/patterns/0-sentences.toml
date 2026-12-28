@@ -1,0 +1,7 @@
+# Names made of known words inside a sentence: at Blue River Group
+# Two or more words with a capital inside a sentence are hidden, also if all are known: "she works at Blue River Group".
+# The same name is then hidden in the whole text. Not if one of the words is only in a whitelist: "on Microsoft Azure".
+names_in_a_sentence = true
+
+# Small words that can stand inside a name: Bank of the West, Banca di Modena. Not and, or, for: "impl Clone for State" is code.
+small_words = ["of", "the", "di", "de", "del", "dei", "della", "delle", "degli", "da", "la", "le", "e", "van", "von", "der", "den", "du", "des", "et", "und", "y", "el", "los", "las"]

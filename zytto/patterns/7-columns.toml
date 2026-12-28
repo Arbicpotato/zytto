@@ -1,0 +1,67 @@
+# What the columns of tables and the fields of JSON are called. names: the whole name, with spaces for "_" and "-". people: says by itself that the
+# table is about people. A value counts only if it looks like one: [fits].
+
+[[column]]
+label = "BIRTHDATE"
+people = true
+names = ['(?:date of )?birth ?(?:date|day)?', "dob", '(?:data (?:di )?)?nascita', 'nat[oa] il', 'geburts(?:datum|tag)', '(?:date de )?naissance', '(?:fecha (?:de )?)?nacimiento']
+
+[[column]]
+label = "PERSON"
+people = true
+names = ['(?:first|last|full|given|family|middle|sur) ?name', "cognome", "nominativo", "intestatario", "vorname", "nachname", 'pr[eé]nom', 'apellidos?']
+
+[[column]]
+label = "SECRET"
+names = ["password", "passwd", "pwd"]
+
+[[column]]
+label = "PHONE"
+people = true
+names = ['(?:tele)?phone(?: (?:no|number))?', "mobile", "telefono", 'cell(?:ulare)?', "telefon", "handy", 't[eé]l[eé]phone', 'm[oó]vil']
+
+[[column]]
+label = "EMAIL"
+people = true
+names = ['e ?mail(?: address)?', "pec"]
+
+[[column]]
+label = "ID"
+people = true
+names = ["codice fiscale", "cf", "ssn", 'passport(?: (?:no|number))?', "passaporto", "national id", 'tax (?:id|code)']
+
+[[column]]
+label = "ADDRESS"
+people = true
+names = ['(?<!ip )(?<!mac )(?<!mail )address(?: line)?(?: ?1)?', 'street(?: address)?', "indirizzo", "residenza", "adresse", "anschrift", 'stra(?:ß|ss)e', 'direcci[oó]n']
+
+[[column]]
+label = "USERNAME"
+names = ['user ?name', "login"]
+
+[[column]]
+label = "PERSON"
+names = ["name", "nome", "customer", 'client[ei]?', "contact", "contatto", "referente", "patient", "paziente", "employee", "dipendente", "nom", "nombre"]
+
+[[column]]
+label = "ORG"
+names = ['company(?: name)?', "azienda", "ragione sociale", 'societ[aà]', "firma", "empresa", "entreprise"]
+
+[fits]
+BIRTHDATE = '(?=(?:\D*\d){4})[\w ./,-]{6,20}'
+PERSON = '[A-ZÀ-Þ][^\d<>{}()$=;/\\]{1,60}'
+PHONE = '(?=(?:\D*\d){6})[\d +().x/-]{6,25}'
+ID = '(?=.*\d)[\w ./-]{6,25}'
+ADDRESS = '(?=.*[^\W\d_]{2})(?=.*\s)[^<>{}$=;\\]{4,100}'
+EMAIL = '[^\s@]+@[^\s@]+\.\w+'
+USERNAME = '(?=.*[^\W\d_])[\w.-]{3,40}'
+ORG = '[A-ZÀ-Þ\d][^<>{}$=;\\]{1,80}'
+SECRET = '(?!\$)[^\s<>{}]{4,80}'
+
+[words]
+# Tables and lists in which every row is somebody: INSERT INTO customers (id, name), "employees": [{"name": …}]. Not client: in code it is a program
+somebody = ['customers?', 'clients', 'client[ei]', 'patients?', 'pazient[ei]', 'employees?', 'dipendent[ei]', 'compan(?:y|ies)', 'aziend[ae]', 'suppliers?', 'fornitor[ei]', 'contacts?', 'contatt[oi]', "people", 'persons?',
+            "persone", 'members', "tenants", "kunden", "clientes", "empresas", "entreprises"]
+no_value = ["null", "none", "n/a", "true", "false", "unknown", "string", "text", "varchar"]
+person_key = ['(?:first|last|full|given|family|sur)[_ -]?name', "nome", "cognome", "nominativo", "vorname", "nachname"]  # "lastName": "Davies"
+caption = '(?i)name|nome\b|\brequired|\$|%s'  # lastName: "Last name" is what a form shows

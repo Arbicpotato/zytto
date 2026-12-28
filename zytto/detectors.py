@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -10,6 +11,7 @@ os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_VERBOSITY="error", TRANSFORME
                   ORT_DISABLE_TELEMETRY="1", TOKENIZERS_PARALLELISM="false")
 
 from . import MODELS  # noqa: E402
+from .patternfiles import PATTERNS  # noqa: E402
 from .spans import Span, grow_to_word  # noqa: E402
 
 # Dates, times, amounts and gender are everywhere in logs and code; hiding them
@@ -25,11 +27,7 @@ GLINER_LABELS = {
 }
 
 SURE, DOUBT = 0.5, 0.3  # between the two, the user is asked
-_COMPANY = re.compile(r"""(?ix)\b(?:inc|llc|l\.l\.c|ltd|limited|corp|corporation|co|company|companies|plc|llp|gmbh|ag|bv|b\.v|nv|sarl|sas|ab|oy|kg|ohg|spa|srl|srls|snc|
-    holdings?|group|gruppo|partners|associates|associati|studio|bank|banca|banque|banco|insurance|assicurazioni|trust|fund|fondazione|foundation|associazione|association|
-    societ[aà]|society|cooperativa|university|universit[aà]|college|school|scuola|liceo|istituto|institute|hospital|ospedale|clinic|clinica|agency|agenzia|law\s+firm|
-    consulting|consultants?|solutions|services|servizi|industries|enterprises?|ventures|capital|advisors|logistics|electronics|pharma\w*|motors|supermercato|store|
-    jewelers|farmacia|hotel|restaurant|ristorante|azienda|ditta)\b|\bs\.\s?[prac]\.?\s?[aols]\b""")
+_COMPANY = PATTERNS.regex(r"(?i)\b{company_word}\b|\bs\.\s?[prac]\.?\s?[aols]\b")
 
 
 def judge(text: str, span: Span) -> Span | None:
@@ -50,6 +48,13 @@ def judge(text: str, span: Span) -> Span | None:
     else:
         doubt = "[" not in value and span.label != "SECRET" and (capitals > 0 if span.label == "PERSON" else any(c.isdigit() for c in value))
     return Span(span.start, span.end, span.label, "doubt", span.score) if doubt else None
+
+
+# In a file name no sentence says what a word is, so GLiNER is asked about each word in three ways: (text, kind of a name, kind of a word).
+WORD_KINDS = (("File: {}.pdf", "surname or first name", "type or subject of a document"), ("Mr {}", "real surname", "ordinary word, not a surname"),
+              ("Il signor {}", "cognome", "parola comune"))
+WORD = -4.0  # below it a word is no name: a little under the lowest of 243 names from many languages, see bench/words.py
+SMALL = -2.5  # the same for a word in small letters in the name of a picture or text file, as code has many: hero_banner.png
 
 
 class Rizzo:
@@ -139,3 +144,20 @@ class Gliner:
         spans = [judge(text, Span(e["start"], e["end"], GLINER_LABELS[label], "gliner", float(e["confidence"])))
                  for label, found in result["entities"].items() for e in found]
         return [s for s in spans if s]
+
+    def name_scores(self, words: list[str]) -> list[float]:
+        """How much each word looks like a name and not like an ordinary word, in any language. Without the faster numbers of detect(): they are too rough here."""
+        import torch
+
+        def odds(share):
+            share = min(max(share, 1e-6), 1 - 1e-6)
+            return math.log(share / (1 - share))
+        scores = [0.0] * len(words)
+        with torch.no_grad():
+            for shape, name, word in WORD_KINDS:
+                task = {"kind": {"labels": [name, word], "multi_label": True, "cls_threshold": 0.0}}
+                for at in range(0, len(words), 64):
+                    for i, found in enumerate(self.model.batch_classify_text([shape.format(w) for w in words[at:at + 64]], task, include_confidence=True), at):
+                        share = {x["label"]: x["confidence"] for x in found["kind"]}
+                        scores[i] += odds(share.get(name, 1)) - odds(share.get(word, 0))  # without an answer it counts as a name
+        return scores

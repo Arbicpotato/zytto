@@ -1,0 +1,20 @@
+# Words of sql: its keywords and built-in names, and what several public projects use. Made by bench/codewords.py: change it there, or untick this file in zytto config.
+
+adddate addtime anyarray anycompatible anycompatiblearray anycompatiblemultirange anycompatiblenonarray anycompatiblerange anyelement anyenum
+anymultirange anynonarray anyrange arrayagg asbinary asensitive asgeojson astext aswkb aswkt aton* autoextend bitvar bka bnl ciphersuites coercibility
+col5 col6 combinefunc confrelid conname convexhull createdb createuser crlpath curdate curtime datafile dateadd datediff dayname dayofmonth dayofweek
+dayofyear distinctrow dumpfile dupsweedout exteriorring extractvalue finalfunc firstmatch frechetdistance geohash geomcollection geomcollfromtext
+geomcollfromtxt geomcollfromwkb geometrycollection geometryfromtext geometryfromwkb geometryn geometrytype geomfromgeojson geomfromtext geomfromwkb
+grantor graphml gset gtid gtids hausdorffdistance icp ifnull inditcator initcond int3 interiorringn intoexists isclosed issimple isvalid jdv
+lancompiler latfromgeohash lcase leakproof leftarg linefromtext linefromwkb lineinterpolatepoint lineinterpolatepoints linestring linestringfromtext
+linestringfromwkb localtimestamp longfromgeohash loosescan lpad lseg lsn macaddr macaddr8 makedate makeenvelope maketime mbrcontains mbrcoveredby
+mbrcovers mbrdisjoint mbrequals mbrintersects mbroverlaps mbrtouches mbrwithin mediumblob mediumint middleint mlinefromtext mlinefromwkb monthname
+mpointfromtext mpointfromwkb mpolyfromtext mpolyfromwkb mrr multilinestring multilinestringfromtext multilinestringfromwkb multipoint
+multipointfromtext multipointfromwkb multipolygon multipolygonfromtext multipolygonfromwkb nclob ndb ndbcluster negator nocreatedb nocreateuser
+nodegroup noinherit ntoa numgeometries numinteriorring numinteriorrings numpoints objectagg objoid objsubid pico* pli pointatdistance pointfromgeohash
+pointfromtext pointfromwkb pointn polyfromtext polyfromwkb polygonfromtext polygonfromwkb preceeds preorder processlist proname pronamespace recalc
+refclassid relam relaylog resignal rightarg rlike rolname rql rtree semijoin seqscan serial2 serial4 serial8 setof sfunc smallserial soname
+specifictype sqlcode sqlerror sqlexception sqlwarning sqlwarninig srid startpoint subdate subpartition subpartitions subtime swapxy symdifference
+sysdate sysid temptable timediff timestampadd timestampdiff tinyblob tinytext tsi tsm tsquery txid typmod ucase uescape undofile unhex unlisten
+updatexml varcharacter vcpu weekofyear xmlattributes xmlconcat xmlelement xmlexists xmlforest xmlnamespaces xmlparse xmlpi xmlroot xmlserialize
+xmltable yearweek zerofill

@@ -1,0 +1,77 @@
+# Who somebody is: documents, plates, property, health. Also numbers of devices, wallets and projects, which lead to somebody.
+
+[words]
+year = '(?:19|20)\d\d'
+month = '(?:0?[1-9]|1[0-2])'
+day = '(?:0?[1-9]|[12]\d|3[01])'
+document = ["passport", "passaporto", '''carta[ _-]?d['’ _]?[ ]?identit(?:à|a['’]?)''', 'identity[ _-]?card', 'id[ _-]?card', 'patente(?: di guida)?', '''driv(?:er|ing)(?:['’]?s)?[ _-]?licen[cs]e''',
+            "permesso di soggiorno", 'residence[ _-]?permit', "ssn", 'social[ _-]?security', "dni", "nie", 'national[ _-]?insurance', 'ni[ _-]number', "bsn", "pesel", 'steuer-?id', 'tessera[ _-]?sanitaria',
+            "personalausweis", "reisepass", "passeport"]
+no_country = ["FOR", "HAS", "PER", "CON", "NON", "DEL", "DAL", "THE", "ALL", "AND", "WAS", "ON", "IN", "BY", "IS", "TO", "AT", "OF", "NO", "DI", "DA", "IL", "LA", "UN"]
+plate = ['(?:licen[cs]e|number|registration|vehicle|car)[ _-]?plates?', "plate", 'targat[aoei]', "targa", "kennzeichen", '''(?:plaque d['’])?immatriculation''', 'matr[ií]cula', "kenteken"]
+# What says that somebody is ill or disabled. The neutral ID does not tell the AI what it was. Words of medicine alone stay: a report must make sense.
+health = ['categori[ae] protett[ae]', '(?:legge|l\.)\s*(?:n\.?\s*)?(?:68\s*/\s*(?:19)?99|104(?:\s*/\s*(?:19)?92)?)(?![\d/])', 'invalid(?:o|a|i|e|ità) (?:civil[ei]|al \d{1,3} ?%|del \d{1,3} ?%)',
+          "assegno di invalidità", '(?:pensione|assegno) di inabilità', '(?:registered|legally|officially) disabled', 'disability (?:benefits?|pension|allowance|certificate|status|card)', "severely disabled",
+          'schwerbehindert\w*', '(?:hiv|aids)[ -]positiv[eoai]', 'sieropositiv[oaie]']
+
+[[rule]]
+label = "ID"
+pattern = '(?i)\b{health}(?!\w)'
+
+[[rule]]  # a report of a security hole, maybe not public yet
+label = "REF"
+pattern = '(?i)\bGHSA(?:-[23456789cfghjmpqrvwx]{4}){3}\b'
+
+[[rule]]  # a project of Google Cloud with the number that Google adds: "project my-app-482910", projects/my-app-482910
+label = "REF"
+pattern = '''(?i:\bproject(?:s|[ _-]?(?:id|name|number))?)\\?["'`]?\s{0,3}[:=/]?\s{0,3}\\?["'`]?([a-z][a-z0-9]*(?:-[a-z0-9]+){0,6}-\d{5,6})(?![\w-])'''
+group = 1
+
+[[rule]]  # the address of a network card
+label = "ID"
+pattern = '(?<![\w:-])(?!(?:00[:-]){5}|(?i:ff[:-]){5})[0-9a-fA-F]{2}([:-])(?:[0-9a-fA-F]{2}\1){4}[0-9a-fA-F]{2}(?![\w:-])'
+
+[[rule]]  # a wallet of Bitcoin or Ethereum
+label = "ACCOUNT"
+pattern = '\b(?:bc1[a-z0-9]{25,62}|0x[a-fA-F0-9]{40}|[13][1-9A-HJ-NP-Za-km-z]{25,34})\b'
+needs = '^(?:[^13]|(?=.+\d)(?=.*[a-z])(?=.*[A-Z]))'
+
+[[rule]]  # F E R R A R I, but not the column names A B C D E
+label = "ID"
+pattern = '(?<![\w ])(?:[A-ZÀ-Þ] ){4,}[A-ZÀ-Þ](?![\w]| [A-ZÀ-Þ]\b)'
+check = "no_alphabet"
+
+[[rule]]  # UK National Insurance number: QQ 12 34 56 C. The letters follow HMRC's rules, so that most product codes of the same shape stay. QQ is never issued, but everybody uses it as the example
+label = "ID"
+pattern = '(?<![\w-])(?:QQ|(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z])( ?)\d\d\1\d\d\1\d\d\1[A-D](?![\w-])'
+
+[[rule]]  # Spanish DNI (12345678Z) and NIE (X1234567L), in capitals: in lowercase a piece of a hash would fit too often
+label = "ID"
+pattern = '(?<![\w-])(?<!\d\.)(?:\d{8}|[XYZ]\d{7})[A-Z](?![\w-])'
+check = "dni"
+
+[[rule]]  # sheet, parcel and unit of a property. Hidden as one phrase: each number alone would be hidden all over the session
+label = "CADASTRE"
+pattern = ['(?i)\b(?:(?:foglio|fg\.?)\s*(?:n\.?\s*)?\d{1,4}[\s,;/-]{1,3}(?:e\s+)?(?:particell[ae]|part\.?|p\.lla|p\.?lle|mappal[ei]|mapp\.?)\s*(?:n\.?\s*)?\d{1,5}(?:/\d{1,4})?',
+           '(?:[\s,;/-]{1,3}(?:e\s+)?(?:subaltern[oi]|sub\.?)\s*(?:n\.?\s*)?\d{1,4})?',
+           '|(?:particell[ae]|p\.lla|mappal[ei]|mapp\.)\s*(?:n\.?\s*)?\d{1,5}(?:/\d{1,4})?[\s,;/-]{1,3}(?:subaltern[oi]|sub\.?)\s*(?:n\.?\s*)?\d{1,4})\b']
+
+[[rule]]
+label = "PLATE"
+pattern = ['(?i:(?<![a-z]){plate}(?:[ _-]?(?:number|numero|num\.?|no\.?|nr\.?|n\.?[°º]?|#))?(?:[ \t](?:for|of|del|della|di|des|der|du|de)(?:[ \t][a-z]{1,12}){1,3}?(?=[ \t](?:is|è|es|ist|est|é)[ \t]))?',
+           '''\\?["'*_`]{0,3}[ \t]{0,60}(?:[:=|>,]|(?:is|è|es|ist|est|é)(?=[ \t]))?[ \t"'*_`]{0,4})''',
+           '(?!(?:19|20)\d\d-\d\d-)(?=[A-ZÄÖÜ -]{0,8}\d)([A-HJ-NPR-Z0-9]{17}|[A-ZÄÖÜ0-9](?:[ -]?[A-ZÄÖÜ0-9]){3,8})(?![\w-])']
+group = 1
+
+[[rule]]  # the models find these too, but a number that says what it is needs no guess
+label = "PASSPORT"
+pattern = ['(?i:(?<![a-z0-9]){document}(?=number|no\b|[^a-z]))',
+           '(?i:[ \t]{0,3}(?:/[ \t]{0,3}[a-z]+)?[ \t_-]{0,3}(?:number|numero|num\.?|nummer|no\.?|nr\.?|n\.?[°º]?|#))?',
+           '''(?:[ \t]{0,3}(?:is|è)?[ \t]{0,3}[:=]?\s{0,3}|\\?["']?\s{0,3}[:=]\s{0,3}\\?["'])''',  # the second form: "passport_number": "YA1234567"
+           # Not a date, a word before one, a version, a checksum or code. In lowercase no word and number, only the two forms with spaces.
+           '(?!(?:[A-Za-z]{1,3}[ -])?(?:{year}[ -]{month}[ -]{day}(?!\d)|(?:{day}[ -]{month}|{month}[ -]{day})[ -](?:{year}(?!\d)|\d\d(?![\d-]| \d)))|[a-z]{4}|[A-Z]{4,}[ -]|',
+           '(?![a-z]{2} (?:\d\d ){3}[a-z]\b|[a-z]{2} \d{5} [a-z]{2}\b)[A-Z]?[a-z]{1,3}[ -]|{no_country} |[vV]\d{1,4}-|v20\d{6}\b|(?i:sha|md)\d+-|0[xX])',
+           # A space only between short groups, such as 536 22 1234, QQ 12 34 56 C and CA 12345 AA: not into the words that follow.
+           '([A-Za-z0-9](?:(?:-|(?<![A-Za-z0-9]{7}) (?=\d)|(?<=\d\d \d\d) (?=[A-Za-z](?![A-Za-z0-9]))|(?<=[A-Za-z]{2} \d{5}) (?=[A-Za-z]{2}(?![A-Za-z0-9])))?[A-Za-z0-9]){5,19})(?![\w-])']
+group = 1
+needs = '(?:\d\D*){5}'

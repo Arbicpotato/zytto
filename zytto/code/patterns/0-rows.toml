@@ -1,0 +1,4 @@
+# All names in a row if one is unknown: Redwood Ferretto Systems
+# Words with a capital in one row belong together: in "Redwood Ferretto Systems" only Ferretto is unknown, but all three are hidden.
+# Without this rule only the unknown word is hidden.
+names_in_a_row = true

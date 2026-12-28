@@ -31,9 +31,9 @@ def measure() -> dict:
 
     from bench import report, sessions
 
-    def timed(run):
+    def timed(run, times=3):
         best = []
-        for _ in range(3):
+        for _ in range(times):
             start = time.process_time()
             run()
             best.append(time.process_time() - start)
@@ -56,7 +56,7 @@ def measure() -> dict:
             return sessions.run(shared, 2, SEED), sessions.run_clean(shared, report.CODE, SEED, 3, report.PACKAGES)[1]
         got, wrong = whole()
         characters = sum(read)
-        speed["whole sessions, without the models"] = timed(whole)
+        speed["whole sessions, without the models"] = timed(whole, 15)  # it jumps between two speeds, 0.23 and 0.33 s, with the same code
         shared.cache.db.close()
     n, alone, asked, through, _ = sessions.shares(got["values"])
     return {"from": str(Path(zytto.__file__).parent), "speed": speed, "values": n, "hidden by itself": alone, "hidden or asked": asked, "got through": through,

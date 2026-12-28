@@ -21,6 +21,8 @@ The AI works with placeholders. You see the real values.
 
 </div>
 
+You ask "Why can't John Smith log in?" Your AI tool opens `users.csv`, and his name, phone and password are on a server you don't control. With Zytto it gets `PERSON_7e4ee2b2`, and that is all it needs.
+
 ## Install
 
 You need [Claude Code](https://code.claude.com/docs), [Antigravity CLI](https://antigravity.google/docs/cli/overview) or [Codex CLI](https://github.com/openai/codex), signed in, and about 3 GB of disk and memory.
@@ -47,6 +49,10 @@ zytto claude
 
 That's it. Private data is hidden by itself. If Zytto is not sure about something, a window asks you.
 
+**New, for source code:** [`zytto claude --zytto-code`](#experimental---zytto-code) finds client names inside your code, almost without a wait. Alpha.
+
+**Help us test it:** start with `zytto claude --zytto-log`, work as usual, then run `zytto check`. It shows what got through and writes a report with invented values that you can [post here](https://github.com/webinadvance/zytto/issues/1). See also the [roadmap](https://github.com/webinadvance/zytto/issues/17).
+
 ## Commands
 
 | Command | What it does |
@@ -57,6 +63,8 @@ That's it. Private data is hidden by itself. If Zytto is not sure about somethin
 | `zytto mail` | Lets the AI search and read your mail, anonymized. It cannot send or delete |
 | `zytto mcp` | Shows your MCP servers. Untick those you don't want to use |
 | `zytto scan FOLDER` | Checks a folder and lets you pick what to hide |
+| `zytto config` | Chooses what `--zytto-code` hides and which word lists it uses |
+| `zytto check` | Looks for private data that got through in your last session with `--zytto-log`. Claude and Codex |
 | `zytto watch` | Shows what really leaves your computer, for sessions started with `--zytto-log` |
 | `zytto forget` | Removes one saved choice, `--all` removes all |
 | `zytto clear` | Deletes everything Zytto saved: key, choices, mail password, cache and logs |
@@ -75,6 +83,7 @@ Add them after `zytto claude`, `zytto agy` or `zytto codex`. The options of the 
 | `--zytto-scan=FOLDER` | Checks a folder first, then starts |
 | `--zytto-log` | Keeps a copy of what is sent, for `zytto watch` |
 | `--zytto-images` | Sends images and PDFs as they are, **unchecked**. Claude only |
+| `--zytto-code` | **Alpha, experimental.** For source code: hides every word that is in no dictionary, without AI. Claude only. [More](#experimental---zytto-code) |
 | `--zytto-type` | Lets the AI type real values into windows, but no passwords. Hyprland on Linux only |
 
 ## Good to know
@@ -88,21 +97,57 @@ Add them after `zytto claude`, `zytto agy` or `zytto codex`. The options of the 
 - **Shell commands** can receive real values, but no passwords. Read them before you approve.
 - **Still visible**: what a text is about, also in the memory and CLAUDE.md that Claude Code sends every time, names of repositories, recent dates, and towns that stand alone.
 
+## Experimental: `--zytto-code`
+
+```sh
+zytto claude --zytto-code
+```
+
+Code is full of client names: in classes, paths and branches. AI models often take them for ordinary code and let them through.
+This mode works the other way round: **it keeps what is known to be harmless and hides the rest.** No AI model, so it is almost instant.
+
+| Your code | What the AI gets |
+|---|---|
+| `class FerrettoInvoice(Invoice):` | `class NAME_e0a4d14eInvoice(Invoice):` |
+| `# ask Marco Ferretto, 059 1234567` | `# ask NAME_fa8a70cc NAME_e0a4d14e, ID_2c66cf2a` |
+| `DB_PASSWORD=Tulip!77river` | `DB_PASSWORD=SECRET_dbcab6af` |
+| `if (order.status === "paid") return total * 0.9;` | the same |
+
+It knows English, Italian and more than 30 programming languages, and keeps numbers of up to 6 digits. Claude can read, edit and create files with the hidden names, also in a new spelling such as `ferretto_app.py`. `zytto config` shows every rule and word list, and you can untick each one.
+
+> [!CAUTION]
+> **Alpha, Claude Code only.** It can change or disappear.
+> - A name made of normal words, such as Bluebird, stays readable. [Add yours to a text file](https://github.com/webinadvance/zytto/blob/main/zytto/code/patterns/README.md) and it is hidden everywhere.
+> - For mails, documents and customer data use the normal mode, which finds more.
+
+<!-- code results -->
+| Hidden by itself | `--zytto-code` | Normal mode |
+|---|---|---|
+| Private data in project files: SQL, .env, JSON, CSV, YAML, logs, diffs | 99.7% | 99.8% |
+| Names of clients in source code | 94.4% | 33.3% |
+| The same if the name is an ordinary word, such as Bluebird | 25.4% | 28.7% |
+| Private data in documents | 85.6% | 97.6% |
+| Harmless words of code hidden by mistake | 1.8% | 4.1% |
+| Time for a new file of 10,000 characters | 0.05 s | 3.93 s |
+<!-- /code results -->
+
+**Can Claude still work?** We gave it 43 invented tasks in 10 languages, from bug fixes and renames to reading logs: 42 results were exactly right, and no placeholder was left in a file. In the 3 log tasks no private value left the computer. [Repeat it](https://github.com/webinadvance/zytto/blob/main/bench/code_lab/README.md)
+
 ## Test results
 
 <!-- results -->
-Version 0.3.0b24, 2026-12-27, invented people only.
+Version 0.3.0b28, 2026-12-27, invented people only.
 
 | Tested on | Private values | Hidden by itself | Hidden, or it asks you |
 |---|---|---|---|
-| 400 public documents written by others | 1,659 | **97.0%** | 97.7% |
-| 336 requests of our own test sessions | 2,015 | **99.7%** | 99.7% |
+| 400 public documents written by others | 1,659 | **97.1%** | 97.7% |
+| 336 requests of our own test sessions | 2,015 | **99.8%** | 99.8% |
 
 **By kind of data**, in the public documents:
 
 | Kind | Values | Hidden by itself | |
 |---|---|---|---|
-| Names | 485 | `██████████████████░░` | 94.8% |
+| Names | 485 | `███████████████████░` | 95.2% |
 | Companies | 372 | `███████████████████░` | 95.6% |
 | Addresses | 188 | `███████████████████░` | 98.4% |
 | Phones and emails | 251 | `████████████████████` | 100% |
@@ -118,10 +163,10 @@ Version 0.3.0b24, 2026-12-27, invented people only.
 |---|---|
 | A usual turn | 0.2 s |
 | A slow turn (1 in 20 takes longer) | 0.5 s |
-| A new file of 10,000 characters | 3.8 s |
+| A new file of 10,000 characters | 3.7 s |
 | Something it has seen before | 0.001 s |
 
-**False alarms**: 47 in 152 KB of source code.
+**False alarms**: 44 in 152 KB of source code.
 
 [All results, and how to repeat them](https://github.com/webinadvance/zytto/blob/main/GUIDE.md#how-much-it-catches)
 <!-- /results -->

@@ -1,0 +1,6 @@
+# 12 maggio 2026, 1° maggio, maggio 2026
+[[rule]]
+name = "WHEN"
+pattern = '(?i:\d{1,2}°? (?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?: \d{4})?|(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre) \d{4})'
+choice = "dates"
+old = true

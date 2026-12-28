@@ -28,8 +28,10 @@ from pathlib import Path
 from cryptography.fernet import Fernet, InvalidToken
 
 from . import MODELS, STATE, WINDOWS, privacy, rules, system
+from .detectors import SMALL, WORD
 from .engine import Engine, load_key
 from .files import Unreadable, ocr, pdf_text
+from .patternfiles import PATTERNS
 from .policy import _DOCUMENT, CANON, COMMON, PLACEHOLDER, filter_spans, is_weak
 from .spans import grow_to_word, merge
 
@@ -203,11 +205,12 @@ def candidates(engine: Engine, texts: list[str], names: list[str], live: bool = 
         for word, pos in privacy.filename_words(text):
             add(word, "FILE NAME", False, text, pos)
         # Standalone surnames after a title can escape both models.
-        for match in re.finditer(r"\b(?i:dr|dott|prof)\.?(?:[sS]sa\.?)?\s+([A-ZÀ-Þ][^\W\d_]{2,})\b", text):
+        for match in _TITLED.finditer(text):
             add(match[1], "PERSON", False, text, match.start(1))
         hidden.append((text, bytearray(len(text))))
         spans = filter_spans(text, by_rules, by_models)
-        for s in merge(text, spans + engine.unsure(text, by_models, spans)):
+        in_files = engine.in_file_names(text)
+        for s in merge(text, spans + engine.unsure(text, by_models, spans) + in_files):
             value = text[s.start:s.end]
             hidden[-1][1][s.start:s.end] = b"\1" * (s.end - s.start)
             if s.label != "SECRET":  # always hidden in sessions, and better not kept in a file
@@ -226,6 +229,7 @@ def candidates(engine: Engine, texts: list[str], names: list[str], live: bool = 
     everything = re.sub(r"\s+", " ", "\n".join([*texts, *names])).casefold()
     exact = "\n".join(" ".join(text.split()) for text in texts) if live else ""
     folded = exact.casefold()
+    elsewhere = _DOCUMENT.sub(" ", folded)
     for key, c in out.items():
         c["count"] = max(1, everything.count(key))
         written = folded.count(key)  # WEISS is Weiß too, which the pattern below does not know
@@ -235,6 +239,12 @@ def candidates(engine: Engine, texts: list[str], names: list[str], live: bool = 
             same = len(re.findall(rf"(?<![^\W_]){c['value']}(?![^\W_])", exact)) == written
         c["masked"] = c["sure"] and (c["label"] == "PERSON" and " " in c["value"] or same)
         if c["masked"] or not live:
+            continue
+        if c["labels"] == ["FILE NAME"] and (engine.is_word(key) or re.search(rf"(?<![^\W_]){re.escape(c['value'].lower())}(?![^\W_])", exact)):
+            c["masked"] = True  # Allergology.pdf and "allergology" in the text: a word, and nothing to ask
+            continue
+        if key in folded and key not in elsewhere and all(w[0].isupper() or engine.is_word(w.casefold()) for w in re.findall(r"[^\W\d_]{3,}", c["value"])):
+            c["masked"] = True  # Lettera_Brugnaro, only in a file name: each word of it is an ordinary one or hidden there
             continue
         places = re.compile(r"\s+".join(map(re.escape, c["value"].split())), re.I)
         found = [(m.span(), text, mask) for text, mask in hidden[:len(texts)] for m in places.finditer(text)]
@@ -374,11 +384,9 @@ def answer_window(path: Path) -> int:
     return 0
 
 
-# Its own clients, which stand in the instructions of every session.
-_CLIENT = re.compile(r"(?i)claude (?:code(?:/agy|/codex)?|(?:opus|sonnet|haiku|fable) \d[\d.]*)")
-
-
-_FORM = re.compile(r"(?i)(?:ltd|limited|inc|llc|corp|plc|llp|gmbh|srls?|s\.r\.l|spa|s\.p\.a)\.?")  # of a company, without its name
+_TITLED = PATTERNS.regex(r"\b(?i:{title})\.?(?i:{title_end}\.?)?\s+([A-ZÀ-Þ][^\W\d_]{2,})\b")
+_CLIENT = PATTERNS.regex("(?i){own_client}")
+_FORM = PATTERNS.regex(r"(?i){form_alone}\.?")  # of a company, without its name
 
 
 def _part(c: dict) -> bool:
@@ -401,6 +409,28 @@ def _to_ask(c: dict) -> bool:
     return not (c["masked"] or _CLIENT.fullmatch(c["value"]) or c["label"] == "ORG" and _FORM.fullmatch(c["value"]))
 
 
+def _still_visible(engine: Engine, texts: list[str], items: list[dict], hide: dict[str, str]) -> list[dict]:
+    """Those that would be sent, whole or in part. What one finding leaves open is often hidden through another one: no need to ask.
+    It must stay hidden also if the user leaves everything that is asked unticked."""
+    def words(value):
+        for run in re.findall(r"[^\W\d_]+|\d+", value):
+            yield from (run[a:b] for a, b in privacy._pieces(run) if b - a >= 3)
+
+    def ordinary(word):  # a word of a file name that stays readable there anyway
+        return engine.name_score.get(word.casefold(), 0) < (SMALL if word.islower() else WORD)
+
+    asked: list[dict] = []
+    while rest := [c for c in items if c not in asked]:
+        sent = "\n".join(PLACEHOLDER.sub("\n", text) for text in engine.trial(texts, hide, {c["value"].casefold() for c in asked}))
+        sent = " ".join(sent.split()).casefold()
+        more = [c for c in rest if c["value"].casefold() in sent or not (parts := list(words(c["value"])))
+                or any(w.casefold() in sent and not ordinary(w) for w in parts)]
+        if not more:
+            break
+        asked += more
+    return [c for c in items if c in asked]
+
+
 def asker(env: dict[str, str]):
     """For Engine.ask: shows what is doubtful in new tool results, before they are sent."""
     closed: dict[tuple, float] = {}
@@ -416,6 +446,8 @@ def asker(env: dict[str, str]):
         found = candidates(engine, texts, names)
         parts = {c["value"]: c["label"] for c in found if _part(c) and c["value"].casefold() not in decided}  # not saved
         items = [c for c in found if _to_ask(c) and c["value"].casefold() not in engine.chosen and c["value"].casefold() not in decided and not PLACEHOLDER.search(c["value"])]
+        if items:
+            items = _still_visible(engine, texts, items, parts | store["hide"])
         if not items:
             return parts | store["hide"]
         got = window(items, env)
